@@ -6,7 +6,7 @@
     <script src="/theme-init.js"></script>
   </head>
   <body class="popup">
-    <!-- Hidden until the tab is known: on a page that is not a PDF, the popup only opens the converter. -->
+    <!-- Hidden until the tab is known: on a page that is not a PDF, the popup only opens the website. -->
     <div id="content" hidden>
       <header class="topbar">
         <div class="brand">
@@ -31,9 +31,15 @@
           <span id="file-name" class="file-name"></span>
         </div>
 
-        <div id="permission" class="popup-permission" hidden>
+        <div id="permission" class="popup-note" hidden>
           <p>To read this PDF, rohan needs access to the websites you open PDFs on. The conversion stays in your browser.</p>
           <button id="allow-button" class="button button-primary" type="button">Allow access</button>
+        </div>
+
+        <!-- For a PDF without usable text (scan…): the website can read it with OCR, the extension cannot. -->
+        <div id="ocr-hint" class="popup-note" hidden>
+          <p>The rohan website can read it with text recognition (OCR): save this PDF (Ctrl+S), then drop it there.</p>
+          <button id="ocr-button" class="button button-primary" type="button">Open rohan.anas-dev.com ↗</button>
         </div>
 
         <div id="status" class="status" role="status" aria-live="polite">
@@ -62,7 +68,7 @@
       </main>
 
       <footer class="popup-footer">
-        <button id="open-converter" class="button button-ghost" type="button">Open the converter ↗</button>
+        <button id="open-site" class="button button-ghost" type="button">Open rohan.anas-dev.com ↗</button>
       </footer>
     </div>
 

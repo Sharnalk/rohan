@@ -612,7 +612,8 @@ body {
   display: none;
 }
 
-.popup-permission {
+/* A short explanation with its button: access to websites, or the OCR of the website. */
+.popup-note {
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -622,7 +623,7 @@ body {
   border-radius: var(--radius-card);
 }
 
-.popup-permission p {
+.popup-note p {
   margin: 0;
   color: var(--muted-foreground);
   text-wrap: pretty;
