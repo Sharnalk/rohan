@@ -24,6 +24,7 @@ export interface FileRow {
   meta: HTMLElement;
   copy: HTMLButtonElement;
   download: HTMLButtonElement;
+  ocr: HTMLButtonElement;
   remove: HTMLButtonElement;
 }
 
@@ -45,6 +46,7 @@ export function addFileRow(name: string): FileRow {
     meta: part("file-meta"),
     copy: part("file-copy"),
     download: part("file-download"),
+    ocr: part("file-ocr"),
     remove: part("file-remove"),
   };
   row.meta.textContent = "CONVERTING…";
@@ -52,17 +54,30 @@ export function addFileRow(name: string): FileRow {
   return row;
 }
 
+/** A file in progress: `text` replaces the error, if any. */
+export function showRowStatus(row: FileRow, text: string): void {
+  delete row.item.dataset.state;
+  row.meta.title = "";
+  row.meta.textContent = text;
+  row.ocr.hidden = true;
+}
+
 /** A converted file: page count shown, actions enabled, selected by default. */
-export function showRowDone(row: FileRow, pageCount: number): void {
-  row.meta.textContent = plural(pageCount, "PAGE");
+export function showRowDone(row: FileRow, pageCount: number, viaOcr: boolean): void {
+  row.meta.textContent = plural(pageCount, "PAGE") + (viaOcr ? " · OCR" : "");
   for (const control of [row.check, row.open, row.copy, row.download]) control.disabled = false;
   row.check.checked = true;
 }
 
-/** A file that cannot be converted: only "Remove" stays available. */
-export function showRowError(row: FileRow, label: string): void {
+/**
+ * A file that cannot be converted: short reason on the row, full one on hover.
+ * Only "Remove" stays available, and "Try OCR" when text recognition may read it.
+ */
+export function showRowError(row: FileRow, label: string, reason: string, offerOcr = false): void {
   row.item.dataset.state = "error";
   row.meta.textContent = label;
+  row.meta.title = reason;
+  row.ocr.hidden = !offerOcr;
 }
 
 /** Selection summary, "Select all" box and "Copy selected" button. The list is hidden when empty. */

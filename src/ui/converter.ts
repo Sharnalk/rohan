@@ -1,6 +1,7 @@
 import "./styles.css";
 import { convertPages, type Conversion } from "../core/convert-pages";
-import { extractItems } from "../pdf/pdfjs-extract-items";
+import { recognizeItems } from "../pdf/ocr";
+import { extractItems, UnreadablePdfError } from "../pdf/pdfjs-extract-items";
 import { getElement } from "./dom";
 import { download } from "./download";
 import { setupFileInputs } from "./file-inputs";
@@ -14,12 +15,14 @@ import {
   showPreview,
   showRowDone,
   showRowError,
+  showRowStatus,
   showSelection,
   type FileRow,
 } from "./views";
 
 /** A file of the list. `conversion` is set once the PDF is converted. */
 interface Entry {
+  file: File;
   baseName: string;
   row: FileRow;
   pageCount: number;
@@ -55,17 +58,28 @@ function preview(entry: Entry | undefined): void {
   else hidePreview();
 }
 
-async function convert(entry: Entry, file: File): Promise<void> {
-  setStatus("loading", `Converting ${file.name}…`);
+/**
+ * Reads the text of a file, then shows the result on its row.
+ * `useOcr`: read it from the picture of its pages (src/pdf/ocr.ts), for a PDF without usable text.
+ */
+async function convert(entry: Entry, useOcr = false): Promise<void> {
+  const { file, row } = entry;
+  setStatus("loading", useOcr ? `Reading ${file.name} with OCR…` : `Converting ${file.name}…`);
+  if (useOcr) showRowStatus(row, "OCR · LOADING…");
   try {
-    const pages = await extractItems(await file.arrayBuffer());
+    const data = await file.arrayBuffer();
+    const pages = useOcr
+      ? await recognizeItems(data, (page, pageCount) => showRowStatus(row, `OCR · PAGE ${page}/${pageCount}`))
+      : await extractItems(data);
     entry.conversion = convertPages(pages);
     entry.pageCount = pages.length;
-    showRowDone(entry.row, pages.length);
-    setStatus("done", "Done.");
+    showRowDone(row, pages.length, useOcr);
+    setStatus("done", useOcr ? "Done. OCR can misread some words: check the result." : "Done.");
   } catch (error) {
-    showRowError(entry.row, "FAILED");
-    setStatus("error", `Failed: ${file.name}: ${error instanceof Error ? error.message : String(error)}`);
+    const reason = error instanceof Error ? error.message : String(error);
+    const unreadable = error instanceof UnreadablePdfError ? error : undefined;
+    showRowError(row, unreadable?.label ?? "FAILED", reason, unreadable?.needsOcr);
+    setStatus("error", `Failed: ${file.name}: ${reason}`);
   }
 
   // Removed while it was converting: nothing to show.
@@ -82,7 +96,7 @@ function remove(entry: Entry): void {
 }
 
 function addFile(file: File): void {
-  const entry: Entry = { baseName: file.name.replace(/\.pdf$/i, ""), row: addFileRow(file.name), pageCount: 0 };
+  const entry: Entry = { file, baseName: file.name.replace(/\.pdf$/i, ""), row: addFileRow(file.name), pageCount: 0 };
   const { row } = entry;
   entries.push(entry);
 
@@ -91,9 +105,14 @@ function addFile(file: File): void {
   row.copy.addEventListener("click", () => copyWithFeedback(row.copy, contentOf(entry)));
   row.download.addEventListener("click", () => download(contentOf(entry), `${entry.baseName}.${EXTENSIONS[format]}`));
   row.remove.addEventListener("click", () => remove(entry));
+  // Shown only for PDFs without usable text. The OCR waits for the conversions in progress.
+  row.ocr.addEventListener("click", () => {
+    showRowStatus(row, "OCR · WAITING…");
+    queue = queue.then(() => convert(entry, true));
+  });
 
-  if (file.type === "application/pdf") queue = queue.then(() => convert(entry, file));
-  else showRowError(row, "NOT A PDF");
+  if (file.type === "application/pdf") queue = queue.then(() => convert(entry));
+  else showRowError(row, "NOT A PDF", "only PDF files are supported.");
 }
 
 setupThemeToggle(getElement<HTMLButtonElement>("theme-toggle"));
