@@ -1,11 +1,14 @@
 {
   "name": "rohan",
   "version": "0.1.0",
-  "description": "Browser extension to convert PDFs into Markdown or plain text",
+  "description": "Browser extension and website to convert PDFs into Markdown or plain text",
   "private": true,
   "scripts": {
-    "dev": "vite build --watch",
-    "build": "vite build",
+    "dev": "vite build --mode extension --watch",
+    "build": "pnpm build:extension && pnpm build:web",
+    "build:extension": "vite build --mode extension",
+    "build:web": "vite build --mode web",
+    "preview:web": "vite preview --mode web",
     "typecheck": "tsc"
   },
   "keywords": [],
@@ -20,13 +23,17 @@
   "packageManager": "pnpm@12.8.1",
   "type": "module",
   "devDependencies": {
-    "@types/chrome": "^0.3.6",
+    "@types/chrome": "^0.3.4",
+    "@types/node": "^26.6.4",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.3.1"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
-    "pdfjs-dist": "^6.4.299"
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/fra": "^1.0.0",
+    "pdfjs-dist": "^6.3.289",
+    "tesseract.js": "^7.0.0"
   }
 }

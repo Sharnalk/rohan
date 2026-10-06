@@ -1,0 +1,3 @@
+allowBuilds:
+  # Its install script only prints a call for donations: not needed.
+  tesseract.js: false
