@@ -1,77 +1,103 @@
 # rohan
 
-Convert PDFs into Markdown (`.md`) or plain text (`.txt`), with a browser extension and a website:
-https://rohan.anas-dev.com. Everything runs in your browser: the PDF is never sent anywhere.
+**Everything in. Anything out.** Free file tools that run in your browser: PDF, video, images, audio, data, archives.
+No account, no upload, no watermark. https://rohan.anas-dev.com
 
-## Features
+## Tools
 
-- **Extension, on a PDF tab**: click the toolbar button to copy or download the PDF you are reading,
-  as text or Markdown. If the PDF has no usable text (a scan…), the popup says so and points to the website.
-  When a web PDF finishes loading, the black hat of the icon tips and turns into Heaven's Door's hat
-  (once access to websites is given).
-- **Website**: drop one or several PDFs, preview each result, then copy or download them one by one,
-  or select several to copy them together. **Try OCR** reads the PDFs without usable text from the picture
-  of their pages (text recognition with [Tesseract.js](https://github.com/naptha/tesseract.js), French and English).
-- Markdown output detects headings (from font sizes), paragraphs and lists.
-- Light and dark themes.
+| Category | Tools |
+| --- | --- |
+| Documents | PDF to text / Markdown / HTML (with OCR for scans), merge, split, organize pages (reorder, delete, extract, rotate), add text, image or drawn signature, **digital signature with a certificate (PAdES)**, metadata, compress\*, protect\*, unlock\*, office conversion\* (DOCX, ODT, PPTX, XLSX → PDF, DOCX, ODT, EPUB) |
+| Video | convert (MP4, WebM, MKV, MOV), compress, trim, merge, resize / aspect ratio, extract audio, extract frames, GIF, subtitles, media information |
+| Images | convert (PNG, JPEG, WebP, AVIF, SVG rendering), compress, resize, rotate / flip, remove EXIF (lossless), inspect EXIF, favicons |
+| Audio | convert / bitrate, trim (with waveform), merge, normalize loudness |
+| Developer tools | JSON, YAML, TOML, XML, SQL formatters, CSV to JSON / Excel, Base64, URL encoding, JWT decoder, hashes, diff, Markdown ↔ HTML |
+| Archives & files | ZIP / TAR / TAR.GZ create and extract, GZIP, checksums, real file type, file comparison, batch rename |
+
+\* runs on the optional rohan server (see below): the only tools that upload a file, after the user agrees.
+Signature levels B-T and B-LT also need the server, as a relay to timestamp and revocation services (no file is sent).
+
+Drop files on the overview to see only the tools that fit them, or search any tool with **Ctrl K** (“compress pdf”, “mp4 to webm”).
+Most tools take a batch of files: one job per file, results downloadable one by one or as a ZIP.
+
+The browser extension keeps its own job: on a PDF tab, copy or download its text or Markdown.
 
 ## Privacy
 
-rohan collects no data. The website and the extension convert the PDFs in your browser; the OCR too.
+- Tools run in the browser (pdf.js, pdf-lib, FFmpeg compiled to WebAssembly, Tesseract, canvas, Web Crypto). The engines are
+  served by the website itself: no third-party request.
+- The four server tools say so on their page and run only once the user allows it (Settings, off by default).
+  The server keeps the file in a temporary folder deleted right after the job, and logs nothing about it.
+- Signatures: “Add text, image or signature” draws a picture, with no legal value on its own. “Sign with a certificate” makes a
+  PAdES signature with the user's own `.p12` / `.pfx`, at level B-B, B-T (timestamp from Sectigo or DigiCert) or B-LT
+  (+ certificates and OCSP / CRL answers, to check it offline for years). The private key never leaves the page; for B-T and
+  B-LT, the rohan server relays hashes and public certificate data to those services, never the document. The legal level
+  depends on the certificate (eIDAS qualified = qualified certificate on a qualified device), not on rohan.
 
 | Extension permission | Why |
 | --- | --- |
 | `activeTab` | Read the URL of the current tab, to know whether it shows a PDF. |
 | Access to websites (optional) | Download the PDF shown in the tab to convert it, and recognise PDF tabs to animate the icon. Asked on the first PDF, never at install. |
 
-## Install
-
-- Chrome Web Store: _coming soon_
-- Firefox Add-ons: _coming soon_
-
 ## Build from source
 
-Requirements: Node.js 22 or later, pnpm 12.8.1 (`corepack enable` installs the right version).
+Requirements: Node.js 22 or later (24 for the server), pnpm 12.8.1 (`corepack enable` installs the right version).
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm build
+pnpm build          # both builds
+pnpm test           # unit tests (vitest)
+pnpm typecheck
 ```
 
-- `pnpm build:extension` → `dist/extension/`: the extension (popup, background script, manifest, icons).
-- `pnpm build:web` → `dist/web/`: the website, with the OCR files. `pnpm preview:web` serves it locally.
-- `pnpm build` does both. Type checking: `pnpm typecheck`.
+- `pnpm build:extension` → `dist/extension/`: the popup, background script, manifest, icons.
+- `pnpm build:web` → `dist/web/`: the website, with the OCR and FFmpeg engines. `pnpm preview:web` serves it on :4173
+  (and forwards `/api` to a server on :3000).
+- `pnpm dev` rebuilds the extension on every change.
 
-To try the extension without installing it from a store:
+To try the extension: `chrome://extensions` → Developer mode → *Load unpacked* → `dist/extension/`, or in Firefox
+`about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → `dist/extension/manifest.json`.
 
-- **Chrome**: `chrome://extensions` → Developer mode → *Load unpacked* → select `dist/extension/`.
-- **Firefox**: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → select `dist/extension/manifest.json`.
+## Self-hosting
 
-`pnpm dev` rebuilds the extension on every change; reload it to see the change.
-
-### Local PDFs (`file://`)
-
-- **Chrome**: enable *Allow access to file URLs* in the extension details.
-- **Firefox**: extensions cannot read local files. Drop the file on the website.
-
-## Website
+Website only (every tool but the four server ones):
 
 ```bash
-docker build -t rohan .
-docker run -p 8080:80 rohan
+docker build -t rohan . && docker run -p 8080:80 rohan
 ```
 
-Then open http://localhost:8080.
+Website and processing server (Ghostscript, qpdf, LibreOffice):
+
+```bash
+docker compose up --build    # http://localhost:8080 (ROHAN_PORT to change it)
+```
+
+The port is bound to `127.0.0.1` only. On a server, put a reverse proxy in front: with Dokploy, create a *Docker Compose*
+app from this repository and give the service `web` a domain on port 80. nginx reads the visitor's address from
+`X-Forwarded-For` when the request comes from a private network (the proxy) and limits each visitor to 60 relay requests
+and 10 server jobs a minute (answer 429).
+
+The server runs with Node and no npm dependency (`node server/src/main.ts`). Settings by environment:
+`ROHAN_MAX_MB` (200), `ROHAN_TIMEOUT_S` (120), `ROHAN_MAX_JOBS` (2, more wait in a queue of 20), `ROHAN_TEMP`, `PORT`.
+`GET /api/health` reports the installed engines, the queue and job counts; each job logs one JSON line (operation, size, time, status).
+`docker-compose.yml` caps memory, CPU and processes, and mounts the temporary folder in RAM.
 
 ## Project structure
 
 ```
-src/pdf/     PDF reading (pdf.js) → text items; OCR (Tesseract.js) for PDFs without text
-src/core/    items → lines → blocks → text / Markdown
-src/ui/      website page (converter) and extension popup
-extension/   manifest, background script and icons, copied into the extension
-public/      scripts copied as is into both builds
+src/core/         PDF text items → lines → blocks → text / Markdown / HTML
+src/pdf/          pdf.js reading, OCR (Tesseract), page rendering for previews
+src/files/        file type detection from content, chunked reading
+src/operations/   every tool: types.ts (the contract), registry.ts (the list), search.ts, one folder per category
+src/jobs/         job queue (batches, progress, cancellation) and the Web Worker that runs operations
+src/server/       client of the processing server
+src/web/          React workspace (shadcn/ui): views, visual editors, components
+src/ui/           extension popup (plain DOM)
+server/           processing server (Node, no framework) and its Dockerfile
+docs/             architecture decisions
 ```
+
+See [docs/architecture.md](docs/architecture.md).
 
 ## License
 
