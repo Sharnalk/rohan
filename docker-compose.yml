@@ -1,0 +1,29 @@
+# Website + processing server. Without the server, the website alone still works (`docker build .`):
+# only the few server tools (compress, protect, unlock PDF, office conversion) are unavailable.
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      ROHAN_MAX_MB: "200"
+      ROHAN_TIMEOUT_S: "120"
+      ROHAN_MAX_JOBS: "2"
+    # Resource limits: a heavy document cannot take the whole machine.
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
