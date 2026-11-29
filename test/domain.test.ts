@@ -15,7 +15,8 @@ import { writeIco } from "../src/operations/images/ico";
 import { stripJpegMetadata, stripPngMetadata } from "../src/operations/images/metadata";
 import { targetSize } from "../src/operations/images/transform";
 import { parseTime } from "../src/operations/media/ffmpeg";
-import { getOperation, OPERATIONS, operationsFor } from "../src/operations/registry";
+import { formatsIn, getOperation, OPERATIONS, operationsFor } from "../src/operations/registry";
+import { href, parseRoute } from "../src/web/router";
 import { searchOperations } from "../src/operations/search";
 import { defaultOptions, type FileOperation, OperationError } from "../src/operations/types";
 
@@ -48,6 +49,14 @@ describe("file detection", () => {
 });
 
 describe("registry and search", () => {
+  it("lists formats and routes to their pages", () => {
+    expect(formatsIn("images")).toEqual(expect.arrayContaining(["avif", "jpg", "png", "webp"]));
+    expect(formatsIn("images")).not.toContain("pdf");
+    expect(formatsIn()).not.toContain("*");
+    expect(parseRoute(href({ page: "format", format: "jpg" }))).toEqual({ page: "format", format: "jpg" });
+    expect(parseRoute("#/format/exe")).toEqual({ page: "overview" });
+  });
+
   it("has unique ids and only known runtimes", () => {
     const ids = OPERATIONS.map((operation) => operation.id);
     expect(new Set(ids).size).toBe(ids.length);

@@ -47,6 +47,14 @@ export function operationsIn(category: Category): Operation[] {
   return OPERATIONS.filter((operation) => operation.category === category);
 }
 
+/** The formats that tools name in their inputs, in one category or in all. */
+export function formatsIn(category?: Category): string[] {
+  const formats = OPERATIONS.flatMap((operation) =>
+    operation.kind === "file" && (!category || operation.category === category) ? operation.inputs : [],
+  );
+  return [...new Set(formats)].filter((format) => format !== "*").sort();
+}
+
 export function acceptsFormat(operation: FileOperation, format: string): boolean {
   return operation.inputs.includes(format) || operation.inputs.includes("*");
 }

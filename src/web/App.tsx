@@ -10,6 +10,7 @@ import { href, type Route, useRoute } from "./router";
 import { useJobs } from "./state";
 import { ActivityView } from "./views/activity-view";
 import { CategoryView } from "./views/category-view";
+import { FormatView } from "./views/format-view";
 import { OperationView } from "./views/operation-view";
 import { Overview } from "./views/overview";
 import { SettingsView } from "./views/settings-view";
@@ -108,6 +109,7 @@ export function App() {
         <main id="main" className="flex-1 overflow-y-auto">
           {route.page === "overview" && <Overview onSearch={() => setPaletteOpen(true)} />}
           {route.page === "category" && <CategoryView category={route.category} />}
+          {route.page === "format" && <FormatView format={route.format} />}
           {route.page === "tool" && tool?.kind === "file" && <OperationView key={tool.id} operation={tool} />}
           {route.page === "tool" && tool?.kind === "text" && <TextToolView key={tool.id} operation={tool} />}
           {route.page === "tool" && !tool && <NotFound />}

@@ -1,7 +1,8 @@
-import { CATEGORIES, operationsIn } from "../../operations/registry";
+import { CATEGORIES, formatsIn, operationsIn } from "../../operations/registry";
 import type { Category } from "../../operations/types";
 import { CATEGORY_ICONS } from "../components/brand";
 import { OperationRow } from "../components/operation-row";
+import { FormatLinks } from "./format-view";
 
 export function CategoryView({ category }: { category: Category }) {
   const info = CATEGORIES.find((candidate) => candidate.id === category)!;
@@ -15,8 +16,9 @@ export function CategoryView({ category }: { category: Category }) {
           <h1 className="text-xl font-semibold tracking-tight">{info.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{info.description}</p>
         </div>
-        <span className="caption ml-auto mt-1.5">{operations.length} tools</span>
+        <span className="caption ml-auto mt-1.5 whitespace-nowrap">{operations.length} tools</span>
       </header>
+      <FormatLinks formats={formatsIn(category)} />
       <div className="divide-y overflow-hidden rounded-lg border bg-card">
         {operations.map((operation) => (
           <OperationRow key={operation.id} operation={operation} />
