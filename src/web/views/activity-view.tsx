@@ -1,0 +1,37 @@
+import { Button } from "@/components/ui/button";
+import { jobQueue } from "../../jobs/queue";
+import { getOperation } from "../../operations/registry";
+import { recentTools } from "../../operations/search";
+import { JobList } from "../components/job-list";
+import { OperationRow } from "../components/operation-row";
+import { useJobs } from "../state";
+
+/** Jobs of this session (results live in memory until the page is closed) and recently used tools. */
+export function ActivityView() {
+  const jobs = useJobs();
+  const recent = recentTools().map(getOperation).filter((operation) => operation !== undefined);
+  const finished = jobs.some((job) => job.state !== "queued" && job.state !== "processing");
+
+  return (
+    <div className="mx-auto grid max-w-4xl gap-10 px-4 py-8 sm:px-8">
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Activity</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Jobs of this tab. Results stay in memory, in this tab only, until you close it.</p>
+        </div>
+        {finished && <Button variant="outline" size="sm" onClick={() => jobQueue.clearFinished()}>Clear finished</Button>}
+      </header>
+
+      {jobs.length > 0 ? <JobList jobs={jobs} showOperation /> : <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">No job yet. Drop a file on the overview to start.</p>}
+
+      {recent.length > 0 && (
+        <section>
+          <h2 className="caption mb-2">Recently used tools</h2>
+          <div className="divide-y overflow-hidden rounded-lg border bg-card">
+            {recent.map((operation) => <OperationRow key={operation.id} operation={operation} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

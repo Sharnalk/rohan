@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Convert, edit and inspect files in your browser. Free, no account, nothing uploaded." />
+    <title>rohan</title>
+    <!-- Applies the saved theme before the first paint. The website is dark unless light was chosen. -->
+    <script src="/theme-init.js"></script>
+    <script>
+      if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = "dark";
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/web/main.tsx"></script>
+  </body>
+</html>
