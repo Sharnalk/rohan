@@ -20,7 +20,7 @@ const statusElement = getElement("status");
 const statusText = getElement("status-text");
 const actions = getElement<HTMLFieldSetElement>("actions");
 
-let conversion: Conversion = { text: "", markdown: "" };
+let conversion: Conversion = { text: "", markdown: "", html: "" };
 let baseName = "";
 
 function setStatus(state: "loading" | "done" | "error", message: string): void {

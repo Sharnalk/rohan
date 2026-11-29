@@ -1,5 +1,6 @@
-import { getDocument, GlobalWorkerOptions, InvalidPDFException, PasswordException, type PDFDocumentProxy } from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+// Legacy build: same API, with the polyfills older browsers need (Chrome < 140, Safari < 18.2 lack Uint8Array.toHex).
+import { getDocument, GlobalWorkerOptions, InvalidPDFException, PasswordException, type PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
+import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import type { TextItem } from "../core/types";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
