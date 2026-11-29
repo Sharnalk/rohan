@@ -73,6 +73,7 @@ export async function runOnServer(
       "X-Options": encodeURIComponent(JSON.stringify(options)),
     },
   });
+  if (response.status === 429) throw new OperationError(TOO_MANY);
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { error?: string };
     throw new OperationError(body.error ?? `The server failed (HTTP ${response.status}).`);
@@ -81,6 +82,9 @@ export async function runOnServer(
   const blob = await response.blob();
   return { name: fileNameFrom(response.headers.get("Content-Disposition"), fallbackName), blob };
 }
+
+// Answered by the website's nginx (nginx.conf), which limits requests per visitor.
+const TOO_MANY = "Too many requests to the server. Try again in a minute.";
 
 /**
  * Reaches a public PKI service (timestamp authority, OCSP responder, CRL, CA certificate) through the server:
@@ -96,6 +100,7 @@ export async function fetchPki(url: string, body?: Uint8Array, contentType?: str
     body: body as Uint8Array<ArrayBuffer> | undefined,
     headers: { "X-Url": encodeURIComponent(url), ...(contentType ? { "Content-Type": contentType } : {}) },
   });
+  if (response.status === 429) throw new OperationError(TOO_MANY);
   if (!response.ok) {
     const answer = (await response.json().catch(() => ({}))) as { error?: string };
     throw new OperationError(`${new URL(url).host}: ${answer.error ?? `HTTP ${response.status}`}`);

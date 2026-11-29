@@ -3,13 +3,15 @@
 services:
   web:
     build: .
+    # Local only: on a server, the reverse proxy (Dokploy: domain → service "web", port 80) reaches the container
+    # through Docker's network. A public port would skip HTTPS and the proxy.
     ports:
-      - "8080:80"
+      - "127.0.0.1:${ROHAN_PORT:-8080}:80"
     depends_on:
-      - server
+      - rohan-server
     restart: unless-stopped
 
-  server:
+  rohan-server:
     build:
       context: .
       dockerfile: server/Dockerfile
