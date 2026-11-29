@@ -1,9 +1,11 @@
-import { Cpu, Server, ShieldCheck } from "lucide-react";
+import { ChartColumn, Cpu, Server, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { OPERATIONS } from "../../operations/registry";
 import { updateSettings } from "../../settings";
+import { allowAnalytics, analyticsAllowed, analyticsEnabled } from "../analytics";
 import { useServerStatus, useSettings } from "../state";
 
 export function SettingsView() {
@@ -11,6 +13,7 @@ export function SettingsView() {
   const server = useServerStatus();
   const serverTools = OPERATIONS.filter((operation) => operation.kind === "file" && operation.runtime === "server");
   const localCount = OPERATIONS.length - serverTools.length;
+  const [measured, setMeasured] = useState(analyticsAllowed);
 
   return (
     <div className="mx-auto grid max-w-3xl gap-8 px-4 py-8 sm:px-8">
@@ -23,7 +26,7 @@ export function SettingsView() {
         <h2 className="flex items-center gap-2 text-sm font-medium"><Cpu className="size-4" /> In your browser · {localCount} tools</h2>
         <p className="text-sm text-muted-foreground">
           These tools read your files on this device, with pdf.js, pdf-lib, FFmpeg (WebAssembly), Tesseract, the browser's image
-          codecs and Web Crypto. The files never leave it: no upload, no account, no analytics.
+          codecs and Web Crypto. The files never leave it: no upload, no account.
         </p>
       </section>
 
@@ -52,9 +55,31 @@ export function SettingsView() {
         </p>
       </section>
 
+      {analyticsEnabled && (
+        <section className="grid gap-4 rounded-lg border bg-card p-4">
+          <h2 className="flex items-center gap-2 text-sm font-medium"><ChartColumn className="size-4" /> Audience</h2>
+          <p className="text-sm text-muted-foreground">
+            This website counts its visits and which tools are used (the tool and the number of files), with its own Umami server: no
+            cookie, no file name or content, nothing when your browser asks not to be tracked.
+          </p>
+          <div className="flex items-start gap-3">
+            <Switch
+              id="settings-analytics"
+              checked={measured}
+              onCheckedChange={(checked) => {
+                allowAnalytics(checked);
+                setMeasured(checked);
+              }}
+              className="mt-0.5"
+            />
+            <Label htmlFor="settings-analytics" className="leading-snug">Count my visits</Label>
+          </div>
+        </section>
+      )}
+
       <section className="grid gap-3 rounded-lg border bg-card p-4">
         <h2 className="text-sm font-medium">History</h2>
-        <p className="text-sm text-muted-foreground">rohan remembers the tools you used recently, for the search. Nothing else.</p>
+        <p className="text-sm text-muted-foreground">rohan remembers the tools you used recently, for the search.</p>
         <div>
           <Button
             variant="outline"

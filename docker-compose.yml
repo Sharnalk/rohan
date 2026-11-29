@@ -2,7 +2,12 @@
 # only the few server tools (compress, protect, unlock PDF, office conversion) are unavailable.
 services:
   web:
-    build: .
+    build:
+      context: .
+      # Optional audience measure (src/web/analytics.ts), set in Dokploy's environment, never in the repository.
+      args:
+        VITE_UMAMI_SRC: ${UMAMI_SCRIPT_URL:-}
+        VITE_UMAMI_ID: ${UMAMI_WEBSITE_ID:-}
     # Local only: on a server, the reverse proxy (Dokploy: domain → service "web", port 80) reaches the container
     # through Docker's network. A public port would skip HTTPS and the proxy.
     ports:

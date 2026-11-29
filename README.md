@@ -26,6 +26,10 @@ The browser extension keeps its own job: on a PDF tab, copy or download its text
 
 - Tools run in the browser (pdf.js, pdf-lib, FFmpeg compiled to WebAssembly, Tesseract, canvas, Web Crypto). The engines are
   served by the website itself: no third-party request.
+- Audience (optional, off in a build from this repository): when the build sets `VITE_UMAMI_SRC` and `VITE_UMAMI_ID`
+  (with Docker Compose: `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID`), the website counts page views and tool runs (tool id,
+  number of files) with its owner's Umami server. No cookie, never a file name or content, nothing under Do Not Track, and
+  an opt-out in Settings.
 - The four server tools say so on their page and run only once the user allows it (Settings, off by default).
   The server keeps the file in a temporary folder deleted right after the job, and logs nothing about it.
 - Signatures: “Add text, image or signature” draws a picture, with no legal value on its own. “Sign with a certificate” makes a

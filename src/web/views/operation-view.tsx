@@ -8,6 +8,7 @@ import { acceptsFormat, CATEGORIES } from "../../operations/registry";
 import { rememberTool } from "../../operations/search";
 import { defaultOptions, type FileOperation, type Options, type OptionValue } from "../../operations/types";
 import { updateSettings } from "../../settings";
+import { trackEvent } from "../analytics";
 import { Dropzone } from "../components/dropzone";
 import { FileList } from "../components/file-list";
 import { JobList } from "../components/job-list";
@@ -71,6 +72,7 @@ export function OperationView({ operation }: { operation: FileOperation }) {
   const run = () => {
     if (!canRun) return;
     jobQueue.add(operation, files, options);
+    trackEvent("run", { tool: operation.id, files: files.length });
   };
 
   return (
