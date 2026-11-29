@@ -1,7 +1,7 @@
 {
   "name": "rohan",
   "version": "0.1.0",
-  "description": "Browser extension and website to convert PDFs into Markdown or plain text",
+  "description": "Free, privacy-first file tools: PDF, video, images, audio, data and archives, in the browser",
   "private": true,
   "scripts": {
     "dev": "vite build --mode extension --watch",
@@ -9,7 +9,8 @@
     "build:extension": "vite build --mode extension",
     "build:web": "vite build --mode web",
     "preview:web": "vite preview --mode web",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -25,15 +26,49 @@
   "devDependencies": {
     "@types/chrome": "^0.3.4",
     "@types/node": "^26.6.4",
+    "@types/node-forge": "^1.3.14",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/turndown": "^5.0.6",
+    "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.1"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/fra": "^1.0.0",
+    "asn1js": "^4.1.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "diff": "^9.0.0",
+    "exifr": "^7.1.3",
+    "fflate": "^0.8.3",
+    "hash-wasm": "^4.13.0",
+    "lucide-react": "^1.83.0",
+    "marked": "^18.3.0",
+    "node-forge": "^1.4.4",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.3.289",
-    "tesseract.js": "^7.0.0"
+    "pkijs": "^4.0.1",
+    "radix-ui": "^1.8.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shadcn": "^4.23.1",
+    "smol-toml": "^1.9.1",
+    "sql-formatter": "^15.10.0",
+    "tailwind-merge": "^3.7.1",
+    "tailwindcss": "^4.3.5",
+    "tesseract.js": "^7.0.0",
+    "turndown": "^7.2.5",
+    "tw-animate-css": "^1.4.0",
+    "yaml": "^2.9.1"
   }
 }
