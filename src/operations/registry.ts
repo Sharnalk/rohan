@@ -1,0 +1,65 @@
+import { archiveCreate, archiveExtract, gzip } from "./archives/archive-operations";
+import { batchRename, checksum, fileCompare, fileInfo } from "./archives/file-tools";
+import { csvToXlsx } from "./data/csv-xlsx";
+import * as text from "./data/text-operations";
+import { pdfMetadata } from "./documents/pdf-metadata";
+import { pdfMerge, pdfOrganize, pdfSplit } from "./documents/pdf-pages";
+import { pdfSign } from "./documents/pdf-sign";
+import { pdfStamp } from "./documents/pdf-stamp";
+import { pdfToText } from "./documents/pdf-text";
+import { documentConvert, pdfCompress, pdfProtect, pdfUnlock } from "./documents/server-documents";
+import { favicon, imageCompress, imageConvert, imageInspect, imageResize, imageRotate, imageStripMetadata } from "./images/image-operations";
+import { audioConvert, audioMerge, audioNormalize, audioTrim } from "./media/audio-operations";
+import * as video from "./media/video-operations";
+import type { Category, FileOperation, Operation } from "./types";
+
+/**
+ * Every operation of rohan, in catalog order. Adding a tool = writing its module and listing it here.
+ * Modules load their heavy libraries on first use, so this list stays cheap to import (the worker imports it too).
+ */
+export const OPERATIONS: Operation[] = [
+  pdfToText, pdfMerge, pdfSplit, pdfOrganize, pdfStamp, pdfSign, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert,
+  video.videoConvert, video.videoCompress, video.videoTrim, video.videoMerge, video.videoResize, video.videoExtractAudio,
+  video.videoFrames, video.videoGif, video.videoSubtitles, video.mediaInfo,
+  imageConvert, imageCompress, imageResize, imageRotate, imageStripMetadata, imageInspect, favicon,
+  audioConvert, audioTrim, audioMerge, audioNormalize,
+  text.jsonFormat, text.yamlJson, text.tomlJson, text.xmlFormat, text.csvJson, csvToXlsx, text.base64, text.urlEncode,
+  text.jwtDecode, text.hashText, text.sqlFormat, text.diffCheck, text.markdownHtml,
+  archiveExtract, archiveCreate, gzip, checksum, fileInfo, fileCompare, batchRename,
+];
+
+export const CATEGORIES: { id: Category; name: string; description: string }[] = [
+  { id: "documents", name: "Documents", description: "PDF conversion, pages, signatures, metadata and office files." },
+  { id: "video", name: "Video", description: "Convert, compress, trim, merge, resize and extract from videos." },
+  { id: "images", name: "Images", description: "Convert, compress, resize, rotate, clean metadata and make favicons." },
+  { id: "audio", name: "Audio", description: "Convert, trim, merge and normalize sound files." },
+  { id: "data", name: "Developer tools", description: "Formatters, converters, encoders and decoders for text data." },
+  { id: "archives", name: "Archives & files", description: "ZIP and TAR, checksums, file types, comparison and renaming." },
+];
+
+const byId = new Map(OPERATIONS.map((operation) => [operation.id, operation]));
+
+export function getOperation(id: string): Operation | undefined {
+  return byId.get(id);
+}
+
+export function operationsIn(category: Category): Operation[] {
+  return OPERATIONS.filter((operation) => operation.category === category);
+}
+
+export function acceptsFormat(operation: FileOperation, format: string): boolean {
+  return operation.inputs.includes(format) || operation.inputs.includes("*");
+}
+
+/**
+ * Operations that can take all these formats. "Specific" ones (that name the format) come first;
+ * the generic ones that accept any file (checksum, archive…) are listed apart.
+ */
+export function operationsFor(formats: string[]): { specific: FileOperation[]; generic: FileOperation[] } {
+  const fileOperations = OPERATIONS.filter((operation): operation is FileOperation => operation.kind === "file");
+  const unique = [...new Set(formats)];
+  return {
+    specific: fileOperations.filter((operation) => !operation.inputs.includes("*") && unique.every((format) => operation.inputs.includes(format))),
+    generic: fileOperations.filter((operation) => operation.inputs.includes("*")),
+  };
+}
