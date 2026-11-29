@@ -1,0 +1,115 @@
+import { baseName } from "../../files/detect";
+import { type FileOperation, OperationError, stringOption, throwIfAborted } from "../types";
+import { parsePageRanges, parseRotations } from "./page-ranges";
+import { loadPdf, savePdf } from "./pdf-lib";
+
+export const pdfMerge: FileOperation = {
+  kind: "file",
+  id: "pdf-merge",
+  name: "Merge PDF",
+  description: "Combine several PDFs into one, in the order of the list.",
+  category: "documents",
+  aliases: ["combine pdf", "join pdf", "merge documents", "concatenate pdf"],
+  inputs: ["pdf"],
+  outputs: ["pdf"],
+  runtime: "worker",
+  batch: "all",
+  minFiles: 2,
+  fields: [],
+  async run(files, _options, { signal, progress }) {
+    const { PDFDocument } = await import("pdf-lib");
+    const merged = await PDFDocument.create();
+    for (const [index, file] of files.entries()) {
+      throwIfAborted(signal);
+      progress(index / files.length, `Adding ${file.name}`);
+      const source = await loadPdf(file, file.name);
+      const pages = await merged.copyPages(source, source.getPageIndices());
+      for (const page of pages) merged.addPage(page);
+    }
+    return [{ name: `${baseName(files[0]!.name)}-merged.pdf`, blob: await savePdf(merged) }];
+  },
+};
+
+export const pdfSplit: FileOperation = {
+  kind: "file",
+  id: "pdf-split",
+  name: "Split PDF",
+  description: "Cut a PDF into several files: one per page, or one per range of pages.",
+  category: "documents",
+  aliases: ["split pdf", "separate pages", "cut pdf", "burst pdf"],
+  inputs: ["pdf"],
+  outputs: ["pdf"],
+  runtime: "worker",
+  batch: "each",
+  fields: [
+    {
+      kind: "select",
+      key: "mode",
+      label: "Split into",
+      default: "pages",
+      choices: [
+        { value: "pages", label: "One file per page" },
+        { value: "ranges", label: "One file per range" },
+      ],
+    },
+    { kind: "text", key: "ranges", label: "Ranges", default: "", placeholder: "1-3, 4-6, 7-", help: "Each range gives one file.", visibleWhen: { mode: "ranges" } },
+  ],
+  validate(_files, options) {
+    if (options.mode === "ranges" && stringOption(options, "ranges").trim() === "") return "Type the ranges, like 1-3, 4-6.";
+  },
+  async run([file], options, { signal, progress }) {
+    const { PDFDocument } = await import("pdf-lib");
+    const source = await loadPdf(file!, file!.name);
+    const count = source.getPageCount();
+    const groups = options.mode === "ranges"
+      ? parsePageRanges(stringOption(options, "ranges"), count)
+      : source.getPageIndices().map((index) => [index]);
+
+    const outputs = [];
+    for (const [index, group] of groups.entries()) {
+      throwIfAborted(signal);
+      progress(index / groups.length);
+      const part = await PDFDocument.create();
+      for (const page of await part.copyPages(source, group)) part.addPage(page);
+      const label = group.length === 1 ? `${group[0]! + 1}` : `${group[0]! + 1}-${group.at(-1)! + 1}`;
+      outputs.push({ name: `${baseName(file!.name)}-p${label}.pdf`, blob: await savePdf(part) });
+    }
+    return outputs;
+  },
+};
+
+export const pdfOrganize: FileOperation = {
+  kind: "file",
+  id: "pdf-organize",
+  name: "Organize pages",
+  description: "Reorder, delete, extract and rotate the pages of a PDF.",
+  category: "documents",
+  aliases: ["reorder pages", "delete pages", "remove pages", "extract pages", "rotate pdf", "rearrange pdf", "move pages"],
+  inputs: ["pdf"],
+  outputs: ["pdf"],
+  runtime: "worker",
+  batch: "each",
+  maxFiles: 1,
+  fields: [
+    { kind: "text", key: "pages", label: "Pages to keep, in order", default: "all", placeholder: "3, 1, 2, 5-8", help: "Pages left out are deleted." },
+    { kind: "text", key: "rotations", label: "Rotations", default: "", placeholder: "1:90, 4:180", help: "page:degrees, clockwise." },
+  ],
+  async run([file], options, { progress }) {
+    const { PDFDocument, degrees } = await import("pdf-lib");
+    const source = await loadPdf(file!, file!.name);
+    const count = source.getPageCount();
+    const order = parsePageRanges(stringOption(options, "pages"), count).flat();
+    if (order.length === 0) throw new OperationError("Keep at least one page.");
+    const rotations = parseRotations(stringOption(options, "rotations"), count);
+
+    progress(undefined, "Building the PDF");
+    const result = await PDFDocument.create();
+    const pages = await result.copyPages(source, order);
+    pages.forEach((page, index) => {
+      const extra = rotations.get(order[index]!) ?? 0;
+      if (extra) page.setRotation(degrees((page.getRotation().angle + extra + 360) % 360));
+      result.addPage(page);
+    });
+    return [{ name: `${baseName(file!.name)}-organized.pdf`, blob: await savePdf(result) }];
+  },
+};
