@@ -1,13 +1,15 @@
-import { FileType, Play, Plus, Search, ShieldCheck, Workflow } from "lucide-react";
+import { BadgeEuro, EyeOff, FileType, HardDrive, Play, Plus, Search, UserX, Workflow, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CATEGORIES, operationsFor, operationsIn } from "../../operations/registry";
-import { rememberTool } from "../../operations/search";
-import { CATEGORY_ICONS } from "../components/brand";
+import { CATEGORIES, OPERATIONS, operationsFor, operationsIn } from "../../operations/registry";
+import { recentTools, rememberTool } from "../../operations/search";
+import type { Category } from "../../operations/types";
 import { Dropzone } from "../components/dropzone";
 import { FileList } from "../components/file-list";
 import { JobList } from "../components/job-list";
 import { OperationRow } from "../components/operation-row";
+import { ToolCard } from "../components/tool-card";
 import { accepts } from "../../jobs/workflow";
 import { getOperation, rankFor } from "../../operations/registry";
 import { href, navigate } from "../router";
@@ -15,9 +17,22 @@ import { setHandoffFiles, useDetected, useJobs } from "../state";
 import { createWorkflow, useWorkflows } from "../workflows";
 import { stepsSummary } from "./workflow-view";
 
+const PROMISES: [LucideIcon, string][] = [
+  [HardDrive, "Rien n'est envoyé sans votre accord"],
+  [UserX, "Sans compte"],
+  [EyeOff, "Sans publicité ni cookie"],
+  [BadgeEuro, "Gratuit"],
+];
+
+/** Shown first to a new visitor; recently used tools replace them. */
+const POPULAR = ["pdf-merge", "pdf-compress", "images-to-pdf", "image-convert", "image-compress", "video-convert", "pdf-to-text", "pdf-sign"];
+
 /** The universal workspace: drop anything, see what can be done with it. */
 export function Overview({ onSearch }: { onSearch: () => void }) {
   const [files, setFiles] = useState<File[]>([]);
+  const [filter, setFilter] = useState<Category | "all">("all");
+  const [recent] = useState(recentTools);
+  const featured = (recent.length > 0 ? recent : POPULAR).slice(0, 8).flatMap((id) => getOperation(id) ?? []);
   const detected = useDetected(files);
   const jobs = useJobs();
   const addFiles = useCallback((added: File[]) => setFiles((current) => [...current, ...added]), []);
@@ -50,12 +65,18 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Drop a file. Pick what to do.</h1>
-        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <ShieldCheck className="size-4 text-success" />
-          Files are processed in your browser. Nothing is uploaded, unless a tool says so and you agree.
+      <header className="mb-8 grid gap-4">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-[40px] sm:leading-[1.1]">
+          Tous vos fichiers, traités <span className="text-primary">sur votre appareil.</span>
+        </h1>
+        <p className="max-w-2xl text-base text-muted-foreground text-pretty sm:text-lg">
+          PDF, images, vidéos, audio, archives : {OPERATIONS.length} outils gratuits qui tournent dans votre navigateur. Déposez un fichier, rohan propose quoi en faire.
         </p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Engagements">
+          {PROMISES.map(([Icon, text]) => (
+            <li key={text} className="flex items-center gap-1.5"><Icon className="size-4 text-success" /> {text}</li>
+          ))}
+        </ul>
       </header>
 
       <Dropzone onFiles={addFiles} compact={files.length > 0} title={files.length > 0 ? "Ajouter des fichiers" : "Choisir des fichiers"} hint="PDF, vidéo, image, audio, archive, données…" />
@@ -146,35 +167,43 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
         </div>
       )}
 
-      <section className="mt-12" aria-label="All tools">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="caption">All tools</h2>
+      {files.length === 0 && featured.length > 0 && (
+        <section className="mt-12 grid gap-3" aria-label={recent.length > 0 ? "Récents" : "Populaires"}>
+          <h2 className="caption">{recent.length > 0 ? "Vos outils récents" : "Les plus utilisés"}</h2>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {featured.map((operation) => <ToolCard key={operation.id} operation={operation} />)}
+          </div>
+        </section>
+      )}
+
+      <section className="mt-12 grid gap-4" aria-label="Tous les outils">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="caption">Tous les outils</h2>
           <div className="flex gap-1">
             <Button variant="ghost" size="sm" asChild><a href={href({ page: "formats" })}><FileType /> Formats</a></Button>
             <Button variant="ghost" size="sm" asChild><a href={href({ page: "workflows" })}><Workflow /> Workflows</a></Button>
-            <Button variant="ghost" size="sm" onClick={onSearch}><Search /> Search</Button>
+            <Button variant="ghost" size="sm" onClick={onSearch}><Search /> Rechercher</Button>
           </div>
         </div>
-        <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORIES.map((category) => {
-            const Icon = CATEGORY_ICONS[category.id];
-            return (
-              <div key={category.id}>
-                <a href={href({ page: "category", category: category.id })} className="mb-2 flex items-center gap-2 text-sm font-medium hover:text-primary">
-                  <Icon className="size-4 text-muted-foreground" /> {category.name}
-                </a>
-                <ul className="grid gap-0.5 border-l pl-3">
-                  {operationsIn(category.id).map((operation) => (
-                    <li key={operation.id}>
-                      <a href={href({ page: "tool", id: operation.id })} className="block truncate py-0.5 text-[13px] text-muted-foreground hover:text-foreground">
-                        {operation.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist" aria-label="Catégories">
+          {[{ id: "all" as const, name: "Tout" }, ...CATEGORIES].map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              role="tab"
+              aria-selected={filter === category.id}
+              onClick={() => setFilter(category.id)}
+              className={cn(
+                "h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors",
+                filter === category.id ? "border-foreground bg-foreground text-background" : "bg-card hover:border-foreground/40",
+              )}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
+          {(filter === "all" ? OPERATIONS : operationsIn(filter)).map((operation) => <ToolCard key={operation.id} operation={operation} />)}
         </div>
       </section>
     </div>

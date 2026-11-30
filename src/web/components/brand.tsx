@@ -10,6 +10,16 @@ export const CATEGORY_ICONS: Record<Category, LucideIcon> = {
   archives: Archive,
 };
 
+/** One accent per category, for icons on cards: readable on light and dark backgrounds. */
+export const CATEGORY_ACCENTS: Record<Category, string> = {
+  documents: "bg-rose-500/12 text-rose-600 dark:text-rose-400",
+  video: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
+  images: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+  audio: "bg-sky-500/12 text-sky-600 dark:text-sky-400",
+  data: "bg-amber-500/12 text-amber-700 dark:text-amber-400",
+  archives: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
+};
+
 /** "rohan", with Heaven's Door's hat on the "o" (same line art as the extension icon). */
 export function Brand() {
   return (
