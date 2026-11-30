@@ -8,8 +8,8 @@ import { LIMITS, unzipFile, zipFiles } from "./zip";
 export const archiveCreate: FileOperation = {
   kind: "file",
   id: "archive-create",
-  name: "Create archive",
-  description: "Pack files into a ZIP, TAR or TAR.GZ archive.",
+  name: "Créer une archive",
+  description: "Regrouper des fichiers dans une archive ZIP, TAR ou TAR.GZ.",
   category: "archives",
   aliases: ["zip files", "make zip", "compress files", "tar", "tar.gz", "tgz", "archive"],
   inputs: ["*"],
@@ -25,16 +25,16 @@ export const archiveCreate: FileOperation = {
       choices: [
         { value: "zip", label: "ZIP" },
         { value: "tar.gz", label: "TAR.GZ" },
-        { value: "tar", label: "TAR (no compression)" },
+        { value: "tar", label: "TAR (sans compression)" },
       ],
     },
-    { kind: "text", key: "name", label: "Archive name", default: "archive" },
-    { kind: "number", key: "level", label: "Compression (ZIP)", default: 6, min: 0, max: 9, help: "0 = store only, 9 = smallest." },
+    { kind: "text", key: "name", label: "Nom de l'archive", default: "archive" },
+    { kind: "number", key: "level", label: "Compression (ZIP)", default: 6, min: 0, max: 9, help: "0 = sans compression, 9 = le plus petit." },
   ],
   async run(files, options, { signal, progress }) {
     const format = stringOption(options, "format");
     const name = `${stringOption(options, "name").trim().replace(/[\\/:*?"<>|]/g, "_") || "archive"}.${format}`;
-    progress(undefined, "Packing");
+    progress(undefined, "Compression");
     const entries = files.map((file) => ({ name: file.name, blob: file as Blob, lastModified: file.lastModified }));
     if (format === "zip") return [{ name, blob: await zipFiles(entries, numberOption(options, "level"), signal) }];
     const tar = writeTar(entries);
@@ -45,8 +45,8 @@ export const archiveCreate: FileOperation = {
 export const archiveExtract: FileOperation = {
   kind: "file",
   id: "archive-extract",
-  name: "Extract archive",
-  description: "Open ZIP, TAR, TAR.GZ and GZ files. Unsafe paths are skipped, zip bombs stopped.",
+  name: "Extraire une archive",
+  description: "Ouvrir les fichiers ZIP, TAR, TAR.GZ et GZ. Les chemins dangereux sont ignorés, les bombes zip arrêtées.",
   category: "archives",
   aliases: ["unzip", "extract zip", "open zip", "untar", "decompress", "unpack"],
   inputs: ["zip", "tar", "tar.gz", "gz"],
@@ -56,7 +56,7 @@ export const archiveExtract: FileOperation = {
   fields: [],
   async run([file], _options, { signal, progress }) {
     const { format } = await detectFile(file!);
-    progress(undefined, "Extracting");
+    progress(undefined, "Extraction");
     let outputs: OutputFile[];
     let skipped: string[] = [];
 
@@ -72,13 +72,13 @@ export const archiveExtract: FileOperation = {
       const tar = format === "tar" ? file! : await transformBlob(file!, new DecompressionStream("gzip"));
       outputs = await tarFiles(tar, skipped, signal);
     } else {
-      throw new OperationError("This is not a ZIP, TAR or GZ archive.");
+      throw new OperationError("Ce n'est pas une archive ZIP, TAR ou GZ.");
     }
 
-    if (outputs.length === 0 && skipped.length === 0) throw new OperationError("This archive is empty.");
+    if (outputs.length === 0 && skipped.length === 0) throw new OperationError("Cette archive est vide.");
     if (skipped.length > 0) {
-      const report = `Skipped ${skipped.length} entr${skipped.length === 1 ? "y" : "ies"} with an unsafe path:\n${skipped.join("\n")}\n`;
-      outputs.push({ name: "_skipped-entries.txt", blob: new Blob([report], { type: "text/plain" }) });
+      const report = `${skipped.length} élément${skipped.length === 1 ? "" : "s"} ignoré${skipped.length === 1 ? "" : "s"}, au chemin dangereux :\n${skipped.join("\n")}\n`;
+      outputs.push({ name: "_elements-ignores.txt", blob: new Blob([report], { type: "text/plain" }) });
     }
     return outputs;
   },
@@ -91,7 +91,7 @@ async function tarFiles(tar: Blob, skipped: string[], signal: AbortSignal): Prom
     const path = safeEntryPath(entry.path);
     if (!path) skipped.push(entry.path);
     else files.push({ name: path, blob: entry.blob });
-    if (files.length > LIMITS.maxEntries) throw new OperationError(`This archive has more than ${LIMITS.maxEntries} files.`);
+    if (files.length > LIMITS.maxEntries) throw new OperationError(`Cette archive contient plus de ${LIMITS.maxEntries} fichiers.`);
   }
   return files;
 }
@@ -99,8 +99,8 @@ async function tarFiles(tar: Blob, skipped: string[], signal: AbortSignal): Prom
 export const gzip: FileOperation = {
   kind: "file",
   id: "gzip",
-  name: "GZIP a file",
-  description: "Compress a single file to .gz, the way servers and Unix tools do.",
+  name: "Compresser en GZIP",
+  description: "Compresser un fichier en .gz, comme les serveurs et les outils Unix.",
   category: "archives",
   aliases: ["gz", "gzip file", "compress file"],
   inputs: ["*"],

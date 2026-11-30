@@ -13,16 +13,16 @@ const formatField = (withSame: boolean, fallback: string): Field => ({
   label: "Format",
   default: withSame ? "same" : fallback,
   choices: [
-    ...(withSame ? [{ value: "same", label: "Same as the original" }] : []),
+    ...(withSame ? [{ value: "same", label: "Comme l'original" }] : []),
     { value: "webp", label: "WebP" },
     { value: "jpg", label: "JPEG" },
     { value: "png", label: "PNG" },
-    { value: "avif", label: "AVIF (Chrome only)" },
+    { value: "avif", label: "AVIF (Chrome seulement)" },
   ],
 });
 
 const qualityField = (value: number): Field => ({
-  kind: "number", key: "quality", label: "Quality", default: value, min: 1, max: 100, unit: "%", help: "JPEG, WebP and AVIF only. PNG is lossless.",
+  kind: "number", key: "quality", label: "Qualité", default: value, min: 1, max: 100, unit: "%", help: "JPEG, WebP et AVIF seulement. Le PNG est sans perte.",
 });
 
 /** One input file → one image, through transformImage with the options of the operation. */
@@ -57,8 +57,8 @@ const read = (options: Options): ImageTransform => ({
 export const imageConvert = imageOperation(
   {
     id: "image-convert",
-    name: "Convert image",
-    description: "PNG, JPEG, WebP, AVIF, GIF, BMP, SVG and ICO to PNG, JPEG, WebP or AVIF. SVG is rendered.",
+    name: "Convertir une image",
+    description: "PNG, JPEG, WebP, AVIF, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.",
     aliases: ["png to jpg", "jpg to png", "to webp", "webp to png", "svg to png", "avif", "change image format", "render svg"],
     fields: [formatField(false, "webp"), qualityField(90)],
   },
@@ -68,13 +68,13 @@ export const imageConvert = imageOperation(
 export const imageCompress = imageOperation(
   {
     id: "image-compress",
-    name: "Compress image",
-    description: "Make images lighter: lower quality, smaller dimensions, or WebP.",
+    name: "Compresser une image",
+    description: "Alléger des images : qualité réduite, dimensions plus petites ou WebP.",
     aliases: ["reduce image size", "optimize image", "shrink image", "smaller jpg"],
     fields: [
       formatField(true, "same"),
       qualityField(75),
-      { kind: "number", key: "maxWidth", label: "Max width", default: 0, min: 0, unit: "px", help: "0 keeps the width." },
+      { kind: "number", key: "maxWidth", label: "Largeur maximale", default: 0, min: 0, unit: "px", help: "0 garde la largeur." },
     ],
   },
   read,
@@ -83,20 +83,20 @@ export const imageCompress = imageOperation(
 export const imageResize = imageOperation(
   {
     id: "image-resize",
-    name: "Resize image",
-    description: "Scale images down to a maximum size, or to exact dimensions.",
+    name: "Redimensionner une image",
+    description: "Réduire des images à une taille maximale, ou à des dimensions exactes.",
     aliases: ["scale image", "image dimensions", "thumbnail", "1920px"],
     fields: [
-      { kind: "number", key: "maxWidth", label: "Width", default: 1920, min: 0, unit: "px", help: "0 = any width." },
-      { kind: "number", key: "maxHeight", label: "Height", default: 0, min: 0, unit: "px", help: "0 = any height." },
+      { kind: "number", key: "maxWidth", label: "Largeur", default: 1920, min: 0, unit: "px", help: "0 = largeur libre." },
+      { kind: "number", key: "maxHeight", label: "Hauteur", default: 0, min: 0, unit: "px", help: "0 = hauteur libre." },
       {
         kind: "select",
         key: "fit",
-        label: "Fit",
+        label: "Ajustement",
         default: "fit",
         choices: [
-          { value: "fit", label: "Keep proportions, never enlarge" },
-          { value: "exact", label: "Exactly width × height (stretch)" },
+          { value: "fit", label: "Garder les proportions, sans agrandir" },
+          { value: "exact", label: "Exactement largeur × hauteur (étirer)" },
         ],
       },
       formatField(true, "same"),
@@ -109,24 +109,24 @@ export const imageResize = imageOperation(
 export const imageRotate = imageOperation(
   {
     id: "image-rotate",
-    name: "Rotate or flip image",
-    description: "Turn images by a quarter, a half or three quarters, or mirror them.",
+    name: "Pivoter ou retourner une image",
+    description: "Tourner des images d'un quart, d'un demi ou de trois quarts de tour, ou les retourner en miroir.",
     aliases: ["rotate image", "flip image", "mirror image", "turn photo"],
     fields: [
       {
         kind: "select",
         key: "rotate",
-        label: "Rotate",
+        label: "Rotation",
         default: "90",
         choices: [
-          { value: "0", label: "No rotation" },
-          { value: "90", label: "90° clockwise" },
+          { value: "0", label: "Aucune" },
+          { value: "90", label: "90° vers la droite" },
           { value: "180", label: "180°" },
-          { value: "270", label: "90° counter-clockwise" },
+          { value: "270", label: "90° vers la gauche" },
         ],
       },
-      { kind: "boolean", key: "flipHorizontal", label: "Mirror horizontally", default: false },
-      { kind: "boolean", key: "flipVertical", label: "Mirror vertically", default: false },
+      { kind: "boolean", key: "flipHorizontal", label: "Miroir horizontal", default: false },
+      { kind: "boolean", key: "flipVertical", label: "Miroir vertical", default: false },
       formatField(true, "same"),
       qualityField(92),
     ],
@@ -142,8 +142,8 @@ export const imageRotate = imageOperation(
 export const imageStripMetadata: FileOperation = {
   kind: "file",
   id: "image-strip-metadata",
-  name: "Remove image metadata",
-  description: "Remove EXIF, GPS position, camera and XMP data from JPEG and PNG files, without touching the pixels.",
+  name: "Supprimer les métadonnées d'une image",
+  description: "Retirer les données EXIF, la position GPS, l'appareil et le XMP des JPEG et PNG, sans toucher aux pixels.",
   category: "images",
   aliases: ["remove exif", "strip exif", "remove gps", "clean photo", "privacy photo"],
   inputs: ["jpg", "png"],
@@ -162,8 +162,8 @@ export const imageStripMetadata: FileOperation = {
 export const imageInspect: FileOperation = {
   kind: "file",
   id: "image-metadata",
-  name: "Inspect image metadata",
-  description: "Show the EXIF data of a photo: camera, lens, date, GPS position, dimensions…",
+  name: "Lire les métadonnées d'une image",
+  description: "Afficher les données EXIF d'une photo : appareil, objectif, date, position GPS, dimensions…",
   category: "images",
   aliases: ["exif viewer", "read exif", "photo info", "gps of photo", "image info"],
   inputs: ["jpg", "png", "webp", "avif", "heic", "tiff"],
@@ -187,8 +187,8 @@ const FAVICON_SIZES = { ico: [16, 32, 48], png: [["favicon-32.png", 32], ["apple
 export const favicon: FileOperation = {
   kind: "file",
   id: "favicon",
-  name: "Generate favicons",
-  description: "Every icon a website needs from one image: favicon.ico, Apple touch icon, PWA icons, and the HTML to paste.",
+  name: "Générer des favicons",
+  description: "Toutes les icônes d'un site à partir d'une image : favicon.ico, icône Apple, icônes PWA, et le HTML à coller.",
   category: "images",
   aliases: ["favicon generator", "ico", "app icon", "pwa icons", "apple touch icon"],
   inputs: ["png", "jpg", "webp", "svg", "avif"],
@@ -218,7 +218,7 @@ export const favicon: FileOperation = {
     );
     const outputs = [{ name: "favicon.ico", blob: new Blob([writeIco(icoImages) as Uint8Array<ArrayBuffer>], { type: "image/x-icon" }) }];
     for (const [name, size] of FAVICON_SIZES.png) outputs.push({ name, blob: await render(size) });
-    if (outputs.some((output) => output.blob.size === 0)) throw new OperationError("The image could not be drawn.");
+    if (outputs.some((output) => output.blob.size === 0)) throw new OperationError("L'image n'a pas pu être dessinée.");
     const html = [
       '<link rel="icon" href="/favicon.ico" sizes="48x48">',
       '<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">',

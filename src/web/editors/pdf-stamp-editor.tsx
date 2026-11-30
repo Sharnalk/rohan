@@ -70,7 +70,7 @@ export function PdfStampEditor({ files, options, setOption }: EditorProps) {
             setOption("y", Math.round(((event.clientY - box.top) / box.height) * 1000) / 10);
           }}
         >
-          {page && <img src={page.url} alt="Page preview" className="size-full" draggable={false} />}
+          {page && <img src={page.url} alt="Aperçu de la page" className="size-full" draggable={false} />}
           <div className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%`, width: kind === "image" ? `${Number(options.width) || 25}%` : undefined }}>
             {kind === "image" && imageUrl && <img src={imageUrl} alt="" className="w-full outline outline-1 outline-primary/70" />}
             {kind === "image" && !imageUrl && <div className="aspect-[3/1] w-full border-2 border-dashed border-primary bg-primary/10" />}
@@ -79,7 +79,7 @@ export function PdfStampEditor({ files, options, setOption }: EditorProps) {
                 className="block whitespace-pre font-[Helvetica,Arial,sans-serif] leading-[1.2] outline outline-1 outline-primary/70"
                 style={{ fontSize: (Number(options.fontSize) || 14) * scale, color: stringOption(options, "color") || "#000" }}
               >
-                {stringOption(options, "text") || "Your text"}
+                {stringOption(options, "text") || "Votre texte"}
               </span>
             )}
           </div>
@@ -125,7 +125,7 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
       <canvas
         ref={canvas}
         className="h-40 w-full touch-none rounded-md border bg-white"
-        aria-label="Signature pad: draw with the mouse, a finger or a pen"
+        aria-label="Zone de signature : dessinez à la souris, au doigt ou au stylet"
         onPointerDown={(event) => {
           drawing.current = true;
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -156,7 +156,7 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
             }, "image/png")
           }
         >
-          Use this signature
+          Utiliser cette signature
         </Button>
         <Button
           size="sm"
@@ -167,12 +167,12 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
             setEmpty(true);
           }}
         >
-          <Eraser /> Clear
+          <Eraser /> Effacer
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        A drawn signature is a picture: it shows who agreed, but proves nothing on its own. For a signature that readers can verify,
-        use <a className="text-primary hover:underline" href="/signer-pdf-certificat">Sign with a certificate</a> after this step.
+        Une signature dessinée est une image : elle montre qui a donné son accord, mais ne prouve rien à elle seule. Pour une signature vérifiable,
+        utilisez <a className="text-primary hover:underline" href="/signer-pdf-certificat">Signer avec un certificat</a> après cette étape.
       </p>
     </div>
   );

@@ -21,7 +21,7 @@ const post = (message: WorkerMessage) => scope.postMessage(message);
 scope.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
   try {
     const operation = getOperation(data.operationId);
-    if (!operation || operation.kind !== "file") throw new OperationError(`Unknown operation "${data.operationId}".`);
+    if (!operation || operation.kind !== "file") throw new OperationError(`Outil inconnu « ${data.operationId} ».`);
     // Cancellation terminates this worker: the signal never fires here.
     const signal = new AbortController().signal;
     const outputs = await operation.run(data.files, data.options, {

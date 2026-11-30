@@ -10,11 +10,11 @@ const JPEG_DROPPED = new Set([0xe1, 0xed, 0xfe]);
 const PNG_DROPPED = new Set(["tEXt", "zTXt", "iTXt", "eXIf", "tIME"]);
 
 export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
-  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new OperationError("Not a JPEG file.");
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new OperationError("Ce n'est pas un fichier JPEG.");
   const parts: Uint8Array[] = [bytes.subarray(0, 2)];
   let offset = 2;
   while (offset + 4 <= bytes.length) {
-    if (bytes[offset] !== 0xff) throw new OperationError("This JPEG is damaged.");
+    if (bytes[offset] !== 0xff) throw new OperationError("Ce JPEG est endommagé.");
     const marker = bytes[offset + 1]!;
     // Start of scan: the image data runs to the end, it is copied as is.
     if (marker === 0xda) {
@@ -23,7 +23,7 @@ export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
     }
     const length = (bytes[offset + 2]! << 8) | bytes[offset + 3]!;
     const end = offset + 2 + length;
-    if (end > bytes.length) throw new OperationError("This JPEG is damaged.");
+    if (end > bytes.length) throw new OperationError("Ce JPEG est endommagé.");
     if (!JPEG_DROPPED.has(marker)) parts.push(bytes.subarray(offset, end));
     offset = end;
   }
@@ -32,7 +32,7 @@ export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
 
 export function stripPngMetadata(bytes: Uint8Array): Uint8Array {
   const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-  if (!signature.every((byte, index) => bytes[index] === byte)) throw new OperationError("Not a PNG file.");
+  if (!signature.every((byte, index) => bytes[index] === byte)) throw new OperationError("Ce n'est pas un fichier PNG.");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const parts: Uint8Array[] = [bytes.subarray(0, 8)];
   let offset = 8;
@@ -40,7 +40,7 @@ export function stripPngMetadata(bytes: Uint8Array): Uint8Array {
     const length = view.getUint32(offset);
     const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
     const end = offset + 12 + length;
-    if (end > bytes.length) throw new OperationError("This PNG is damaged.");
+    if (end > bytes.length) throw new OperationError("Ce PNG est endommagé.");
     if (!PNG_DROPPED.has(type)) parts.push(bytes.subarray(offset, end));
     offset = end;
     if (type === "IEND") break;

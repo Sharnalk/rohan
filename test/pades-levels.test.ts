@@ -195,6 +195,6 @@ describe("PAdES levels", () => {
     const pki = await makePki();
     const identity = await openPkcs12(pki.p12, "pw");
     const offline: PkiFetch = (url, body, type) => (url === URLS.crl ? Promise.reject(new Error("down")) : pki.fetchPki(url, body, type));
-    await expect(signPdf(await makePdf(), identity, {}, { level: "B-LT", tsaUrl: URLS.tsa, fetchPki: offline })).rejects.toThrow(/No revocation information/);
+    await expect(signPdf(await makePdf(), identity, {}, { level: "B-LT", tsaUrl: URLS.tsa, fetchPki: offline })).rejects.toThrow(/Aucune information de révocation/);
   }, 60_000);
 });

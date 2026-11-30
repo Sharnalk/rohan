@@ -52,7 +52,7 @@ export function searchOperations(query: string, recent: string[] = []): Operatio
 
   // "mp4 to webm" / "pdf → txt": the first format must be an input, the second an output.
   const conversion = /^(\S+)\s+(?:to|2|vers|en|->|→)\s+(\S+)$/.exec(text);
-  const words = text.split(" ").filter((word) => !STOP_WORDS.has(word) && !["to", "2", "vers"].includes(word));
+  const words = text.split(" ").filter((word) => !STOP_WORDS.has(word) && !["to", "2", "vers", "en"].includes(word));
 
   const scored = INDEX.map((entry) => {
     let score = 0;

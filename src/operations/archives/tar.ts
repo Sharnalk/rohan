@@ -27,7 +27,7 @@ function readSize(bytes: Uint8Array): number {
   }
   const text = readString(bytes, 124, 12).trim();
   const size = parseInt(text || "0", 8);
-  if (!Number.isFinite(size)) throw new OperationError("This TAR archive is damaged.");
+  if (!Number.isFinite(size)) throw new OperationError("Cette archive TAR est endommagée.");
   return size;
 }
 
@@ -46,7 +46,7 @@ export async function readTar(blob: Blob, onEntry?: (entry: TarEntry) => void): 
   while (offset + BLOCK <= blob.size) {
     const header = new Uint8Array(await blob.slice(offset, offset + BLOCK).arrayBuffer());
     if (header.every((byte) => byte === 0)) break; // end of archive
-    if (!checksumOk(header)) throw new OperationError("This is not a TAR archive, or it is damaged.");
+    if (!checksumOk(header)) throw new OperationError("Ce n'est pas une archive TAR, ou elle est endommagée.");
 
     const size = readSize(header);
     const type = String.fromCharCode(header[156]!);

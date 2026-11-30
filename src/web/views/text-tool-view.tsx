@@ -51,7 +51,7 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-8">
       <header>
-        <a href={href({ page: "category", category: operation.category })} className="caption hover:text-foreground">Developer tools</a>
+        <a href={href({ page: "category", category: operation.category })} className="caption hover:text-foreground">Outils développeur</a>
         <h1 className="mt-1 text-xl font-semibold tracking-tight">{operation.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{operation.description}</p>
       </header>
@@ -70,13 +70,13 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
 
         <div className={cn("grid content-start gap-1.5", operation.secondInputLabel && "lg:col-span-2")}>
           <div className="flex h-7 items-center justify-between">
-            <span className="text-sm font-medium">Result</span>
+            <span className="text-sm font-medium">Résultat</span>
             <span className="flex gap-1">
               <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => void copy()}>
-                {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
+                {copied ? <Check /> : <Copy />} {copied ? "Copié" : "Copier"}
               </Button>
               <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => saveBlob(new Blob([result.output ?? ""], { type: "text/plain" }), operation.outputName(options))}>
-                <Download /> Download
+                <Download /> Télécharger
               </Button>
             </span>
           </div>
@@ -103,7 +103,7 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
               const file = event.target.files?.[0];
               event.target.value = "";
               if (!file) return;
-              if (file.size > MAX_INPUT_BYTES) return setError("This file is too large for the text editor (20 MB at most).");
+              if (file.size > MAX_INPUT_BYTES) return setError("Ce fichier est trop gros pour l'éditeur de texte (20 Mo au maximum).");
               setError(undefined);
               onChange(await file.text());
             }}
@@ -115,7 +115,7 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
         value={value}
         onChange={(event) => onChange(event.target.value)}
         spellCheck={false}
-        placeholder="Paste or type here"
+        placeholder="Collez ou tapez ici"
         className="min-h-[340px] resize-y font-mono text-xs leading-relaxed"
       />
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -126,7 +126,7 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
 function Output({ operation, result }: { operation: TextOperation; result: { output?: string; error?: string } }) {
   const base = "min-h-[340px] overflow-auto rounded-md border bg-card p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all";
   if (result.error) return <div className={cn(base, "text-destructive")} role="alert">{result.error}</div>;
-  if (!result.output) return <div className={cn(base, "text-muted-foreground")}>The result appears here as you type.</div>;
+  if (!result.output) return <div className={cn(base, "text-muted-foreground")}>Le résultat s'affiche ici pendant la saisie.</div>;
   if (operation.outputSyntax === "diff") {
     return (
       <div className={cn(base, "p-0")}>

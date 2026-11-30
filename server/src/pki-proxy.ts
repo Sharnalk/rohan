@@ -70,23 +70,23 @@ export async function fetchPki(rawUrl: string, body?: Buffer, contentType?: stri
   }
 }
 
-const UNREACHABLE = "The service is unreachable.";
+const UNREACHABLE = "Le service est injoignable.";
 
 function fetchOnce(rawUrl: string, body: Buffer | undefined, contentType: string | undefined, redirects: number, family: 0 | 4): Promise<Buffer> {
   let url: URL;
   try {
     url = new URL(rawUrl);
   } catch {
-    return Promise.reject(new PkiError(400, "Invalid URL."));
+    return Promise.reject(new PkiError(400, "URL invalide."));
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") return Promise.reject(new PkiError(400, "Only http and https URLs."));
+  if (url.protocol !== "http:" && url.protocol !== "https:") return Promise.reject(new PkiError(400, "Seules les URL http et https sont acceptées."));
   const port = Number(url.port || (url.protocol === "https:" ? 443 : 80));
-  if (port !== 80 && port !== 443 && port < 1024) return Promise.reject(new PkiError(403, "This port is not allowed."));
-  if (url.username || url.password) return Promise.reject(new PkiError(400, "No credentials in URLs."));
+  if (port !== 80 && port !== 443 && port < 1024) return Promise.reject(new PkiError(403, "Ce port n'est pas autorisé."));
+  if (url.username || url.password) return Promise.reject(new PkiError(400, "Pas d'identifiants dans les URL."));
   // An IP address in the URL skips the DNS lookup: check it here.
   const literal = url.hostname.replace(/^\[|\]$/g, "");
-  if (isIP(literal) && !isPublicAddress(literal)) return Promise.reject(new PkiError(403, "This address is not public."));
-  if (body && !PKI_REQUEST_TYPES.includes(contentType ?? "")) return Promise.reject(new PkiError(400, "Unsupported request type."));
+  if (isIP(literal) && !isPublicAddress(literal)) return Promise.reject(new PkiError(403, "Cette adresse n'est pas publique."));
+  if (body && !PKI_REQUEST_TYPES.includes(contentType ?? "")) return Promise.reject(new PkiError(400, "Type de requête non pris en charge."));
 
   return new Promise((resolve, reject) => {
     const request = (url.protocol === "https:" ? httpsRequest : httpRequest)(
@@ -102,12 +102,12 @@ function fetchOnce(rawUrl: string, body: Buffer | undefined, contentType: string
         const status = response.statusCode ?? 0;
         if (status >= 300 && status < 400 && response.headers.location) {
           response.resume();
-          if (redirects <= 0) return reject(new PkiError(502, "Too many redirects."));
+          if (redirects <= 0) return reject(new PkiError(502, "Trop de redirections."));
           return resolve(fetchOnce(new URL(response.headers.location, url).href, body, contentType, redirects - 1, family));
         }
         if (status !== 200) {
           response.resume();
-          return reject(new PkiError(502, `The service answered HTTP ${status}.`));
+          return reject(new PkiError(502, `Le service a répondu HTTP ${status}.`));
         }
         const chunks: Buffer[] = [];
         let size = 0;
@@ -115,19 +115,19 @@ function fetchOnce(rawUrl: string, body: Buffer | undefined, contentType: string
           size += chunk.length;
           if (size > PKI_LIMITS.maxAnswerBytes) {
             request.destroy();
-            reject(new PkiError(502, "The answer is too large."));
+            reject(new PkiError(502, "La réponse est trop volumineuse."));
           } else {
             chunks.push(chunk);
           }
         });
         response.on("end", () => resolve(Buffer.concat(chunks)));
-        response.on("error", () => reject(new PkiError(502, "The service closed the connection.")));
+        response.on("error", () => reject(new PkiError(502, "Le service a fermé la connexion.")));
       },
     );
-    request.on("timeout", () => request.destroy(new PkiError(504, "The service did not answer in time.")));
+    request.on("timeout", () => request.destroy(new PkiError(504, "Le service n'a pas répondu à temps.")));
     request.on("error", (error: NodeJS.ErrnoException) => {
       if (error instanceof PkiError) return reject(error);
-      reject(error.code === "EBLOCKED" ? new PkiError(403, "This address is not public.") : new PkiError(502, UNREACHABLE));
+      reject(error.code === "EBLOCKED" ? new PkiError(403, "Cette adresse n'est pas publique.") : new PkiError(502, UNREACHABLE));
     });
     request.end(body);
   });

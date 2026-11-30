@@ -88,22 +88,22 @@ export function OperationView({ operation }: { operation: FileOperation }) {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{operation.description}</p>
         <p className="caption mt-3 flex items-center gap-1.5">
           {needsServer ? <Server className="size-3.5" /> : <Cpu className="size-3.5" />}
-          {needsServer ? "Runs on the rohan server" : "Runs in your browser"} ·{" "}
-          {operation.inputs.includes("*") ? "any file" : operation.inputs.join(" ")} → {operation.outputs.includes("*") ? "files" : operation.outputs.join(" ")}
-          {operation.batch === "all" ? " · one result for all files" : multiple ? " · batch: one result per file" : ""}
+          {needsServer ? "Sur le serveur rohan" : "Dans votre navigateur"} ·{" "}
+          {operation.inputs.includes("*") ? "tout fichier" : operation.inputs.join(" ")} → {operation.outputs.includes("*") ? "fichiers" : operation.outputs.join(" ")}
+          {operation.batch === "all" ? " · un résultat pour tous les fichiers" : multiple ? " · par lot : un résultat par fichier" : ""}
         </p>
       </header>
 
       {needsServer && <ServerNotice available={serverReady} loading={server === undefined} allowed={settings.allowServer} />}
 
-      <section className="grid gap-3" aria-label="Files">
+      <section className="grid gap-3" aria-label="Fichiers à traiter">
         <Dropzone
           onFiles={addFiles}
           accept={acceptAttribute(operation)}
           multiple={multiple}
           compact={files.length > 0}
           title={files.length > 0 ? (multiple ? "Ajouter des fichiers" : "Remplacer le fichier") : multiple ? "Choisir des fichiers" : "Choisir un fichier"}
-          hint={operation.inputs.includes("*") ? "any file" : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
+          hint={operation.inputs.includes("*") ? "tout type de fichier" : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
         />
         <FileList
           files={files}
@@ -119,14 +119,14 @@ export function OperationView({ operation }: { operation: FileOperation }) {
       </section>
 
       {editor && files.length > 0 && (
-        <section aria-label="Editor">
+        <section aria-label="Éditeur">
           <editor.component files={files} options={options} setOption={setOption} />
         </section>
       )}
 
       {formFields.length > 0 && (
-        <section className="grid gap-4 rounded-lg border bg-card p-4" aria-label="Settings">
-          <h2 className="caption">Settings</h2>
+        <section className="grid gap-4 rounded-lg border bg-card p-4" aria-label="Réglages">
+          <h2 className="caption">Réglages</h2>
           <OptionsForm fields={formFields} options={options} onChange={setOption} />
         </section>
       )}
@@ -134,7 +134,7 @@ export function OperationView({ operation }: { operation: FileOperation }) {
       {/* On phones the action stays at the bottom of the screen, under the thumb. */}
       <div className="flex flex-wrap items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:bg-background/95 max-sm:px-4 max-sm:py-3 max-sm:backdrop-blur">
         <Button size="lg" onClick={run} disabled={!canRun} className="max-sm:order-last max-sm:w-full">
-          <Play /> {operation.batch === "each" && files.length > 1 ? `Run on ${files.length} files` : "Run"}
+          <Play /> {operation.batch === "each" && files.length > 1 ? `Lancer sur ${files.length} fichiers` : "Lancer"}
         </Button>
         <ReadinessLine readiness={readiness} />
       </div>
@@ -146,11 +146,11 @@ export function OperationView({ operation }: { operation: FileOperation }) {
 }
 
 function ReadinessLine({ readiness }: { readiness: Readiness }) {
-  if (readiness.state === "idle") return <span className="text-sm text-muted-foreground">Add a file to start.</span>;
+  if (readiness.state === "idle") return <span className="text-sm text-muted-foreground">Ajoutez un fichier pour commencer.</span>;
   if (readiness.state === "validating") {
     return (
       <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <LoaderCircle className="size-4 animate-spin" /> Checking the files…
+        <LoaderCircle className="size-4 animate-spin" /> Vérification des fichiers…
       </span>
     );
   }
@@ -163,7 +163,7 @@ function ReadinessLine({ readiness }: { readiness: Readiness }) {
   }
   return (
     <span className="flex items-center gap-1.5 text-sm text-success">
-      <CircleCheck className="size-4" /> Ready
+      <CircleCheck className="size-4" /> Prêt
     </span>
   );
 }
@@ -173,10 +173,10 @@ function ServerNotice({ available, loading, allowed }: { available: boolean; loa
   if (!available) {
     return (
       <div className="rounded-lg border border-dashed px-4 py-3 text-sm" role="status">
-        <p className="font-medium">The processing server is not available here</p>
+        <p className="font-medium">Le serveur de traitement n'est pas disponible ici</p>
         <p className="mt-1 text-muted-foreground">
-          This tool needs native software (Ghostscript, qpdf or LibreOffice) that browsers do not have. It works on a self-hosted
-          rohan with its server: <code className="font-mono text-xs">docker compose up</code>.
+          Cet outil a besoin de logiciels (Ghostscript, qpdf ou LibreOffice) que les navigateurs n'ont pas. Il fonctionne sur un rohan
+          auto-hébergé avec son serveur : <code className="font-mono text-xs">docker compose up</code>.
         </p>
       </div>
     );
@@ -185,10 +185,10 @@ function ServerNotice({ available, loading, allowed }: { available: boolean; loa
     <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
       <Switch id="allow-server" checked={allowed} onCheckedChange={(checked) => updateSettings({ allowServer: checked })} className="mt-0.5" />
       <div className="grid gap-1 text-sm">
-        <Label htmlFor="allow-server">Send the files to the rohan server for this kind of tool</Label>
+        <Label htmlFor="allow-server">Envoyer les fichiers au serveur rohan pour ce type d'outil</Label>
         <p className="text-muted-foreground">
-          Unlike the other tools, this one uploads your file. The server keeps it only while it works on it, deletes it right after,
-          and logs nothing about it. You can change this in Settings.
+          Contrairement aux autres outils, celui-ci envoie votre fichier. Le serveur le garde le temps du traitement, le supprime aussitôt
+          après et n'en garde aucune trace. Modifiable dans les paramètres.
         </p>
       </div>
     </div>

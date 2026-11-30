@@ -40,6 +40,6 @@ describe("workflows", () => {
     const { execute } = fakeExecute();
     await expect(
       runWorkflow([{ operationId: "images-to-pdf", options: {} }, { operationId: "image-resize", options: {} }], [png("a.png")], context, execute),
-    ).rejects.toThrow(/^Step 2\/2 · Resize image: .*PDF file/);
+    ).rejects.toThrow(/^Étape 2\/2 · Redimensionner une image : .*PDF/);
   });
 });

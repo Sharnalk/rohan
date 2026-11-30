@@ -56,13 +56,13 @@ export async function runOnServer(
   fallbackName: string,
 ): Promise<OutputFile> {
   const server = await serverStatus();
-  if (!server.available) throw new OperationError("The rohan server is not reachable from this website.");
-  if (!server.operations.includes(operationId)) throw new OperationError("The server cannot run this operation.");
+  if (!server.available) throw new OperationError("Le serveur rohan n'est pas joignable depuis ce site.");
+  if (!server.operations.includes(operationId)) throw new OperationError("Le serveur ne sait pas faire cette opération.");
   if (server.maxBytes && file.size > server.maxBytes) {
-    throw new OperationError(`The server accepts files up to ${Math.round(server.maxBytes / 1048576)} MB.`);
+    throw new OperationError(`Le serveur accepte les fichiers jusqu'à ${Math.round(server.maxBytes / 1048576)} Mo.`);
   }
 
-  progress(undefined, "Uploading and processing on the server");
+  progress(undefined, "Envoi et traitement sur le serveur");
   const response = await fetch(apiUrl(`run/${encodeURIComponent(operationId)}`), {
     method: "POST",
     body: file,
@@ -76,15 +76,15 @@ export async function runOnServer(
   if (response.status === 429) throw new OperationError(TOO_MANY);
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { error?: string };
-    throw new OperationError(body.error ?? `The server failed (HTTP ${response.status}).`);
+    throw new OperationError(body.error ?? `Le serveur a échoué (HTTP ${response.status}).`);
   }
-  progress(undefined, "Downloading the result");
+  progress(undefined, "Téléchargement du résultat");
   const blob = await response.blob();
   return { name: fileNameFrom(response.headers.get("Content-Disposition"), fallbackName), blob };
 }
 
 // Answered by the website's nginx (nginx.conf), which limits requests per visitor.
-const TOO_MANY = "Too many requests to the server. Try again in a minute.";
+const TOO_MANY = "Trop de demandes au serveur. Réessayez dans une minute.";
 
 /**
  * Reaches a public PKI service (timestamp authority, OCSP responder, CRL, CA certificate) through the server:
@@ -93,7 +93,7 @@ const TOO_MANY = "Too many requests to the server. Try again in a minute.";
 export async function fetchPki(url: string, body?: Uint8Array, contentType?: string): Promise<Uint8Array> {
   const server = await serverStatus();
   if (!server.pki) {
-    throw new OperationError("Timestamps and long-term validation need the rohan server, which is not available on this website.");
+    throw new OperationError("L'horodatage et la validation long terme ont besoin du serveur rohan, qui n'est pas disponible sur ce site.");
   }
   const response = await fetch(apiUrl("pki"), {
     method: "POST",

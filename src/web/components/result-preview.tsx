@@ -43,7 +43,7 @@ export function ResultPreview({ name, blob }: { name: string; blob: Blob }) {
     return (
       <pre className="max-h-[420px] overflow-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
         {text}
-        {blob.size > MAX_TEXT && <span className="text-muted-foreground">{"\n"}… (preview cut, download the file for all of it)</span>}
+        {blob.size > MAX_TEXT && <span className="text-muted-foreground">{"\n"}… (aperçu coupé, téléchargez le fichier pour tout voir)</span>}
       </pre>
     );
   }

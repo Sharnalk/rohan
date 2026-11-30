@@ -26,7 +26,7 @@ function fileOperation(id: string): FileOperation | undefined {
 }
 
 export function stepsSummary(workflow: Workflow): string {
-  return workflow.steps.map((step) => getOperation(step.operationId)?.name ?? "?").join(" → ") || "No step yet";
+  return workflow.steps.map((step) => getOperation(step.operationId)?.name ?? "?").join(" → ") || "Aucune étape";
 }
 
 /** #/workflows: the saved workflows. */
@@ -37,16 +37,16 @@ export function WorkflowsView() {
       <header className="flex items-start gap-3">
         <WorkflowIcon className="mt-1 size-5 text-muted-foreground" />
         <div className="flex-1">
-          <h1 className="text-xl font-semibold tracking-tight">Workflows</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Chaînes d'outils</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Chain tools (resize, then convert, then merge into a PDF…) and save the chain, to run it again on other files.
-            Saved in this browser only.
+            Enchaînez des outils (redimensionner, puis convertir, puis rassembler en PDF…) et enregistrez la chaîne pour la relancer sur
+            d'autres fichiers. Enregistrées dans ce navigateur uniquement.
           </p>
         </div>
-        <Button onClick={() => navigate({ page: "workflow", id: createWorkflow().id })}><Plus /> New</Button>
+        <Button onClick={() => navigate({ page: "workflow", id: createWorkflow().id })}><Plus /> Nouvelle</Button>
       </header>
       {workflows.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">No workflow yet.</p>
+        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">Aucune chaîne pour l'instant.</p>
       ) : (
         <div className="divide-y overflow-hidden rounded-lg border bg-card">
           {workflows.map((workflow) => (
@@ -55,7 +55,7 @@ export function WorkflowsView() {
                 <p className="text-sm font-medium">{workflow.name}</p>
                 <p className="truncate text-sm text-muted-foreground">{stepsSummary(workflow)}</p>
               </a>
-              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${workflow.name}`} onClick={() => deleteWorkflow(workflow.id)}><Trash2 /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label={`Supprimer ${workflow.name}`} onClick={() => deleteWorkflow(workflow.id)}><Trash2 /></Button>
             </div>
           ))}
         </div>
@@ -75,8 +75,8 @@ export function WorkflowView({ id }: { id: string }) {
   if (!workflow || !operation) {
     return (
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
-        <h1 className="text-xl font-semibold">This workflow does not exist</h1>
-        <a href={href({ page: "workflows" })} className="mt-2 inline-block text-sm text-primary hover:underline">All workflows</a>
+        <h1 className="text-xl font-semibold">Cette chaîne n'existe pas</h1>
+        <a href={href({ page: "workflows" })} className="mt-2 inline-block text-sm text-primary hover:underline">Toutes les chaînes</a>
       </div>
     );
   }
@@ -99,12 +99,12 @@ export function WorkflowView({ id }: { id: string }) {
   return (
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-8 sm:px-8">
       <header className="grid gap-2">
-        <a href={href({ page: "workflows" })} className="caption hover:text-foreground">Workflows</a>
-        <Label htmlFor="workflow-name" className="sr-only">Name</Label>
+        <a href={href({ page: "workflows" })} className="caption hover:text-foreground">Chaînes d'outils</a>
+        <Label htmlFor="workflow-name" className="sr-only">Nom</Label>
         <Input id="workflow-name" value={workflow.name} onChange={(event) => update({ name: event.target.value })} className="h-10 text-lg font-semibold" />
       </header>
 
-      <section className="grid gap-2" aria-label="Steps">
+      <section className="grid gap-2" aria-label="Étapes">
         {workflow.steps.map((step, index) => {
           const stepOperation = fileOperation(step.operationId);
           const fields = stepOperation?.fields.filter((field) => field.kind !== "file") ?? [];
@@ -114,10 +114,10 @@ export function WorkflowView({ id }: { id: string }) {
               <div className="grid gap-4 rounded-lg border bg-card p-4">
                 <div className="flex items-center gap-2">
                   <span className="caption grid size-6 place-items-center rounded-full border">{index + 1}</span>
-                  <p className="flex-1 text-sm font-medium">{stepOperation?.name ?? "Unknown tool"}</p>
-                  <Button variant="ghost" size="icon-sm" aria-label="Move up" disabled={index === 0} onClick={() => move(index, index - 1)}><ArrowUp /></Button>
-                  <Button variant="ghost" size="icon-sm" aria-label="Move down" disabled={index === workflow.steps.length - 1} onClick={() => move(index, index + 1)}><ArrowDown /></Button>
-                  <Button variant="ghost" size="icon-sm" aria-label="Remove step" onClick={() => update({ steps: workflow.steps.filter((_, at) => at !== index) })}><Trash2 /></Button>
+                  <p className="flex-1 text-sm font-medium">{stepOperation?.name ?? "Outil inconnu"}</p>
+                  <Button variant="ghost" size="icon-sm" aria-label="Monter" disabled={index === 0} onClick={() => move(index, index - 1)}><ArrowUp /></Button>
+                  <Button variant="ghost" size="icon-sm" aria-label="Descendre" disabled={index === workflow.steps.length - 1} onClick={() => move(index, index + 1)}><ArrowDown /></Button>
+                  <Button variant="ghost" size="icon-sm" aria-label="Supprimer l'étape" onClick={() => update({ steps: workflow.steps.filter((_, at) => at !== index) })}><Trash2 /></Button>
                 </div>
                 {stepOperation && fields.length > 0 && (
                   <OptionsForm
@@ -133,8 +133,8 @@ export function WorkflowView({ id }: { id: string }) {
         {workflow.steps.length > 0 && <ArrowDown className="mx-auto size-4 text-muted-foreground" aria-hidden />}
         {/* Remounted after each pick, so that it shows its placeholder again. */}
         <Select key={workflow.steps.length} onValueChange={(operationId) => update({ steps: [...workflow.steps, { operationId, options: {} }] })}>
-          <SelectTrigger className="w-full border-dashed" aria-label="Add a step">
-            <SelectValue placeholder={workflow.steps.length === 0 ? "Pick the first tool…" : "Add a step…"} />
+          <SelectTrigger className="w-full border-dashed" aria-label="Ajouter une étape">
+            <SelectValue placeholder={workflow.steps.length === 0 ? "Choisir le premier outil…" : "Ajouter une étape…"} />
           </SelectTrigger>
           <SelectContent>
             {CATEGORIES.map((category) => {
@@ -152,14 +152,14 @@ export function WorkflowView({ id }: { id: string }) {
       </section>
 
       {workflow.steps.length > 0 && (
-        <section className="grid gap-3" aria-label="Files">
-          <h2 className="caption">Run it</h2>
+        <section className="grid gap-3" aria-label="Fichiers à traiter">
+          <h2 className="caption">Lancer</h2>
           <Dropzone
             onFiles={(added) => setFiles((current) => [...current, ...added])}
             multiple
             compact={files.length > 0}
             title={files.length > 0 ? "Ajouter des fichiers" : "Choisir des fichiers"}
-            hint={operation.inputs.includes("*") ? "any file" : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
+            hint={operation.inputs.includes("*") ? "tout type de fichier" : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
           />
           <FileList
             files={files}
@@ -172,8 +172,8 @@ export function WorkflowView({ id }: { id: string }) {
             })}
           />
           <div className="flex items-center gap-3">
-            <Button onClick={run} disabled={files.length === 0}><Play /> Run {workflow.steps.length} steps</Button>
-            {files.length > 0 && <Button variant="ghost" onClick={() => setFiles([])}>Clear</Button>}
+            <Button onClick={run} disabled={files.length === 0}><Play /> Lancer les {workflow.steps.length} étapes</Button>
+            {files.length > 0 && <Button variant="ghost" onClick={() => setFiles([])}>Tout retirer</Button>}
           </div>
         </section>
       )}

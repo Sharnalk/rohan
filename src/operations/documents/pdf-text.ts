@@ -7,11 +7,19 @@ const TYPES = { text: "text/plain", markdown: "text/markdown", html: "text/html"
 type Format = keyof typeof EXTENSIONS;
 
 /** The original rohan converter, as an operation. OCR is the fallback for PDFs without usable text. */
+/** The reasons pdf.js gives (in English, shared with the extension), as the website says them. */
+const READ_ERRORS: Record<string, string> = {
+  PASSWORD: "Ce PDF est protégé par un mot de passe : déverrouillez-le d'abord (Déverrouiller un PDF).",
+  DAMAGED: "Ce fichier est endommagé ou n'est pas un vrai PDF.",
+  "NO TEXT": "Aucun texte trouvé : les pages sont des images (un scan). Seule la reconnaissance de texte (OCR) peut les lire.",
+  UNREADABLE: "Le texte de ce PDF ne peut pas être décodé. Seule la reconnaissance de texte (OCR) peut le lire.",
+};
+
 export const pdfToText: FileOperation = {
   kind: "file",
   id: "pdf-to-text",
-  name: "PDF to text",
-  description: "Extract the text of a PDF as plain text, Markdown or HTML. Headings and lists are detected. Scans are read with OCR.",
+  name: "PDF en texte",
+  description: "Extraire le texte d'un PDF en texte brut, Markdown ou HTML. Titres et listes sont détectés. Les scans sont lus par OCR.",
   category: "documents",
   aliases: ["pdf to txt", "pdf to markdown", "pdf to md", "pdf to html", "extract text", "ocr", "scan to text", "copy pdf text"],
   inputs: ["pdf"],
@@ -22,48 +30,48 @@ export const pdfToText: FileOperation = {
     {
       kind: "select",
       key: "format",
-      label: "Output",
+      label: "Résultat",
       default: "markdown",
       choices: [
         { value: "markdown", label: "Markdown (.md)" },
-        { value: "text", label: "Plain text (.txt)" },
+        { value: "text", label: "Texte brut (.txt)" },
         { value: "html", label: "HTML (.html)" },
       ],
     },
     {
       kind: "select",
       key: "ocr",
-      label: "Text recognition (OCR)",
+      label: "Reconnaissance de texte (OCR)",
       default: "auto",
       choices: [
-        { value: "auto", label: "When the PDF has no text" },
-        { value: "always", label: "Always" },
-        { value: "never", label: "Never" },
+        { value: "auto", label: "Quand le PDF n'a pas de texte" },
+        { value: "always", label: "Toujours" },
+        { value: "never", label: "Jamais" },
       ],
-      help: "OCR reads scans from the picture of their pages, in your browser (French and English). A few seconds per page.",
+      help: "L'OCR lit les scans à partir de l'image de leurs pages, dans votre navigateur (français et anglais). Quelques secondes par page.",
     },
   ],
   async run([file], options, { signal, progress }) {
     const format = stringOption(options, "format") as Format;
-    if (!(format in EXTENSIONS)) throw new OperationError("Unknown output format.");
+    if (!(format in EXTENSIONS)) throw new OperationError("Format de résultat inconnu.");
     const ocr = stringOption(options, "ocr");
     const { extractItems, UnreadablePdfError } = await import("../../pdf/pdfjs-extract-items");
 
     let pages;
     let viaOcr = ocr === "always";
     if (!viaOcr) {
-      progress(undefined, "Reading the text");
+      progress(undefined, "Lecture du texte");
       try {
         pages = await extractItems(await file!.arrayBuffer());
       } catch (error) {
         if (!(error instanceof UnreadablePdfError)) throw error;
-        if (!error.needsOcr || ocr === "never") throw new OperationError(error.message);
+        if (!error.needsOcr || ocr === "never") throw new OperationError(READ_ERRORS[error.label] ?? error.message);
         viaOcr = true;
       }
     }
     if (viaOcr) {
       throwIfAborted(signal);
-      progress(0, "Loading OCR");
+      progress(0, "Chargement de l'OCR");
       const { recognizeItems } = await import("../../pdf/ocr");
       // pdf.js takes ownership of the buffer it reads: the OCR gets a fresh copy.
       pages = await recognizeItems(await file!.arrayBuffer(), (page, count) => {

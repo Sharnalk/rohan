@@ -86,7 +86,7 @@ function decodeHeader(value: string | string[] | undefined): string {
   try {
     return decodeURIComponent(Array.isArray(value) ? (value[0] ?? "") : (value ?? ""));
   } catch {
-    throw new HttpError(400, "Invalid request headers.");
+    throw new HttpError(400, "En-têtes de requête invalides.");
   }
 }
 
@@ -97,18 +97,18 @@ function cleanName(name: string): string {
 }
 
 function parseOptions(engine: Engine, header: string): Record<string, string> {
-  if (header.length > 4096) throw new HttpError(400, "Options too long.");
+  if (header.length > 4096) throw new HttpError(400, "Options trop longues.");
   let raw: unknown;
   try {
     raw = header ? JSON.parse(header) : {};
   } catch {
-    throw new HttpError(400, "Invalid options.");
+    throw new HttpError(400, "Options invalides.");
   }
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new HttpError(400, "Invalid options.");
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new HttpError(400, "Options invalides.");
   const options: Record<string, string> = {};
   for (const [key, value] of Object.entries(raw)) {
     const check = engine.options[key];
-    if (!check || typeof value !== "string" || !check(value)) throw new HttpError(400, `Invalid option "${key}".`);
+    if (!check || typeof value !== "string" || !check(value)) throw new HttpError(400, `Option invalide « ${key} ».`);
     options[key] = value;
   }
   return options;
@@ -142,12 +142,12 @@ function runCommand(binary: string, args: string[], cwd: string, timeoutMs: numb
     signal.addEventListener("abort", kill);
     child.on("error", () => {
       clearTimeout(timer);
-      reject(new HttpError(500, "The engine could not start."));
+      reject(new HttpError(500, "Le moteur n'a pas pu démarrer."));
     });
     child.on("exit", (code) => {
       clearTimeout(timer);
       signal.removeEventListener("abort", kill);
-      if (timedOut) reject(new HttpError(504, "The operation took too long."));
+      if (timedOut) reject(new HttpError(504, "Le traitement a pris trop de temps."));
       else resolve(code ?? -1);
     });
   });
@@ -172,12 +172,12 @@ export function createApp(options: AppOptions): { server: Server; sweep(): Promi
   async function run(request: IncomingMessage, response: ServerResponse, engine: Engine): Promise<void> {
     const started = Date.now();
     const declared = Number(request.headers["content-length"] ?? NaN);
-    if (declared > limits.maxBytes) throw new HttpError(413, `Files up to ${Math.round(limits.maxBytes / 1048576)} MB.`);
-    if (slots.waitingCount >= limits.maxWaiting) throw new HttpError(503, "The server is busy. Try again in a minute.");
+    if (declared > limits.maxBytes) throw new HttpError(413, `Fichiers jusqu'à ${Math.round(limits.maxBytes / 1048576)} Mo.`);
+    if (slots.waitingCount >= limits.maxWaiting) throw new HttpError(503, "Le serveur est occupé. Réessayez dans une minute.");
 
     const name = cleanName(decodeHeader(request.headers["x-file-name"]));
     const ext = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : "";
-    if (!engine.inputs.includes(ext)) throw new HttpError(415, `This operation takes ${engine.inputs.join(", ").toUpperCase()} files.`);
+    if (!engine.inputs.includes(ext)) throw new HttpError(415, `Cet outil prend des fichiers ${engine.inputs.join(", ").toUpperCase()}.`);
     const engineOptions = parseOptions(engine, decodeHeader(request.headers["x-options"]));
 
     // The client may leave at any time: everything stops and the folder is deleted.
@@ -193,27 +193,27 @@ export function createApp(options: AppOptions): { server: Server; sweep(): Promi
         async function* (source) {
           for await (const chunk of source as AsyncIterable<Buffer>) {
             size += chunk.length;
-            if (size > limits.maxBytes) throw new HttpError(413, `Files up to ${Math.round(limits.maxBytes / 1048576)} MB.`);
+            if (size > limits.maxBytes) throw new HttpError(413, `Fichiers jusqu'à ${Math.round(limits.maxBytes / 1048576)} Mo.`);
             yield chunk;
           }
         },
         createWriteStream(input),
         { signal: abort.signal },
       );
-      if (size === 0) throw new HttpError(400, "The file is empty.");
+      if (size === 0) throw new HttpError(400, "Le fichier est vide.");
       if (engine.signature) {
         const handle = await open(input);
         const head = Buffer.alloc(engine.signature.length);
         await handle.read(head, 0, head.length, 0);
         await handle.close();
-        if (head.toString("latin1") !== engine.signature) throw new HttpError(415, "The file does not match its type.");
+        if (head.toString("latin1") !== engine.signature) throw new HttpError(415, "Le contenu du fichier ne correspond pas à son type.");
       }
 
       await slots.acquire();
       let code: number;
       const command = engine.command(dir, input, engineOptions);
       try {
-        if (abort.signal.aborted) throw new HttpError(499, "Cancelled.");
+        if (abort.signal.aborted) throw new HttpError(499, "Annulé.");
         for (const [file, content] of Object.entries(command.files ?? {})) await writeFile(join(dir, file), content, { mode: 0o600 });
         code = await runCommand(command.binary, command.args, dir, limits.timeoutMs, abort.signal);
       } finally {
@@ -221,7 +221,7 @@ export function createApp(options: AppOptions): { server: Server; sweep(): Promi
       }
       const result = await stat(command.output).catch(() => undefined);
       if (!(command.okCodes ?? [0]).includes(code) || !result?.isFile() || result.size === 0) {
-        throw new HttpError(422, engine.id === "pdf-unlock" ? "Wrong password, or the PDF is damaged." : "The engine could not process this file.");
+        throw new HttpError(422, engine.id === "pdf-unlock" ? "Mot de passe incorrect, ou PDF endommagé." : "Le moteur n'a pas pu traiter ce fichier.");
       }
 
       const base = name.includes(".") ? name.slice(0, name.lastIndexOf(".")) : name;
@@ -251,7 +251,7 @@ export function createApp(options: AppOptions): { server: Server; sweep(): Promi
 
   /** Relays a TSA / OCSP / CRL / CA request (see pki-proxy.ts). Body: the request DER, or empty for a GET. */
   async function relayPki(request: IncomingMessage, response: ServerResponse): Promise<void> {
-    if (pkiRunning >= MAX_PKI_RUNNING) throw new HttpError(503, "The server is busy. Try again in a minute.");
+    if (pkiRunning >= MAX_PKI_RUNNING) throw new HttpError(503, "Le serveur est occupé. Réessayez dans une minute.");
     pkiRunning++;
     const started = Date.now();
     let host = "";
@@ -262,7 +262,7 @@ export function createApp(options: AppOptions): { server: Server; sweep(): Promi
       let size = 0;
       for await (const chunk of request as AsyncIterable<Buffer>) {
         size += chunk.length;
-        if (size > MAX_PKI_REQUEST_BYTES) throw new HttpError(413, "Request too large.");
+        if (size > MAX_PKI_REQUEST_BYTES) throw new HttpError(413, "Requête trop volumineuse.");
         chunks.push(chunk);
       }
       const body = size > 0 ? Buffer.concat(chunks) : undefined;
@@ -297,17 +297,17 @@ export function createApp(options: AppOptions): { server: Server; sweep(): Promi
       const match = /^\/api\/run\/([a-z0-9-]+)$/.exec(url.pathname);
       if (match && request.method === "POST") {
         const engine = engines.get(match[1]!);
-        if (!engine || !options.available.has(engine.id)) throw new HttpError(404, "This operation is not available on this server.");
+        if (!engine || !options.available.has(engine.id)) throw new HttpError(404, "Cet outil n'est pas disponible sur ce serveur.");
         return await run(request, response, engine);
       }
-      throw new HttpError(404, "Not found.");
+      throw new HttpError(404, "Introuvable.");
     } catch (error) {
       if (!(error instanceof HttpError)) console.error(error);
       if (response.headersSent) return void response.destroy();
       // Drain what the client still sends, so that it reads our answer instead of a reset connection.
       request.resume();
       const status = error instanceof HttpError ? error.status : 500;
-      sendJson(response, status, { error: error instanceof HttpError ? error.message : "Internal error." });
+      sendJson(response, status, { error: error instanceof HttpError ? error.message : "Erreur interne." });
     }
   });
 

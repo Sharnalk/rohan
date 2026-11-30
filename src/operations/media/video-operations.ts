@@ -17,14 +17,14 @@ function rangeArgs(options: Options): string[] {
   const end = stringOption(options, "end").trim();
   const from = start ? parseTime(start) : 0;
   const to = end ? parseTime(end) : undefined;
-  if (to !== undefined && to <= from) throw new OperationError("The end must come after the start.");
+  if (to !== undefined && to <= from) throw new OperationError("La fin doit venir après le début.");
   return [...(from ? ["-ss", String(from)] : []), ...(to !== undefined ? ["-to", String(to)] : [])];
 }
 
 export const videoConvert = video({
   id: "video-convert",
-  name: "Convert video",
-  description: "MP4, MOV, WebM, MKV and AVI to MP4 (H.264), WebM (VP8), MKV or MOV.",
+  name: "Convertir une vidéo",
+  description: "MP4, MOV, WebM, MKV et AVI vers MP4 (H.264), WebM (VP8), MKV ou MOV.",
   category: "video",
   aliases: ["mp4 to webm", "mov to mp4", "webm to mp4", "mkv to mp4", "avi to mp4", "change video format"],
   inputs: VIDEO,
@@ -34,12 +34,12 @@ export const videoConvert = video({
     {
       kind: "select",
       key: "format",
-      label: "Convert to",
+      label: "Convertir en",
       default: "mp4",
       choices: [
-        { value: "mp4", label: "MP4 (H.264 + AAC) — plays everywhere" },
+        { value: "mp4", label: "MP4 (H.264 + AAC) — lisible partout" },
         { value: "webm", label: "WebM (VP8 + Vorbis)" },
-        { value: "mkv", label: "MKV — same streams, no re-encoding (fast)" },
+        { value: "mkv", label: "MKV — mêmes flux, sans réencodage (rapide)" },
         { value: "mov", label: "MOV (H.264 + AAC)" },
       ],
     },
@@ -55,8 +55,8 @@ export const videoConvert = video({
 
 export const videoCompress = video({
   id: "video-compress",
-  name: "Compress video",
-  description: "Make a video lighter: lower quality, lower resolution, H.264 MP4.",
+  name: "Compresser une vidéo",
+  description: "Alléger une vidéo : qualité ou résolution réduite, en MP4 H.264.",
   category: "video",
   aliases: ["reduce video size", "shrink video", "smaller mp4", "video for email"],
   inputs: VIDEO,
@@ -66,25 +66,25 @@ export const videoCompress = video({
     {
       kind: "select",
       key: "crf",
-      label: "Quality",
+      label: "Qualité",
       default: "28",
       choices: [
-        { value: "23", label: "High" },
-        { value: "28", label: "Medium" },
-        { value: "32", label: "Low" },
-        { value: "36", label: "Very low" },
+        { value: "23", label: "Haute" },
+        { value: "28", label: "Moyenne" },
+        { value: "32", label: "Basse" },
+        { value: "36", label: "Très basse" },
       ],
     },
     {
       kind: "select",
       key: "height",
-      label: "Resolution",
+      label: "Résolution",
       default: "0",
       choices: [
-        { value: "0", label: "Keep" },
-        { value: "1080", label: "1080p at most" },
-        { value: "720", label: "720p at most" },
-        { value: "480", label: "480p at most" },
+        { value: "0", label: "Garder" },
+        { value: "1080", label: "1080p maximum" },
+        { value: "720", label: "720p maximum" },
+        { value: "480", label: "480p maximum" },
       ],
     },
   ],
@@ -100,8 +100,8 @@ export const videoCompress = video({
 
 export const videoTrim = video({
   id: "video-trim",
-  name: "Trim video",
-  description: "Keep a part of a video: from a start time to an end time.",
+  name: "Couper une vidéo",
+  description: "Garder une partie d'une vidéo, entre un début et une fin.",
   category: "video",
   aliases: ["cut video", "clip video", "shorten video", "video cutter"],
   inputs: VIDEO,
@@ -109,16 +109,16 @@ export const videoTrim = video({
   batch: "each",
   maxFiles: 1,
   fields: [
-    { kind: "text", key: "start", label: "Start", default: "0", placeholder: "0:05" },
-    { kind: "text", key: "end", label: "End", default: "", placeholder: "1:30 — empty: to the end" },
+    { kind: "text", key: "start", label: "Début", default: "0", placeholder: "0:05" },
+    { kind: "text", key: "end", label: "Fin", default: "", placeholder: "1:30 — vide : jusqu'à la fin" },
     {
       kind: "select",
       key: "mode",
-      label: "Cut",
+      label: "Découpe",
       default: "fast",
       choices: [
-        { value: "fast", label: "Fast — at the nearest keyframe, no re-encoding" },
-        { value: "precise", label: "Precise — to the frame, re-encodes" },
+        { value: "fast", label: "Rapide — à l'image clé la plus proche, sans réencodage" },
+        { value: "precise", label: "Précise — à l'image près, réencode" },
       ],
     },
   ],
@@ -137,8 +137,8 @@ const RESOLUTIONS: Record<string, [number, number]> = {
 
 export const videoMerge = video({
   id: "video-merge",
-  name: "Merge videos",
-  description: "Join several videos into one, in the order of the list.",
+  name: "Fusionner des vidéos",
+  description: "Assembler plusieurs vidéos en une seule, dans l'ordre de la liste.",
   category: "video",
   aliases: ["join videos", "combine videos", "concatenate videos"],
   inputs: VIDEO,
@@ -149,17 +149,17 @@ export const videoMerge = video({
     {
       kind: "select",
       key: "mode",
-      label: "Method",
+      label: "Méthode",
       default: "encode",
       choices: [
-        { value: "encode", label: "Re-encode — works with any videos" },
-        { value: "copy", label: "Copy — fast, only for videos of the same format and size" },
+        { value: "encode", label: "Réencoder — marche avec toutes les vidéos" },
+        { value: "copy", label: "Copier — rapide, seulement pour des vidéos de même format et taille" },
       ],
     },
     {
       kind: "select",
       key: "size",
-      label: "Size",
+      label: "Taille",
       default: "1080p",
       visibleWhen: { mode: "encode" },
       choices: [
@@ -167,10 +167,10 @@ export const videoMerge = video({
         { value: "720p", label: "1280 × 720" },
         { value: "480p", label: "854 × 480" },
         { value: "1080x1920", label: "1080 × 1920 (vertical)" },
-        { value: "1080x1080", label: "1080 × 1080 (square)" },
+        { value: "1080x1080", label: "1080 × 1080 (carré)" },
       ],
     },
-    { kind: "boolean", key: "audio", label: "Keep the sound", default: true, help: "Turn off if a video has no sound track." },
+    { kind: "boolean", key: "audio", label: "Garder le son", default: true, help: "À désactiver si une vidéo n'a pas de piste audio." },
   ],
   async run(files, options, context) {
     const name = `${baseName(files[0]!.name)}-merged.mp4`;
@@ -200,10 +200,10 @@ const ASPECTS: Record<string, number> = { "16:9": 16 / 9, "9:16": 9 / 16, "1:1":
 
 export const videoResize = video({
   id: "video-resize",
-  name: "Resize video",
-  description: "Change the resolution or the aspect ratio of a video, with black bars or by cropping.",
+  name: "Redimensionner une vidéo",
+  description: "Changer la résolution ou le format d'image d'une vidéo, avec des bandes noires ou en recadrant.",
   category: "video",
-  aliases: ["change resolution", "aspect ratio", "video to vertical", "1080p", "720p", "square video", "crop video"],
+  aliases: ["changer la résolution", "vidéo verticale", "change resolution", "aspect ratio", "video to vertical", "1080p", "720p", "square video", "crop video"],
   inputs: VIDEO,
   outputs: ["mp4", "webm"],
   batch: "each",
@@ -211,31 +211,31 @@ export const videoResize = video({
     {
       kind: "select",
       key: "height",
-      label: "Height",
+      label: "Hauteur",
       default: "720",
       choices: ["2160", "1440", "1080", "720", "480", "360"].map((value) => ({ value, label: `${value}p` })),
     },
     {
       kind: "select",
       key: "aspect",
-      label: "Aspect ratio",
+      label: "Format d'image",
       default: "keep",
       choices: [
-        { value: "keep", label: "Keep" },
-        { value: "16:9", label: "16:9 (landscape)" },
+        { value: "keep", label: "Garder" },
+        { value: "16:9", label: "16:9 (paysage)" },
         { value: "9:16", label: "9:16 (vertical)" },
-        { value: "1:1", label: "1:1 (square)" },
+        { value: "1:1", label: "1:1 (carré)" },
         { value: "4:3", label: "4:3" },
       ],
     },
     {
       kind: "select",
       key: "fill",
-      label: "To change the ratio",
+      label: "Pour changer de format",
       default: "pad",
       choices: [
-        { value: "pad", label: "Add black bars" },
-        { value: "crop", label: "Crop the edges" },
+        { value: "pad", label: "Ajouter des bandes noires" },
+        { value: "crop", label: "Rogner les bords" },
       ],
     },
   ],
@@ -258,8 +258,8 @@ export const videoResize = video({
 
 export const videoExtractAudio = video({
   id: "video-extract-audio",
-  name: "Extract audio",
-  description: "Save the sound track of a video as MP3, M4A, WAV, FLAC, OGG or Opus.",
+  name: "Extraire l'audio",
+  description: "Enregistrer la bande son d'une vidéo en MP3, M4A, WAV, FLAC, OGG ou Opus.",
   category: "video",
   aliases: ["video to mp3", "mp4 to mp3", "extract sound", "rip audio", "audio from video"],
   inputs: VIDEO,
@@ -274,8 +274,8 @@ export const videoExtractAudio = video({
       choices: [
         { value: "mp3", label: "MP3" },
         { value: "m4a", label: "M4A (AAC)" },
-        { value: "wav", label: "WAV (lossless, large)" },
-        { value: "flac", label: "FLAC (lossless)" },
+        { value: "wav", label: "WAV (sans perte, volumineux)" },
+        { value: "flac", label: "FLAC (sans perte)" },
         { value: "ogg", label: "OGG (Vorbis)" },
         { value: "opus", label: "Opus" },
       ],
@@ -285,7 +285,7 @@ export const videoExtractAudio = video({
     const format = stringOption(options, "format");
     const name = `${baseName(file!.name)}.${format}`;
     const { outputs } = await runFfmpeg({ files: [file!], args: ([input]) => ["-i", input!, "-vn", ...audioEncoderArgs(format), `/out/${name}`] }, context);
-    if (outputs.length === 0) throw new OperationError("This video has no sound track.");
+    if (outputs.length === 0) throw new OperationError("Cette vidéo n'a pas de piste audio.");
     return outputs;
   },
 });
@@ -295,17 +295,17 @@ const MAX_FRAMES = 300;
 
 export const videoFrames = video({
   id: "video-frames",
-  name: "Extract frames",
-  description: `Save images from a video: a given number per second (${MAX_FRAMES} at most).`,
+  name: "Extraire des images",
+  description: `Enregistrer des images d'une vidéo : un nombre par seconde au choix (${MAX_FRAMES} au maximum).`,
   category: "video",
   aliases: ["video to images", "video to png", "screenshots from video", "thumbnails", "frame grabber"],
   inputs: VIDEO,
   outputs: ["png", "jpg"],
   batch: "each",
   fields: [
-    { kind: "number", key: "fps", label: "Images per second", default: 1, min: 0.01, max: 60, step: 0.1 },
-    { kind: "text", key: "start", label: "Start", default: "", placeholder: "0:00" },
-    { kind: "text", key: "end", label: "End", default: "", placeholder: "empty: to the end" },
+    { kind: "number", key: "fps", label: "Images par seconde", default: 1, min: 0.01, max: 60, step: 0.1 },
+    { kind: "text", key: "start", label: "Début", default: "", placeholder: "0:00" },
+    { kind: "text", key: "end", label: "Fin", default: "", placeholder: "vide : jusqu'à la fin" },
     {
       kind: "select",
       key: "format",
@@ -313,7 +313,7 @@ export const videoFrames = video({
       default: "jpg",
       choices: [
         { value: "jpg", label: "JPEG" },
-        { value: "png", label: "PNG (lossless, large)" },
+        { value: "png", label: "PNG (sans perte, volumineux)" },
       ],
     },
   ],
@@ -331,18 +331,18 @@ export const videoFrames = video({
 
 export const videoGif = video({
   id: "video-gif",
-  name: "Video to GIF",
-  description: "Make an animated GIF from a part of a video, with an optimised palette.",
+  name: "Vidéo en GIF",
+  description: "Créer un GIF animé à partir d'un extrait de vidéo, avec une palette optimisée.",
   category: "video",
   aliases: ["make gif", "gif maker", "mp4 to gif", "animated gif"],
   inputs: VIDEO,
   outputs: ["gif"],
   batch: "each",
   fields: [
-    { kind: "text", key: "start", label: "Start", default: "0", placeholder: "0:03" },
-    { kind: "number", key: "duration", label: "Duration", default: 5, min: 0.5, max: 30, step: 0.5, unit: "s" },
-    { kind: "number", key: "fps", label: "Frames per second", default: 12, min: 1, max: 30 },
-    { kind: "number", key: "width", label: "Width", default: 480, min: 64, max: 1280, unit: "px" },
+    { kind: "text", key: "start", label: "Début", default: "0", placeholder: "0:03" },
+    { kind: "number", key: "duration", label: "Durée", default: 5, min: 0.5, max: 30, step: 0.5, unit: "s" },
+    { kind: "number", key: "fps", label: "Images par seconde", default: 12, min: 1, max: 30 },
+    { kind: "number", key: "width", label: "Largeur", default: 480, min: 64, max: 1280, unit: "px" },
   ],
   async run([file], options, context) {
     const start = parseTime(stringOption(options, "start") || "0");
@@ -359,15 +359,15 @@ export const videoGif = video({
 
 export const videoSubtitles = video({
   id: "video-subtitles",
-  name: "Extract subtitles",
-  description: "Save a subtitle track of a video (MKV, MP4…) as SRT, WebVTT or ASS. Also converts subtitle files.",
+  name: "Extraire les sous-titres",
+  description: "Enregistrer une piste de sous-titres d'une vidéo (MKV, MP4…) en SRT, WebVTT ou ASS. Convertit aussi les fichiers de sous-titres.",
   category: "video",
   aliases: ["subtitles", "srt", "vtt", "extract srt", "srt to vtt", "vtt to srt", "captions"],
   inputs: [...VIDEO, "srt", "vtt", "ass"],
   outputs: ["srt", "vtt", "ass"],
   batch: "each",
   fields: [
-    { kind: "number", key: "track", label: "Subtitle track", default: 1, min: 1, max: 99, help: "1 = the first subtitle track." },
+    { kind: "number", key: "track", label: "Piste de sous-titres", default: 1, min: 1, max: 99, help: "1 = la première piste de sous-titres." },
     {
       kind: "select",
       key: "format",
@@ -391,8 +391,8 @@ export const videoSubtitles = video({
 
 export const mediaInfo = video({
   id: "media-info",
-  name: "Media information",
-  description: "Duration, codecs, resolution, bitrate, tracks and tags of a video or audio file.",
+  name: "Informations du média",
+  description: "Durée, codecs, résolution, débit, pistes et tags d'un fichier vidéo ou audio.",
   category: "video",
   aliases: ["video metadata", "codec info", "mediainfo", "ffprobe", "audio info", "bitrate"],
   inputs: [...VIDEO, ...AUDIO],

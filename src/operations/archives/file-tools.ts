@@ -5,8 +5,8 @@ import { type FileOperation, numberOption, OperationError, stringOption } from "
 export const checksum: FileOperation = {
   kind: "file",
   id: "checksum",
-  name: "Checksum",
-  description: "MD5, SHA-1, SHA-256, SHA-512 or CRC32 of files of any size, read chunk by chunk.",
+  name: "Somme de contrôle",
+  description: "MD5, SHA-1, SHA-256, SHA-512 ou CRC32 de fichiers de toute taille, lus morceau par morceau.",
   category: "archives",
   aliases: ["file hash", "sha256 file", "md5 file", "verify download", "crc32", "integrity"],
   inputs: ["*"],
@@ -17,7 +17,7 @@ export const checksum: FileOperation = {
     {
       kind: "select",
       key: "algorithm",
-      label: "Algorithm",
+      label: "Algorithme",
       default: "sha256",
       choices: [
         { value: "sha256", label: "SHA-256" },
@@ -27,14 +27,14 @@ export const checksum: FileOperation = {
         { value: "crc32", label: "CRC32" },
       ],
     },
-    { kind: "text", key: "expected", label: "Expected value (optional)", default: "", placeholder: "Paste the published checksum to compare" },
+    { kind: "text", key: "expected", label: "Valeur attendue (facultatif)", default: "", placeholder: "Collez la somme publiée pour comparer" },
   ],
   async run([file], options, { signal, progress }) {
     const hashes = await import("hash-wasm");
     const algorithm = stringOption(options, "algorithm");
     const factories = { md5: hashes.createMD5, sha1: hashes.createSHA1, sha256: hashes.createSHA256, sha512: hashes.createSHA512, crc32: () => hashes.createCRC32() };
     const create = factories[algorithm as keyof typeof factories];
-    if (!create) throw new OperationError(`Unknown algorithm "${algorithm}".`);
+    if (!create) throw new OperationError(`Algorithme inconnu « ${algorithm} ».`);
     const hasher = await create();
     hasher.init();
     let read = 0;
@@ -47,7 +47,7 @@ export const checksum: FileOperation = {
     const expected = stringOption(options, "expected").trim().toLowerCase();
     // Same line format as sha256sum, so that `sha256sum -c` can check it.
     let report = `${digest}  ${file!.name}\n`;
-    if (expected) report += expected === digest ? "MATCH: the file is identical to the expected one.\n" : "MISMATCH: the file differs from the expected one.\n";
+    if (expected) report += expected === digest ? "IDENTIQUE : le fichier correspond à la valeur attendue.\n" : "DIFFÉRENT : le fichier ne correspond pas à la valeur attendue.\n";
     return [{ name: `${file!.name}.${algorithm}`, blob: new Blob([report], { type: "text/plain" }) }];
   },
 };
@@ -55,8 +55,8 @@ export const checksum: FileOperation = {
 export const fileInfo: FileOperation = {
   kind: "file",
   id: "file-info",
-  name: "File information",
-  description: "Real type of a file (from its content, not its name), MIME type, size and date.",
+  name: "Type de fichier",
+  description: "Le vrai type d'un fichier (d'après son contenu, pas son nom), son type MIME, sa taille et sa date.",
   category: "archives",
   aliases: ["mime type", "file type", "what is this file", "detect format", "magic bytes"],
   inputs: ["*"],
@@ -83,8 +83,8 @@ export const fileInfo: FileOperation = {
 export const fileCompare = {
   kind: "file",
   id: "file-compare",
-  name: "Compare files",
-  description: "Tell whether two files are identical, and where they first differ.",
+  name: "Comparer deux fichiers",
+  description: "Savoir si deux fichiers sont identiques, et où ils commencent à différer.",
   category: "archives",
   aliases: ["file diff", "binary compare", "identical files", "same file"],
   inputs: ["*"],
@@ -95,7 +95,7 @@ export const fileCompare = {
   maxFiles: 2,
   fields: [],
   async run([first, second], _options, { signal, progress }) {
-    const lines = [`A: ${first!.name} (${first!.size.toLocaleString("en-US")} bytes)`, `B: ${second!.name} (${second!.size.toLocaleString("en-US")} bytes)`, ""];
+    const lines = [`A: ${first!.name} (${first!.size.toLocaleString("fr-FR")} octets)`, `B: ${second!.name} (${second!.size.toLocaleString("fr-FR")} octets)`, ""];
     // Read both in the same 4 MB windows until a byte differs.
     const window = 4 * 1024 * 1024;
     const length = Math.min(first!.size, second!.size);
@@ -111,18 +111,18 @@ export const fileCompare = {
         }
       }
     }
-    if (difference < 0 && first!.size === second!.size) lines.push("IDENTICAL: the two files have the same bytes.");
-    else if (difference < 0) lines.push(`DIFFERENT: same start, but one file is longer (they match for the first ${length.toLocaleString("en-US")} bytes).`);
-    else lines.push(`DIFFERENT: first difference at byte ${difference.toLocaleString("en-US")} (0x${difference.toString(16)}).`);
-    return [{ name: "comparison.txt", blob: new Blob([lines.join("\n") + "\n"], { type: "text/plain" }) }];
+    if (difference < 0 && first!.size === second!.size) lines.push("IDENTIQUES : les deux fichiers ont exactement les mêmes octets.");
+    else if (difference < 0) lines.push(`DIFFÉRENTS : même début, mais un fichier est plus long (identiques sur les ${length.toLocaleString("fr-FR")} premiers octets).`);
+    else lines.push(`DIFFÉRENTS : première différence à l'octet ${difference.toLocaleString("fr-FR")} (0x${difference.toString(16)}).`);
+    return [{ name: "comparaison.txt", blob: new Blob([lines.join("\n") + "\n"], { type: "text/plain" }) }];
   },
 } satisfies FileOperation;
 
 export const batchRename: FileOperation = {
   kind: "file",
   id: "batch-rename",
-  name: "Batch rename",
-  description: "Rename many files with a pattern: {name}, {n} (number), {ext}, {date}.",
+  name: "Renommer des fichiers",
+  description: "Renommer de nombreux fichiers avec un modèle : {name}, {n} (numéro), {ext}, {date}.",
   category: "archives",
   aliases: ["rename files", "bulk rename", "sequential names", "renumber"],
   inputs: ["*"],
@@ -130,13 +130,13 @@ export const batchRename: FileOperation = {
   runtime: "worker",
   batch: "all",
   fields: [
-    { kind: "text", key: "pattern", label: "Pattern", default: "{name}-{n}", help: "{name} original name · {n} number · {date} today · the extension is kept." },
-    { kind: "number", key: "start", label: "First number", default: 1, min: 0 },
-    { kind: "number", key: "digits", label: "Digits", default: 3, min: 1, max: 8, help: "3 → 001, 002…" },
+    { kind: "text", key: "pattern", label: "Modèle", default: "{name}-{n}", help: "{name} nom d'origine · {n} numéro · {date} date du jour · l'extension est gardée." },
+    { kind: "number", key: "start", label: "Premier numéro", default: 1, min: 0 },
+    { kind: "number", key: "digits", label: "Chiffres", default: 3, min: 1, max: 8, help: "3 → 001, 002…" },
   ],
   validate(_files, options) {
     if (!stringOption(options, "pattern").includes("{n}") && !stringOption(options, "pattern").includes("{name}")) {
-      return "The pattern needs {n} or {name}, or every file would get the same name.";
+      return "Le modèle doit contenir {n} ou {name}, sinon tous les fichiers auraient le même nom.";
     }
   },
   async run(files, options) {

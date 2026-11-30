@@ -91,7 +91,7 @@ describe("registry and search", () => {
     expect(searchOperations("mp4 to webm")[0]?.id).toBe("video-convert");
     expect(searchOperations("extract audio")[0]?.id).toBe("video-extract-audio");
     expect(searchOperations("merge documents")[0]?.id).toBe("pdf-merge");
-    expect(searchOperations("json formatter")[0]?.id).toBe("json-format");
+    expect(searchOperations("formater json")[0]?.id).toBe("json-format");
     expect(searchOperations("signature électronique")[0]?.id).toBe("pdf-sign");
     expect(searchOperations("zzzz")).toEqual([]);
     expect(searchOperations("", ["diff"])[0]?.id).toBe("diff");
@@ -142,7 +142,7 @@ describe("PDF operations", () => {
   });
 
   it("explains a file that is not a PDF", async () => {
-    await expect(pdfMerge.run([new File(["hello"], "a.pdf"), new File(["x"], "b.pdf")], {}, context)).rejects.toThrow(/not a real PDF/);
+    await expect(pdfMerge.run([new File(["hello"], "a.pdf"), new File(["x"], "b.pdf")], {}, context)).rejects.toThrow(/pas un vrai PDF/);
   });
 });
 
@@ -179,7 +179,7 @@ describe("job queue", () => {
 
   it("checks the files before queueing", async () => {
     const merge = getOperation("pdf-merge") as FileOperation;
-    expect(await checkJob(merge, [await pdfWithPages(1)], {})).toMatch(/at least 2/);
+    expect(await checkJob(merge, [await pdfWithPages(1)], {})).toMatch(/au moins 2/);
     expect(await checkJob(merge, [await pdfWithPages(1), new File(["hello"], "x.pdf")], {})).toMatch(/TXT file/);
     expect(await checkJob(merge, [await pdfWithPages(1), await pdfWithPages(2)], defaultOptions(merge))).toBeUndefined();
   });
@@ -210,7 +210,7 @@ describe("archives", () => {
   it("stops a zip bomb", async () => {
     // 200 MB of zeros compress to ~200 KB: above the inflation ratio limit.
     const bomb = zipSync({ "zeros.bin": new Uint8Array(200 * 1024 * 1024) }, { level: 9 });
-    await expect(unzipFile(new Blob([bomb as Uint8Array<ArrayBuffer>]))).rejects.toThrow(/zip bomb/);
+    await expect(unzipFile(new Blob([bomb as Uint8Array<ArrayBuffer>]))).rejects.toThrow(/bombe zip/);
   }, 30_000);
 
   it("round-trips TAR files, long names included", async () => {
@@ -243,7 +243,7 @@ describe("data tools", () => {
 
   it("formats and converts text", async () => {
     expect(await jsonFormat.run('{"b":1,"a":[1,2]}', { indent: "2", sort: true })).toBe('{\n  "a": [\n    1,\n    2\n  ],\n  "b": 1\n}\n');
-    await expect(jsonFormat.run('{\n  "a": 1,\n}', { indent: "2" })).rejects.toThrow(/line 3/);
+    await expect(jsonFormat.run('{\n  "a": 1,\n}', { indent: "2" })).rejects.toThrow(/ligne 3/);
     expect(await yamlJson.run("a: 1\nb: [x, y]\n", { direction: "yaml-json" })).toBe('{\n  "a": 1,\n  "b": [\n    "x",\n    "y"\n  ]\n}\n');
     expect(await tomlJson.run('title = "x"', { direction: "toml-json" })).toContain('"title": "x"');
     expect(await csvJson.run("a,b\n1,2", { delimiter: "auto", header: true })).toContain('"a": "1"');
@@ -260,8 +260,8 @@ describe("data tools", () => {
     const token = `${part({ alg: "HS256" })}.${part({ sub: "1", exp: 1 })}.sig`;
     const decoded = JSON.parse(await jwtDecode.run(token, {})) as { payload: { sub: string }; dates: { status: string } };
     expect(decoded.payload.sub).toBe("1");
-    expect(decoded.dates.status).toBe("expired");
-    await expect(jwtDecode.run("abc", {})).rejects.toThrow(/three parts/);
+    expect(decoded.dates.status).toBe("expiré");
+    await expect(jwtDecode.run("abc", {})).rejects.toThrow(/trois parties/);
   });
 });
 

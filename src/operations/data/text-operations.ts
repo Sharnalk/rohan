@@ -16,10 +16,10 @@ const indentField = {
   label: "Indentation",
   default: "2",
   choices: [
-    { value: "2", label: "2 spaces" },
-    { value: "4", label: "4 spaces" },
-    { value: "tab", label: "Tab" },
-    { value: "minify", label: "Minify" },
+    { value: "2", label: "2 espaces" },
+    { value: "4", label: "4 espaces" },
+    { value: "tab", label: "Tabulation" },
+    { value: "minify", label: "Minifier" },
   ],
 };
 
@@ -45,19 +45,19 @@ export function parseJson(text: string): unknown {
     const position = Number(/position (\d+)/.exec(message)?.[1]);
     if (Number.isFinite(position)) {
       const before = text.slice(0, position).split("\n");
-      throw new OperationError(`Invalid JSON at line ${before.length}, column ${before.at(-1)!.length + 1}: ${message.replace(/ in JSON at position \d+.*$/, "")}.`);
+      throw new OperationError(`JSON invalide ligne ${before.length}, colonne ${before.at(-1)!.length + 1} : ${message.replace(/ in JSON at position \d+.*$/, "")}.`);
     }
-    throw new OperationError(`Invalid JSON: ${message}`);
+    throw new OperationError(`JSON invalide : ${message}`);
   }
 }
 
 export const jsonFormat = textOperation({
   id: "json-format",
-  name: "JSON formatter",
-  description: "Validate, indent, minify and sort JSON. Errors give the line and column.",
-  aliases: ["json validator", "pretty print json", "beautify json", "minify json", "json lint"],
+  name: "Formater du JSON",
+  description: "Valider, indenter, minifier et trier du JSON. Les erreurs donnent la ligne et la colonne.",
+  aliases: ["valider json", "formater json", "json validator", "pretty print json", "beautify json", "minify json", "json lint"],
   inputLabel: "JSON",
-  fields: [indentField, { kind: "boolean", key: "sort", label: "Sort keys", default: false }],
+  fields: [indentField, { kind: "boolean", key: "sort", label: "Trier les clés", default: false }],
   outputName: () => "formatted.json",
   async run(input, options) {
     const value = parseJson(input);
@@ -68,19 +68,19 @@ export const jsonFormat = textOperation({
 export const yamlJson = textOperation({
   id: "yaml-json",
   name: "YAML ↔ JSON",
-  description: "Convert YAML to JSON, or JSON to YAML. Also validates and re-formats YAML.",
+  description: "Convertir du YAML en JSON, ou du JSON en YAML. Valide et reformate aussi le YAML.",
   aliases: ["yaml to json", "json to yaml", "yaml formatter", "yml", "yaml validator"],
-  inputLabel: "Input",
+  inputLabel: "Entrée",
   fields: [
     {
       kind: "select",
       key: "direction",
-      label: "Convert",
+      label: "Conversion",
       default: "yaml-json",
       choices: [
         { value: "yaml-json", label: "YAML → JSON" },
         { value: "json-yaml", label: "JSON → YAML" },
-        { value: "yaml-yaml", label: "YAML → formatted YAML" },
+        { value: "yaml-yaml", label: "YAML → YAML formaté" },
       ],
     },
   ],
@@ -94,7 +94,7 @@ export const yamlJson = textOperation({
       return direction === "yaml-yaml" ? YAML.stringify(value) : JSON.stringify(value, null, 2) + "\n";
     } catch (error) {
       if (error instanceof OperationError) throw error;
-      throw new OperationError(`Invalid YAML: ${error instanceof Error ? error.message : String(error)}`);
+      throw new OperationError(`YAML invalide : ${error instanceof Error ? error.message : String(error)}`);
     }
   },
 });
@@ -102,19 +102,19 @@ export const yamlJson = textOperation({
 export const tomlJson = textOperation({
   id: "toml-json",
   name: "TOML ↔ JSON",
-  description: "Convert TOML to JSON, or JSON to TOML.",
+  description: "Convertir du TOML en JSON, ou du JSON en TOML.",
   aliases: ["toml to json", "json to toml", "toml formatter", "toml validator"],
-  inputLabel: "Input",
+  inputLabel: "Entrée",
   fields: [
     {
       kind: "select",
       key: "direction",
-      label: "Convert",
+      label: "Conversion",
       default: "toml-json",
       choices: [
         { value: "toml-json", label: "TOML → JSON" },
         { value: "json-toml", label: "JSON → TOML" },
-        { value: "toml-toml", label: "TOML → formatted TOML" },
+        { value: "toml-toml", label: "TOML → TOML formaté" },
       ],
     },
   ],
@@ -128,15 +128,15 @@ export const tomlJson = textOperation({
       return direction === "toml-toml" ? TOML.stringify(value) + "\n" : JSON.stringify(value, null, 2) + "\n";
     } catch (error) {
       if (error instanceof OperationError) throw error;
-      throw new OperationError(`Invalid TOML: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+      throw new OperationError(`TOML invalide : ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
     }
   },
 });
 
 export const xmlFormat = textOperation({
   id: "xml-format",
-  name: "XML formatter",
-  description: "Validate, indent or minify XML.",
+  name: "Formater du XML",
+  description: "Valider, indenter ou minifier du XML.",
   aliases: ["xml validator", "pretty print xml", "beautify xml", "minify xml"],
   inputLabel: "XML",
   fields: [indentField],
@@ -148,24 +148,24 @@ export const xmlFormat = textOperation({
 
 export const csvJson = textOperation({
   id: "csv-json",
-  name: "CSV to JSON",
-  description: "Turn CSV (comma, semicolon or tab) into a JSON array of objects or of rows.",
+  name: "CSV en JSON",
+  description: "Transformer un CSV (virgule, point-virgule ou tabulation) en tableau JSON d'objets ou de lignes.",
   aliases: ["csv to json", "csv parser", "tsv to json", "spreadsheet to json"],
   inputLabel: "CSV",
   fields: [
     {
       kind: "select",
       key: "delimiter",
-      label: "Separator",
+      label: "Séparateur",
       default: "auto",
       choices: [
-        { value: "auto", label: "Detect" },
-        { value: ",", label: "Comma" },
-        { value: ";", label: "Semicolon" },
-        { value: "tab", label: "Tab" },
+        { value: "auto", label: "Détecter" },
+        { value: ",", label: "Virgule" },
+        { value: ";", label: "Point-virgule" },
+        { value: "tab", label: "Tabulation" },
       ],
     },
-    { kind: "boolean", key: "header", label: "First row is the header", default: true },
+    { kind: "boolean", key: "header", label: "La première ligne contient les en-têtes", default: true },
   ],
   outputName: () => "data.json",
   async run(input, options) {
@@ -187,7 +187,7 @@ export function base64ToBytes(text: string): Uint8Array {
   try {
     return Uint8Array.from(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")), (char) => char.charCodeAt(0));
   } catch {
-    throw new OperationError("This is not valid base64.");
+    throw new OperationError("Ce n'est pas du base64 valide.");
   }
 }
 
@@ -195,16 +195,16 @@ function decodeUtf8(bytes: Uint8Array): string {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    throw new OperationError("The decoded bytes are not UTF-8 text (it may be a binary file).");
+    throw new OperationError("Le résultat décodé n'est pas du texte UTF-8 (c'est peut-être un fichier binaire).");
   }
 }
 
 export const base64 = textOperation({
   id: "base64",
-  name: "Base64 encode / decode",
-  description: "Encode text to base64 (standard or URL-safe), or decode it. UTF-8 safe.",
+  name: "Encoder / décoder en Base64",
+  description: "Encoder du texte en base64 (standard ou compatible URL), ou le décoder. Gère l'UTF-8.",
   aliases: ["base64 encoder", "base64 decoder", "b64", "atob", "btoa"],
-  inputLabel: "Input",
+  inputLabel: "Entrée",
   fields: [
     {
       kind: "select",
@@ -212,11 +212,11 @@ export const base64 = textOperation({
       label: "Mode",
       default: "encode",
       choices: [
-        { value: "encode", label: "Encode" },
-        { value: "decode", label: "Decode" },
+        { value: "encode", label: "Encoder" },
+        { value: "decode", label: "Décoder" },
       ],
     },
-    { kind: "boolean", key: "urlSafe", label: "URL-safe alphabet (- and _, no padding)", default: false },
+    { kind: "boolean", key: "urlSafe", label: "Alphabet compatible URL (- et _, sans remplissage)", default: false },
   ],
   outputName: (options) => (stringOption(options, "mode") === "encode" ? "encoded.txt" : "decoded.txt"),
   async run(input, options) {
@@ -228,10 +228,10 @@ export const base64 = textOperation({
 
 export const urlEncode = textOperation({
   id: "url-encode",
-  name: "URL encode / decode",
-  description: "Percent-encode text for a URL, or decode it.",
+  name: "Encoder / décoder une URL",
+  description: "Encoder du texte pour une URL (pourcentage), ou le décoder.",
   aliases: ["url encoder", "url decoder", "percent encoding", "encodeURIComponent", "urlencode"],
-  inputLabel: "Input",
+  inputLabel: "Entrée",
   fields: [
     {
       kind: "select",
@@ -239,9 +239,9 @@ export const urlEncode = textOperation({
       label: "Mode",
       default: "encode-component",
       choices: [
-        { value: "encode-component", label: "Encode a parameter (everything)" },
-        { value: "encode-url", label: "Encode a full URL (keeps : / ? & =)" },
-        { value: "decode", label: "Decode" },
+        { value: "encode-component", label: "Encoder un paramètre (tout)" },
+        { value: "encode-url", label: "Encoder une URL complète (garde : / ? & =)" },
+        { value: "decode", label: "Décoder" },
       ],
     },
   ],
@@ -252,55 +252,55 @@ export const urlEncode = textOperation({
       if (mode === "decode") return decodeURIComponent(input.replace(/\+/g, " "));
       return mode === "encode-url" ? encodeURI(input) : encodeURIComponent(input);
     } catch {
-      throw new OperationError("This text has an invalid % sequence.");
+      throw new OperationError("Ce texte contient une séquence % invalide.");
     }
   },
 });
 
 export const jwtDecode = textOperation({
   id: "jwt-decode",
-  name: "JWT decoder",
-  description: "Read the header and payload of a JSON Web Token, with its dates in clear. The signature is not verified.",
+  name: "Décoder un JWT",
+  description: "Lire l'en-tête et le contenu d'un JSON Web Token, avec ses dates en clair. La signature n'est pas vérifiée.",
   aliases: ["jwt", "decode token", "json web token", "bearer token"],
   inputLabel: "Token",
   fields: [],
   outputName: () => "token.json",
   async run(input) {
     const parts = input.trim().replace(/^Bearer\s+/i, "").split(".");
-    if (parts.length !== 3) throw new OperationError("A JWT has three parts separated by dots.");
+    if (parts.length !== 3) throw new OperationError("Un JWT a trois parties séparées par des points.");
     const decode = (part: string, label: string) => {
       try {
         return JSON.parse(decodeUtf8(base64ToBytes(part))) as Record<string, unknown>;
       } catch {
-        throw new OperationError(`The ${label} is not valid base64url JSON.`);
+        throw new OperationError(`La partie ${label} n'est pas du JSON base64url valide.`);
       }
     };
-    const header = decode(parts[0]!, "header");
-    const payload = decode(parts[1]!, "payload");
+    const header = decode(parts[0]!, "en-tête");
+    const payload = decode(parts[1]!, "contenu");
     const dates: Record<string, string> = {};
     for (const claim of ["iat", "nbf", "exp"]) {
       const value = payload[claim];
       if (typeof value === "number") dates[claim] = new Date(value * 1000).toISOString();
     }
-    if (typeof payload.exp === "number") dates.status = payload.exp * 1000 < Date.now() ? "expired" : "not expired";
-    return JSON.stringify({ header, payload, dates, signature: "not verified" }, null, 2) + "\n";
+    if (typeof payload.exp === "number") dates.status = payload.exp * 1000 < Date.now() ? "expiré" : "valide";
+    return JSON.stringify({ header, payload, dates, signature: "non vérifiée" }, null, 2) + "\n";
   },
 });
 
 export const hashText = textOperation({
   id: "hash-text",
-  name: "Hash generator",
-  description: "MD5, SHA-1, SHA-256, SHA-384, SHA-512 and SHA3-256 of a text. For files, see Checksum.",
+  name: "Générer un hash",
+  description: "MD5, SHA-1, SHA-256, SHA-384, SHA-512 et SHA3-256 d'un texte. Pour un fichier : Somme de contrôle.",
   aliases: ["md5", "sha256", "sha1", "sha512", "hash", "digest", "sha3"],
-  inputLabel: "Text",
+  inputLabel: "Texte",
   fields: [
     {
       kind: "select",
       key: "algorithm",
-      label: "Algorithm",
+      label: "Algorithme",
       default: "all",
       choices: [
-        { value: "all", label: "All" },
+        { value: "all", label: "Tous" },
         { value: "md5", label: "MD5" },
         { value: "sha1", label: "SHA-1" },
         { value: "sha256", label: "SHA-256" },
@@ -318,7 +318,7 @@ export const hashText = textOperation({
     const chosen = algorithm === "all" ? Object.keys(functions) : [algorithm];
     const lines = await Promise.all(chosen.map(async (name) => {
       const run = functions[name as keyof typeof functions];
-      if (!run) throw new OperationError(`Unknown algorithm "${name}".`);
+      if (!run) throw new OperationError(`Algorithme inconnu « ${name} ».`);
       return algorithm === "all" ? `${name.toUpperCase().padEnd(7)} ${await run(input)}` : await run(input);
     }));
     return lines.join("\n") + "\n";
@@ -327,18 +327,18 @@ export const hashText = textOperation({
 
 export const sqlFormat = textOperation({
   id: "sql-format",
-  name: "SQL formatter",
-  description: "Indent SQL queries, for PostgreSQL, MySQL, SQLite, SQL Server and standard SQL.",
+  name: "Formater du SQL",
+  description: "Indenter des requêtes SQL : PostgreSQL, MySQL, SQLite, SQL Server et SQL standard.",
   aliases: ["sql beautifier", "pretty sql", "format query", "postgres", "mysql"],
   inputLabel: "SQL",
   fields: [
     {
       kind: "select",
       key: "language",
-      label: "Dialect",
+      label: "Dialecte",
       default: "sql",
       choices: [
-        { value: "sql", label: "Standard SQL" },
+        { value: "sql", label: "SQL standard" },
         { value: "postgresql", label: "PostgreSQL" },
         { value: "mysql", label: "MySQL" },
         { value: "sqlite", label: "SQLite" },
@@ -349,12 +349,12 @@ export const sqlFormat = textOperation({
     {
       kind: "select",
       key: "keywordCase",
-      label: "Keywords",
+      label: "Mots-clés",
       default: "upper",
       choices: [
-        { value: "upper", label: "UPPER" },
-        { value: "lower", label: "lower" },
-        { value: "preserve", label: "As typed" },
+        { value: "upper", label: "MAJUSCULES" },
+        { value: "lower", label: "minuscules" },
+        { value: "preserve", label: "Tels quels" },
       ],
     },
   ],
@@ -367,20 +367,20 @@ export const sqlFormat = textOperation({
         keywordCase: stringOption(options, "keywordCase") as "upper",
       }) + "\n";
     } catch (error) {
-      throw new OperationError(`Cannot format: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+      throw new OperationError(`Impossible de formater : ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
     }
   },
 });
 
 export const diffCheck = textOperation({
   id: "diff",
-  name: "Diff checker",
-  description: "Compare two texts line by line: what was added, removed or kept.",
-  aliases: ["compare text", "text diff", "difference", "compare files"],
+  name: "Comparer deux textes",
+  description: "Comparer deux textes ligne par ligne : ce qui a été ajouté, supprimé ou gardé.",
+  aliases: ["comparer texte", "différences", "compare text", "text diff", "difference", "compare files"],
   inputLabel: "Original",
-  secondInputLabel: "Changed",
+  secondInputLabel: "Modifié",
   outputSyntax: "diff",
-  fields: [{ kind: "boolean", key: "ignoreWhitespace", label: "Ignore spaces", default: false }],
+  fields: [{ kind: "boolean", key: "ignoreWhitespace", label: "Ignorer les espaces", default: false }],
   outputName: () => "changes.diff",
   async run(input, options, second = "") {
     const { diffLines } = await import("diff");
@@ -397,14 +397,14 @@ export const diffCheck = textOperation({
 export const markdownHtml = textOperation({
   id: "markdown-html",
   name: "Markdown ↔ HTML",
-  description: "Render Markdown to HTML, or turn HTML back into Markdown.",
+  description: "Transformer du Markdown en HTML, ou du HTML en Markdown.",
   aliases: ["markdown to html", "html to markdown", "md to html", "html to md", "render markdown"],
-  inputLabel: "Input",
+  inputLabel: "Entrée",
   fields: [
     {
       kind: "select",
       key: "direction",
-      label: "Convert",
+      label: "Conversion",
       default: "md-html",
       choices: [
         { value: "md-html", label: "Markdown → HTML" },

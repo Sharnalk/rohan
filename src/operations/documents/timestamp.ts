@@ -66,24 +66,24 @@ export async function requestTimestamp(data: Uint8Array<ArrayBuffer>, tsaUrl: st
   try {
     response = pkijs.TimeStampResp.fromBER(answer as Uint8Array<ArrayBuffer>);
   } catch {
-    throw new OperationError("The timestamp authority sent an unreadable answer.");
+    throw new OperationError("L'autorité d'horodatage a envoyé une réponse illisible.");
   }
   // 0 = granted, 1 = granted with modifications.
   if (response.status.status > 1 || !response.timeStampToken) {
     const reason = response.status.statusStrings?.map((text) => text.valueBlock.value).join(" ") ?? "";
-    throw new OperationError(`The timestamp authority refused the request${reason ? `: ${reason}` : ""}.`);
+    throw new OperationError(`L'autorité d'horodatage a refusé la demande${reason ? ` : ${reason}` : ""}.`);
   }
 
   const token = response.timeStampToken;
   const signedData = new pkijs.SignedData({ schema: token.content });
   const content = signedData.encapContentInfo;
-  if (content.eContentType !== OID.tstInfo || !content.eContent) throw new OperationError("The timestamp token is not valid.");
+  if (content.eContentType !== OID.tstInfo || !content.eContent) throw new OperationError("Le jeton d'horodatage n'est pas valide.");
   const info = pkijs.TSTInfo.fromBER(content.eContent.getValue());
-  if (!equalBytes(info.messageImprint.hashedMessage.getValue(), hash)) throw new OperationError("The timestamp covers another hash.");
-  if (!info.nonce || !equalBytes(info.nonce.valueBlock.valueHexView, nonce)) throw new OperationError("The timestamp answers another request.");
+  if (!equalBytes(info.messageImprint.hashedMessage.getValue(), hash)) throw new OperationError("L'horodatage porte sur une autre empreinte.");
+  if (!info.nonce || !equalBytes(info.nonce.valueBlock.valueHexView, nonce)) throw new OperationError("L'horodatage répond à une autre demande.");
   // For a timestamp token, pkijs checks the TSA signature and that the token covers `data` (the timestamped bytes).
   const verified = await signedData.verify({ signer: 0, checkChain: false, data: data.buffer }).catch(() => false);
-  if (!verified) throw new OperationError("The signature of the timestamp authority is not valid.");
+  if (!verified) throw new OperationError("La signature de l'autorité d'horodatage n'est pas valide.");
 
   return { token, time: info.genTime, certificates: (signedData.certificates ?? []).filter((cert) => cert instanceof pkijs.Certificate) };
 }

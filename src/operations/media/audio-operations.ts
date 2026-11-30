@@ -11,23 +11,23 @@ const formatField = (fallback: string): Field => ({
   label: "Format",
   default: fallback,
   choices: [
-    ...(fallback === "same" ? [{ value: "same", label: "Same as the original" }] : []),
+    ...(fallback === "same" ? [{ value: "same", label: "Comme l'original" }] : []),
     { value: "mp3", label: "MP3" },
     { value: "m4a", label: "M4A (AAC)" },
     { value: "ogg", label: "OGG (Vorbis)" },
     { value: "opus", label: "Opus" },
-    { value: "flac", label: "FLAC (lossless)" },
-    { value: "wav", label: "WAV (lossless, large)" },
+    { value: "flac", label: "FLAC (sans perte)" },
+    { value: "wav", label: "WAV (sans perte, volumineux)" },
   ],
 });
 
 const bitrateField: Field = {
   kind: "select",
   key: "bitrate",
-  label: "Bitrate",
+  label: "Débit",
   default: "192k",
   choices: ["64k", "96k", "128k", "192k", "256k", "320k"].map((value) => ({ value, label: `${value.replace("k", "")} kbit/s` })),
-  help: "Lower = smaller file. Ignored for WAV and FLAC.",
+  help: "Plus bas = fichier plus léger. Ignoré pour WAV et FLAC.",
 };
 
 /** "same" → the input extension when FFmpeg can write it, MP3 otherwise. */
@@ -45,8 +45,8 @@ function audio(operation: AudioOperation): FileOperation {
 
 export const audioConvert = audio({
   id: "audio-convert",
-  name: "Convert audio",
-  description: "MP3, WAV, FLAC, OGG, Opus, M4A and AAC to any of them, with the bitrate you choose.",
+  name: "Convertir un fichier audio",
+  description: "MP3, WAV, FLAC, OGG, Opus, M4A et AAC vers l'un de ces formats, avec le débit de votre choix.",
   aliases: ["wav to mp3", "flac to mp3", "m4a to mp3", "mp3 to wav", "compress audio", "change bitrate", "audio bitrate", "ogg"],
   inputs: AUDIO,
   outputs: WRITABLE,
@@ -63,23 +63,23 @@ export const audioConvert = audio({
 
 export const audioTrim = audio({
   id: "audio-trim",
-  name: "Trim audio",
-  description: "Keep a part of a sound file, between two times. Shows the waveform.",
+  name: "Couper un fichier audio",
+  description: "Garder une partie d'un fichier audio, entre deux moments. Affiche la forme d'onde.",
   aliases: ["cut audio", "cut mp3", "ringtone", "shorten audio", "audio cutter"],
   inputs: AUDIO,
   outputs: WRITABLE,
   batch: "each",
   maxFiles: 1,
   fields: [
-    { kind: "text", key: "start", label: "Start", default: "0", placeholder: "0:05" },
-    { kind: "text", key: "end", label: "End", default: "", placeholder: "1:30 — empty: to the end" },
-    { kind: "number", key: "fade", label: "Fade in and out", default: 0, min: 0, max: 10, step: 0.5, unit: "s" },
+    { kind: "text", key: "start", label: "Début", default: "0", placeholder: "0:05" },
+    { kind: "text", key: "end", label: "Fin", default: "", placeholder: "1:30 — vide : jusqu'à la fin" },
+    { kind: "number", key: "fade", label: "Fondu en entrée et en sortie", default: 0, min: 0, max: 10, step: 0.5, unit: "s" },
   ],
   async run([file], options, context) {
     const start = parseTime(stringOption(options, "start") || "0");
     const endText = stringOption(options, "end").trim();
     const end = endText ? parseTime(endText) : undefined;
-    if (end !== undefined && end <= start) throw new OperationError("The end must come after the start.");
+    if (end !== undefined && end <= start) throw new OperationError("La fin doit venir après le début.");
     const fade = Number(options.fade) || 0;
     const filters = fade && end !== undefined ? ["-af", `afade=t=in:d=${fade},afade=t=out:st=${end - start - fade}:d=${fade}`] : fade ? ["-af", `afade=t=in:d=${fade}`] : [];
     const format = outputFormat("same", file!);
@@ -94,8 +94,8 @@ export const audioTrim = audio({
 
 export const audioMerge = audio({
   id: "audio-merge",
-  name: "Merge audio",
-  description: "Join several sound files into one, in the order of the list.",
+  name: "Fusionner des fichiers audio",
+  description: "Assembler plusieurs fichiers audio en un seul, dans l'ordre de la liste.",
   aliases: ["join mp3", "combine audio", "concatenate audio"],
   inputs: AUDIO,
   outputs: WRITABLE,
@@ -116,8 +116,8 @@ export const audioMerge = audio({
 
 export const audioNormalize = audio({
   id: "audio-normalize",
-  name: "Normalize volume",
-  description: "Even out the loudness of a sound file (EBU R128), for podcasts and music.",
+  name: "Normaliser le volume",
+  description: "Égaliser le volume sonore d'un fichier (EBU R128), pour les podcasts et la musique.",
   aliases: ["loudness", "volume", "louder", "normalise", "loudnorm", "lufs"],
   inputs: AUDIO,
   outputs: WRITABLE,
@@ -126,12 +126,12 @@ export const audioNormalize = audio({
     {
       kind: "select",
       key: "target",
-      label: "Target loudness",
+      label: "Volume cible",
       default: "-16",
       choices: [
-        { value: "-14", label: "-14 LUFS (streaming music)" },
+        { value: "-14", label: "-14 LUFS (musique en streaming)" },
         { value: "-16", label: "-16 LUFS (podcasts)" },
-        { value: "-23", label: "-23 LUFS (broadcast)" },
+        { value: "-23", label: "-23 LUFS (radio, télévision)" },
       ],
     },
     formatField("same"),

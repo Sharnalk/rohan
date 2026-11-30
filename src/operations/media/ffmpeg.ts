@@ -35,13 +35,13 @@ export async function runFfmpeg(run: FfmpegRun, { signal, progress }: RunContext
     if (log.length > 400) log.shift();
   });
   ffmpeg.on("progress", ({ progress: fraction }) => {
-    if (fraction >= 0 && fraction <= 1) progress(fraction, `Processing · ${Math.round(fraction * 100)}%`);
+    if (fraction >= 0 && fraction <= 1) progress(fraction, `Traitement · ${Math.round(fraction * 100)} %`);
   });
   const abort = () => ffmpeg.terminate();
   signal.addEventListener("abort", abort);
 
   try {
-    progress(undefined, "Loading FFmpeg");
+    progress(undefined, "Chargement de FFmpeg");
     await ffmpeg.load({ coreURL: ENGINE_URL("ffmpeg-core.js"), wasmURL: ENGINE_URL("ffmpeg-core.wasm") });
 
     const inputs: string[] = [];
@@ -54,9 +54,9 @@ export async function runFfmpeg(run: FfmpegRun, { signal, progress }: RunContext
     await ffmpeg.createDir("/out");
     for (const [path, content] of Object.entries(run.extraFiles?.(inputs) ?? {})) await ffmpeg.writeFile(path, content);
 
-    progress(undefined, "Processing");
+    progress(undefined, "Traitement");
     const code = await ffmpeg.exec(["-hide_banner", "-y", ...run.args(inputs)]);
-    if (!(run.okCodes ?? [0]).includes(code)) throw new OperationError(`FFmpeg failed: ${explain(log)}`);
+    if (!(run.okCodes ?? [0]).includes(code)) throw new OperationError(`FFmpeg a échoué : ${explain(log)}`);
 
     const outputs: OutputFile[] = [];
     for (const node of await ffmpeg.listDir("/out")) {
@@ -77,14 +77,14 @@ export async function runFfmpeg(run: FfmpegRun, { signal, progress }: RunContext
 /** The most useful line of FFmpeg's log: the last one that reads like an error. */
 function explain(log: string[]): string {
   const errors = log.filter((line) => /error|invalid|not found|unknown|does not|cannot|failed|no such/i.test(line));
-  return (errors.at(-1) ?? log.at(-1) ?? "unknown error").replace(/^\[[^\]]+\]\s*/, "").trim();
+  return (errors.at(-1) ?? log.at(-1) ?? "erreur inconnue").replace(/^\[[^\]]+\]\s*/, "").trim();
 }
 
 /** "1:02:03.5", "2:03" or "123.5" → seconds. */
 export function parseTime(text: string): number {
   const parts = text.trim().split(":");
   if (parts.length > 3 || parts.some((part) => !/^\d+(\.\d+)?$/.test(part))) {
-    throw new OperationError(`"${text}" is not a time like 1:23 or 83.5.`);
+    throw new OperationError(`« ${text} » n'est pas un temps comme 1:23 ou 83.5.`);
   }
   return parts.reduce((total, part) => total * 60 + Number(part), 0);
 }
@@ -102,7 +102,7 @@ export function encoderArgs(ext: string, options: { crf?: number } = {}): string
     case "avi":
       return ["-c:v", "libx264", "-preset", "veryfast", "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", ...(ext === "mp4" || ext === "mov" ? ["-movflags", "+faststart"] : [])];
     default:
-      throw new OperationError(`Unknown video format "${ext}".`);
+      throw new OperationError(`Format vidéo inconnu « ${ext} ».`);
   }
 }
 
@@ -122,14 +122,14 @@ export function audioEncoderArgs(ext: string, bitrate = "192k"): string[] {
     case "flac":
       return ["-c:a", "flac"];
     default:
-      throw new OperationError(`Unknown audio format "${ext}".`);
+      throw new OperationError(`Format audio inconnu « ${ext} ».`);
   }
 }
 
 /** Keeps the lines of FFmpeg's log that describe the inputs: "Input #0, …", "Duration:", "Stream #0:0…". */
 export function describeInputs(log: string[]): string {
   const start = log.findIndex((line) => line.startsWith("Input #"));
-  if (start < 0) throw new OperationError("FFmpeg could not read this file.");
+  if (start < 0) throw new OperationError("FFmpeg n'a pas pu lire ce fichier.");
   const lines = log.slice(start).filter((line) => !/^At least one output|^Output #|^Press \[q\]/.test(line));
   return lines.join("\n").trim() + "\n";
 }

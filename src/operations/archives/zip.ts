@@ -54,18 +54,18 @@ export async function unzipFile(file: Blob, signal?: AbortSignal): Promise<{ fil
       return;
     }
     if (++entries > LIMITS.maxEntries) {
-      failure ??= new OperationError(`This archive has more than ${LIMITS.maxEntries} files.`);
+      failure ??= new OperationError(`Cette archive contient plus de ${LIMITS.maxEntries} fichiers.`);
       return;
     }
     const chunks: Uint8Array[] = [];
     entry.ondata = (error, chunk, final) => {
       if (error) {
-        failure ??= new OperationError(`Cannot extract ${path}: ${error.message}`);
+        failure ??= new OperationError(`Impossible d'extraire ${path} : ${error.message}`);
         return;
       }
       total += chunk.length;
       if (total > limit) {
-        failure ??= new OperationError("This archive inflates to a suspicious size (zip bomb?): extraction stopped.");
+        failure ??= new OperationError("Cette archive se décompresse en une taille suspecte (bombe zip ?) : extraction arrêtée.");
         entry.terminate();
         return;
       }

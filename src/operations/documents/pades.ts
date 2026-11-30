@@ -95,7 +95,7 @@ export async function openPkcs12(bytes: Uint8Array, password: string): Promise<S
   try {
     p12 = forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(toBinaryString(bytes)), false, password);
   } catch {
-    throw new OperationError("Wrong password, or the file is not a PKCS#12 certificate (.p12 / .pfx).");
+    throw new OperationError("Mot de passe incorrect, ou le fichier n'est pas un certificat PKCS#12 (.p12 / .pfx).");
   }
 
   const keyBags = [
@@ -104,8 +104,8 @@ export async function openPkcs12(bytes: Uint8Array, password: string): Promise<S
   ];
   const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag!] ?? [];
   const keyBag = keyBags[0];
-  if (!keyBag) throw new OperationError("This file has no private key: it can verify signatures, not make them.");
-  if (certBags.length === 0) throw new OperationError("This file has no certificate.");
+  if (!keyBag) throw new OperationError("Ce fichier n'a pas de clé privée : il permet de vérifier des signatures, pas d'en faire.");
+  if (certBags.length === 0) throw new OperationError("Ce fichier ne contient pas de certificat.");
 
   // forge parses RSA keys and certificates; other kinds (EC) stay as ASN.1, which is fine: only the DER is needed.
   const keyDer = fromBinaryString(forge.asn1.toDer(
@@ -132,10 +132,10 @@ export async function openPkcs12(bytes: Uint8Array, password: string): Promise<S
     const curveOid = (keyInfo.privateKeyAlgorithm.algorithmParams as { valueBlock: { toString(): string } } | undefined)
       ?.valueBlock.toString();
     const namedCurve = curveOid ? CURVES[curveOid] : undefined;
-    if (!namedCurve) throw new OperationError("This elliptic curve is not supported (P-256, P-384 and P-521 are).");
+    if (!namedCurve) throw new OperationError("Cette courbe elliptique n'est pas prise en charge (P-256, P-384 et P-521 le sont).");
     algorithm = { name: "ECDSA", namedCurve };
   } else {
-    throw new OperationError("This kind of key is not supported: RSA and elliptic curve (ECDSA) keys are.");
+    throw new OperationError("Ce type de clé n'est pas pris en charge : les clés RSA et à courbe elliptique (ECDSA) le sont.");
   }
   const privateKey = await crypto.subtle.importKey("pkcs8", keyDer, algorithm, false, ["sign"]);
 
@@ -258,12 +258,12 @@ export async function signPdf(
   const progress = options.progress ?? (() => {});
   if (options.level !== "B-B" && (!options.tsaUrl || !options.fetchPki)) throw new Error("B-T and B-LT need a timestamp authority.");
   if (identity.notAfter.getTime() < Date.now()) {
-    throw new OperationError(`This certificate expired on ${identity.notAfter.toISOString().slice(0, 10)}.`);
+    throw new OperationError(`Ce certificat a expiré le ${identity.notAfter.toLocaleDateString("fr-FR")}.`);
   }
   const text = new TextDecoder("latin1").decode(pdfBytes);
   // pdf-lib rewrites the whole file: an existing signature would no longer match its bytes.
   if (text.includes("/ByteRange")) {
-    throw new OperationError("This PDF is already signed: signing it again here would break the existing signature.");
+    throw new OperationError("Ce PDF est déjà signé : le signer à nouveau ici casserait la signature existante.");
   }
 
   const { PDFDocument } = await import("pdf-lib");
@@ -271,7 +271,7 @@ export async function signPdf(
   try {
     doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
   } catch {
-    throw new OperationError("This PDF is protected by a password or damaged: it cannot be signed.");
+    throw new OperationError("Ce PDF est protégé par un mot de passe ou endommagé : il ne peut pas être signé.");
   }
   await addSignaturePlaceholder(doc, identity, info);
   const bytes = await doc.save({ useObjectStreams: false });
@@ -298,12 +298,12 @@ export async function signPdf(
   let cms = await createCms(content, identity);
   let tsaCertificates: import("pkijs").Certificate[] = [];
   if (options.level !== "B-B") {
-    progress("Asking the timestamp authority");
+    progress("Demande de l'horodatage");
     const timestamped = await timestampSignature(cms as Uint8Array<ArrayBuffer>, options.tsaUrl!, options.fetchPki!);
     cms = timestamped.der;
     tsaCertificates = timestamped.tsaCertificates;
   }
-  if (cms.length > SIGNATURE_SIZE) throw new OperationError("The certificate chains are too long to fit in the signature.");
+  if (cms.length > SIGNATURE_SIZE) throw new OperationError("Les chaînes de certificats sont trop longues pour tenir dans la signature.");
 
   // 4. Fill the hole (after "<") with the hex of the signature; the remaining zeros are padding.
   const hex = Array.from(cms, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -316,6 +316,6 @@ export async function signPdf(
   const tsaSigner = tsaCertificates.find((cert) => cert.extensions?.some((extension) => extension.extnID === "2.5.29.37")) ?? tsaCertificates[0];
   const chains = [signerChain, ...(tsaSigner ? [[tsaSigner, ...tsaCertificates.filter((cert) => cert !== tsaSigner)]] : [])];
   const data = await collectValidationData(chains, options.fetchPki!, progress);
-  progress("Adding the validation data");
+  progress("Ajout des données de validation");
   return appendDss(bytes, data);
 }

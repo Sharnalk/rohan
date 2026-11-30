@@ -82,17 +82,17 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
       <Dropzone onFiles={addFiles} compact={files.length > 0} title={files.length > 0 ? "Ajouter des fichiers" : "Choisir des fichiers"} hint="PDF, vidéo, image, audio, archive, données…" />
 
       {files.length > 0 && (
-        <section className="mt-6 grid gap-6" aria-label="Your files">
+        <section className="mt-6 grid gap-6" aria-label="Vos fichiers">
           <div className="flex items-center justify-between">
-            <h2 className="caption">Your files</h2>
-            <Button variant="ghost" size="sm" onClick={() => setFiles([])}>Clear</Button>
+            <h2 className="caption">Vos fichiers</h2>
+            <Button variant="ghost" size="sm" onClick={() => setFiles([])}>Tout retirer</Button>
           </div>
           <FileList files={files} onRemove={(index) => setFiles((current) => current.filter((_, other) => other !== index))} />
 
           {together.length > 0 && (
             <div>
               <h3 className="mb-2 text-sm font-medium">
-                All {files.length} files together<span className="text-muted-foreground"> · {together.length} tools</span>
+                Les {files.length} fichiers ensemble<span className="text-muted-foreground"> · {together.length} outils</span>
               </h3>
               <div className="divide-y overflow-hidden rounded-lg border bg-card">
                 {together.map((operation) => (
@@ -109,9 +109,9 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
             <div key={group.format}>
               <h3 className="mb-2 text-sm font-medium">
                 <a href={href({ page: "format", format: group.format })} className="hover:text-primary">
-                  {group.files.length > 1 ? `${group.files.length} ${group.format.toUpperCase()} files` : `${group.format.toUpperCase()} file`}
+                  {group.files.length > 1 ? `${group.files.length} fichiers ${group.format.toUpperCase()}` : `Fichier ${group.format.toUpperCase()}`}
                 </a>
-                <span className="text-muted-foreground"> · {group.specific.length} tools</span>
+                <span className="text-muted-foreground"> · {group.specific.length} outils</span>
               </h3>
               {group.specific.length > 0 ? (
                 <div className="divide-y overflow-hidden rounded-lg border bg-card">
@@ -124,26 +124,26 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
                 </div>
               ) : (
                 <p className="rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
-                  No dedicated tool for {group.format.toUpperCase()} files yet. The tools for any file below still work.
+                  Pas encore d'outil dédié aux fichiers {group.format.toUpperCase()}. Les outils pour tout fichier, plus bas, fonctionnent.
                 </p>
               )}
             </div>
           ))}
 
           <div>
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-medium"><Workflow className="size-4 text-muted-foreground" /> Workflows</h3>
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-medium"><Workflow className="size-4 text-muted-foreground" /> Chaînes d'outils</h3>
             <div className="flex flex-wrap gap-2">
               {workflows.map((workflow) => (
                 <Button key={workflow.id} variant="outline" size="sm" onClick={() => openWith(workflow.id)} title={stepsSummary(workflow)}>
                   <Play /> {workflow.name}
                 </Button>
               ))}
-              <Button variant="ghost" size="sm" onClick={() => openWith(createWorkflow().id)}><Plus /> Chain tools on these files</Button>
+              <Button variant="ghost" size="sm" onClick={() => openWith(createWorkflow().id)}><Plus /> Enchaîner des outils sur ces fichiers</Button>
             </div>
           </div>
 
           <div>
-            <h3 className="mb-2 text-sm font-medium">For any file</h3>
+            <h3 className="mb-2 text-sm font-medium">Pour tout fichier</h3>
             <div className="flex flex-wrap gap-2">
               {generic.map((operation) => (
                 <Button key={operation.id} variant="outline" size="sm" asChild>
@@ -163,7 +163,7 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
       {jobs.length > 0 && (
         <div className="mt-10">
           <JobList jobs={jobs.slice(0, 5)} showOperation />
-          {jobs.length > 5 && <a href="/activite" className="mt-2 inline-block text-sm text-primary hover:underline">All {jobs.length} jobs</a>}
+          {jobs.length > 5 && <a href="/activite" className="mt-2 inline-block text-sm text-primary hover:underline">Les {jobs.length} tâches</a>}
         </div>
       )}
 
@@ -181,7 +181,7 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
           <h2 className="caption">Tous les outils</h2>
           <div className="flex gap-1">
             <Button variant="ghost" size="sm" asChild><a href={href({ page: "formats" })}><FileType /> Formats</a></Button>
-            <Button variant="ghost" size="sm" asChild><a href={href({ page: "workflows" })}><Workflow /> Workflows</a></Button>
+            <Button variant="ghost" size="sm" asChild><a href={href({ page: "workflows" })}><Workflow /> Chaînes</a></Button>
             <Button variant="ghost" size="sm" onClick={onSearch}><Search /> Rechercher</Button>
           </div>
         </div>

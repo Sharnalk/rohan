@@ -80,7 +80,7 @@ describe("processing server", () => {
     expect((await post("copy", "not a pdf")).status).toBe(415);
     const badOption = await post("copy", "%PDF", "a.pdf", { mode: "rm -rf" });
     expect(badOption.status).toBe(400);
-    expect(((await badOption.json()) as { error: string }).error).toBe('Invalid option "mode".');
+    expect(((await badOption.json()) as { error: string }).error).toBe("Option invalide « mode ».");
     const tooBig = await post("copy", "%PDF" + "x".repeat(2000));
     expect(tooBig.status).toBe(413);
     await expectNoJobFolder();

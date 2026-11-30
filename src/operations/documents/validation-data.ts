@@ -95,7 +95,7 @@ async function fetchOcsp(certificate: Certificate, issuer: Certificate, fetchPki
       const basic = pkijs.BasicOCSPResponse.fromBER(response.responseBytes.response.valueBlock.valueHexView.slice());
       const status = await basic.getCertificateStatus(certificate, issuer);
       if (!status.isForCertificate) continue;
-      if (status.status === 1) throw new OperationError(`The certificate “${subjectName(certificate)}” is revoked.`);
+      if (status.status === 1) throw new OperationError(`Le certificat « ${subjectName(certificate)} » est révoqué.`);
       return { response: bytes, certificates: basic.certs ?? [] };
     } catch (error) {
       if (error instanceof OperationError) throw error;
@@ -142,7 +142,7 @@ async function fetchOcspWithoutIssuer(certificate: Certificate, fetchPki: PkiFet
       if (!single) continue;
       // certStatus: [0] good, [1] revoked, [2] unknown.
       const status = (single.certStatus as { idBlock: { tagNumber: number } }).idBlock.tagNumber;
-      if (status === 1) throw new OperationError(`The certificate “${subjectName(certificate)}” is revoked.`);
+      if (status === 1) throw new OperationError(`Le certificat « ${subjectName(certificate)} » est révoqué.`);
       if (status === 0) return bytes;
     } catch (error) {
       if (error instanceof OperationError) throw error;
@@ -166,7 +166,7 @@ async function fetchCrl(certificate: Certificate, fetchPki: PkiFetch): Promise<U
         const other = new Uint8Array(entry.userCertificate.valueBlock.valueHexView);
         return other.length === serial.length && other.every((byte, index) => byte === serial[index]);
       });
-      if (revoked) throw new OperationError(`The certificate “${subjectName(certificate)}” is revoked.`);
+      if (revoked) throw new OperationError(`Le certificat « ${subjectName(certificate)} » est révoqué.`);
       return bytes;
     } catch (error) {
       if (error instanceof OperationError) throw error;
@@ -198,7 +198,7 @@ export async function collectValidationData(chains: Certificate[][], fetchPki: P
     for (let depth = 0; certificate && depth < 10; depth++) {
       if (!addCertificate(certificate)) break; // already handled with another chain
       if (isSelfIssued(certificate)) break; // root: trust anchor, no revocation answer
-      progress(`Validation data for ${subjectName(certificate)}`);
+      progress(`Données de validation de ${subjectName(certificate)}`);
       const issuer = await findIssuer(certificate, known, fetchPki);
       // A CA that publishes no URL for its issuer is a cross-certified root (Sectigo's “Root R46” signed by USERTrust…):
       // validators hold it, or its self-signed twin, as a trust anchor.
@@ -208,7 +208,7 @@ export async function collectValidationData(chains: Certificate[][], fetchPki: P
         if (ocsp) data.ocsps.push(ocsp);
         break;
       }
-      if (!issuer) throw new OperationError(`Cannot find the issuer of “${subjectName(certificate)}”: the chain is incomplete.`);
+      if (!issuer) throw new OperationError(`Émetteur introuvable pour « ${subjectName(certificate)} » : la chaîne est incomplète.`);
       known.push(issuer);
 
       const ocsp = await fetchOcsp(certificate, issuer, fetchPki);
@@ -219,7 +219,7 @@ export async function collectValidationData(chains: Certificate[][], fetchPki: P
         const crl = await fetchCrl(certificate, fetchPki);
         if (!crl) {
           throw new OperationError(
-            `No revocation information for “${subjectName(certificate)}” (no OCSP or CRL reachable). Long-term validation (B-LT) needs it; B-T works without.`,
+            `Aucune information de révocation pour « ${subjectName(certificate)} » (ni OCSP ni CRL joignable). Le niveau long terme (B-LT) en a besoin ; B-T fonctionne sans.`,
           );
         }
         // CAs share one CRL for all the certificates they issued: keep it once.

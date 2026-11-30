@@ -50,13 +50,13 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   };
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title="Search tools" description="Type a tool, a format or a conversion like “mp4 to webm”.">
+    <CommandDialog open={open} onOpenChange={onOpenChange} title="Rechercher un outil" description="Tapez un outil, un format ou une conversion comme « mp4 en webm ».">
       <Command shouldFilter={false}>
-        <CommandInput placeholder="Search tools: compress pdf, mp4 to webm, json…" value={query} onValueChange={setQuery} />
+        <CommandInput placeholder="Rechercher : compresser pdf, mp4 en webm, json…" value={query} onValueChange={setQuery} />
         <CommandList className="max-h-[420px]">
-          <CommandEmpty>No tool matches “{query}”.</CommandEmpty>
-          {recentResults.length > 0 && <CommandGroup heading="Recent">{recentResults.map(item)}</CommandGroup>}
-          {otherResults.length > 0 && <CommandGroup heading={query ? "Tools" : "All tools"}>{otherResults.map(item)}</CommandGroup>}
+          <CommandEmpty>Aucun outil ne correspond à « {query} ».</CommandEmpty>
+          {recentResults.length > 0 && <CommandGroup heading="Récents">{recentResults.map(item)}</CommandGroup>}
+          {otherResults.length > 0 && <CommandGroup heading={query ? "Outils" : "Tous les outils"}>{otherResults.map(item)}</CommandGroup>}
         </CommandList>
       </Command>
     </CommandDialog>

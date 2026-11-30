@@ -16,17 +16,17 @@ export function ActivityView() {
     <div className="mx-auto grid max-w-4xl gap-10 px-4 py-8 sm:px-8">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Activity</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Jobs of this tab. Results stay in memory, in this tab only, until you close it.</p>
+          <h1 className="text-xl font-semibold tracking-tight">Activité</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Les tâches de cet onglet. Les résultats restent en mémoire, dans cet onglet seulement, jusqu'à sa fermeture.</p>
         </div>
-        {finished && <Button variant="outline" size="sm" onClick={() => jobQueue.clearFinished()}>Clear finished</Button>}
+        {finished && <Button variant="outline" size="sm" onClick={() => jobQueue.clearFinished()}>Effacer les terminées</Button>}
       </header>
 
-      {jobs.length > 0 ? <JobList jobs={jobs} showOperation /> : <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">No job yet. Drop a file on the overview to start.</p>}
+      {jobs.length > 0 ? <JobList jobs={jobs} showOperation /> : <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">Aucune tâche pour l'instant. Déposez un fichier sur l'accueil pour commencer.</p>}
 
       {recent.length > 0 && (
         <section>
-          <h2 className="caption mb-2">Recently used tools</h2>
+          <h2 className="caption mb-2">Outils utilisés récemment</h2>
           <div className="divide-y overflow-hidden rounded-lg border bg-card">
             {recent.map((operation) => <OperationRow key={operation.id} operation={operation} />)}
           </div>

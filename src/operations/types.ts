@@ -108,7 +108,7 @@ export function stringOption(options: Options, key: string): string {
 
 export function numberOption(options: Options, key: string): number {
   const value = Number(options[key]);
-  if (!Number.isFinite(value)) throw new OperationError(`"${key}" must be a number.`);
+  if (!Number.isFinite(value)) throw new OperationError(`« ${key} » doit être un nombre.`);
   return value;
 }
 

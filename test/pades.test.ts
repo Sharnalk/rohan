@@ -59,10 +59,10 @@ describe("PAdES signature", () => {
 
   it("rejects a wrong password and an already signed PDF", async () => {
     const p12 = makePkcs12("secret");
-    await expect(openPkcs12(p12, "nope")).rejects.toThrow(/Wrong password/);
+    await expect(openPkcs12(p12, "nope")).rejects.toThrow(/Mot de passe incorrect/);
     const identity = await openPkcs12(p12, "secret");
     const once = await signPdf(await makePdf(), identity, {});
-    await expect(signPdf(once, identity, {})).rejects.toThrow(/already signed/);
+    await expect(signPdf(once, identity, {})).rejects.toThrow(/déjà signé/);
   }, 30_000);
 });
 

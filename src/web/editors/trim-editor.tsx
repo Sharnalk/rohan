@@ -96,7 +96,7 @@ export function TrimEditor({ files, options, setOption }: EditorProps) {
             const box = event.currentTarget.getBoundingClientRect();
             seek(((event.clientX - box.left) / box.width) * duration);
           }}
-          aria-label="Waveform: click to move the playhead"
+          aria-label="Forme d'onde : cliquez pour déplacer la tête de lecture"
           role="presentation"
         >
           <div className="absolute inset-y-0 bg-primary/15" style={{ left: `${(start / duration) * 100}%`, width: `${((end - start) / duration) * 100}%` }} />
@@ -111,8 +111,8 @@ export function TrimEditor({ files, options, setOption }: EditorProps) {
         <span className="caption mr-2 tabular-nums">
           {formatTime(time)} / {formatTime(duration)}
         </span>
-        <Button size="sm" variant="outline" onClick={() => setOption("start", formatTime(time))}>Start here</Button>
-        <Button size="sm" variant="outline" onClick={() => setOption("end", formatTime(time))}>End here</Button>
+        <Button size="sm" variant="outline" onClick={() => setOption("start", formatTime(time))}>Début ici</Button>
+        <Button size="sm" variant="outline" onClick={() => setOption("end", formatTime(time))}>Fin ici</Button>
         <Button
           size="sm"
           variant="ghost"
@@ -121,7 +121,7 @@ export function TrimEditor({ files, options, setOption }: EditorProps) {
             void media.current?.play();
           }}
         >
-          <Play /> Play selection
+          <Play /> Écouter la sélection
         </Button>
         <span className="caption ml-auto tabular-nums">
           Keeps {formatTime(start)} → {formatTime(end)} ({Math.max(0, end - start).toFixed(1)} s)

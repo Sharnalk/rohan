@@ -154,7 +154,7 @@ export class JobQueue {
     try {
       const outputs = await this.execute(task.operation, task.files, task.options, task.controller.signal, progress);
       if (task.controller.signal.aborted) throw new DOMException("Cancelled", "AbortError");
-      if (outputs.length === 0) throw new OperationError("The operation produced no file.");
+      if (outputs.length === 0) throw new OperationError("L'outil n'a produit aucun fichier.");
       this.finish(id, { state: "completed", outputs, progress: 1 });
     } catch (error) {
       if (task.controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) {
@@ -171,7 +171,7 @@ export function describeError(error: unknown): string {
   if (error instanceof OperationError) return error.message;
   console.error(error);
   const message = error instanceof Error ? error.message : String(error);
-  return message ? `Unexpected error: ${message}` : "Unexpected error.";
+  return message ? `Erreur inattendue : ${message}` : "Erreur inattendue.";
 }
 
 export async function executeOperation(
@@ -183,7 +183,7 @@ export async function executeOperation(
 ): Promise<OutputFile[]> {
   if (operation.runtime === "worker") return runInWorker(operation.id, files, options, signal, progress);
   if (operation.runtime === "server" && !getSettings().allowServer) {
-    throw new OperationError("Server processing is off: allow it to run this operation.");
+    throw new OperationError("Le traitement sur le serveur est désactivé : autorisez-le pour utiliser cet outil.");
   }
   return operation.run(files, options, { signal, progress });
 }
@@ -193,17 +193,17 @@ export async function executeOperation(
  * required options, and the operation's own checks. Returns the problem, or undefined when ready.
  */
 export async function checkJob(operation: FileOperation, files: File[], options: Options): Promise<string | undefined> {
-  if (files.length === 0) return "Add a file.";
-  if (operation.minFiles && files.length < operation.minFiles) return `Add at least ${operation.minFiles} files.`;
+  if (files.length === 0) return "Ajoutez un fichier.";
+  if (operation.minFiles && files.length < operation.minFiles) return `Ajoutez au moins ${operation.minFiles} fichiers.`;
   if (operation.maxFiles && files.length > operation.maxFiles) {
-    return operation.maxFiles === 1 ? "This tool takes one file at a time." : `This tool takes ${operation.maxFiles} files at most.`;
+    return operation.maxFiles === 1 ? "Cet outil prend un fichier à la fois." : `Cet outil prend ${operation.maxFiles} fichiers au maximum.`;
   }
   for (const file of files) {
     const { format } = await detectFile(file);
     if (!acceptsFormat(operation, format)) return `${file.name} is a ${format.toUpperCase()} file: this tool takes ${operation.inputs.join(", ").toUpperCase()}.`;
   }
   for (const field of operation.fields) {
-    if (field.kind === "file" && field.required && !(options[field.key] instanceof File)) return `Choose the ${field.label.toLowerCase()}.`;
+    if (field.kind === "file" && field.required && !(options[field.key] instanceof File)) return `Choisissez : ${field.label.toLowerCase()}.`;
   }
   return operation.validate?.(files, options);
 }

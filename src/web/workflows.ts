@@ -45,7 +45,7 @@ export function deleteWorkflow(id: string): void {
 }
 
 export function createWorkflow(steps: WorkflowStep[] = []): Workflow {
-  const workflow = { id: crypto.randomUUID().slice(0, 8), name: `Workflow ${workflows.length + 1}`, steps };
+  const workflow = { id: crypto.randomUUID().slice(0, 8), name: `Chaîne ${workflows.length + 1}`, steps };
   saveWorkflow(workflow);
   return workflow;
 }

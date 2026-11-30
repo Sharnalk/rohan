@@ -13,16 +13,16 @@ export function FormatView({ format }: { format: string }) {
       <header className="flex items-start gap-3">
         <FileType className="mt-1 size-5 text-muted-foreground" />
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{name} files</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Every tool that opens {name} files, in your browser unless marked.</p>
+          <h1 className="text-xl font-semibold tracking-tight">Fichiers {name}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Tous les outils qui ouvrent les fichiers {name}, dans votre navigateur sauf mention contraire.</p>
         </div>
-        <span className="caption ml-auto mt-1.5 whitespace-nowrap">{specific.length} tools</span>
+        <span className="caption ml-auto mt-1.5 whitespace-nowrap">{specific.length} outils</span>
       </header>
       <div className="divide-y overflow-hidden rounded-lg border bg-card">
         {specific.map((operation) => <OperationRow key={operation.id} operation={operation} />)}
       </div>
       <section className="grid gap-2">
-        <h2 className="caption">Also for any file</h2>
+        <h2 className="caption">Aussi pour tout fichier</h2>
         <div className="divide-y overflow-hidden rounded-lg border bg-card">
           {generic.map((operation) => <OperationRow key={operation.id} operation={operation} />)}
         </div>
@@ -39,7 +39,7 @@ export function FormatsView() {
         <FileType className="mt-1 size-5 text-muted-foreground" />
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Formats</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Pick the type of your file to see every tool that opens it.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Choisissez le type de votre fichier pour voir tous les outils qui l'ouvrent.</p>
         </div>
       </header>
       {CATEGORIES.map((category) => {

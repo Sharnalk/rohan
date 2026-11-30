@@ -25,8 +25,8 @@ export async function readPdfMetadata(file: Blob): Promise<Record<string, string
 export const pdfMetadata: FileOperation = {
   kind: "file",
   id: "pdf-metadata",
-  name: "PDF metadata",
-  description: "Inspect and edit the title, author, keywords… of a PDF, or remove them all.",
+  name: "Métadonnées d'un PDF",
+  description: "Lire et modifier le titre, l'auteur, les mots-clés… d'un PDF, ou tout supprimer.",
   category: "documents",
   aliases: ["pdf properties", "edit pdf info", "remove pdf metadata", "pdf author", "pdf title"],
   inputs: ["pdf"],
@@ -35,7 +35,7 @@ export const pdfMetadata: FileOperation = {
   batch: "each",
   fields: [
     ...METADATA_KEYS.map((key) => ({ kind: "text" as const, key, label: key, default: "" })),
-    { kind: "boolean", key: "removeAll", label: "Remove all metadata", default: false, help: "Also removes the XMP metadata and the dates." },
+    { kind: "boolean", key: "removeAll", label: "Supprimer toutes les métadonnées", default: false, help: "Retire aussi les métadonnées XMP et les dates." },
   ],
   async run([file], options) {
     const { PDFDict, PDFName } = await import("pdf-lib");

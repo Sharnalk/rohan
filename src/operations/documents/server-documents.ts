@@ -10,8 +10,8 @@ import { type FileOperation, stringOption } from "../types";
 export const pdfCompress: FileOperation = {
   kind: "file",
   id: "pdf-compress",
-  name: "Compress PDF",
-  description: "Make a PDF smaller by resampling its images (Ghostscript).",
+  name: "Compresser un PDF",
+  description: "Alléger un PDF en réduisant la résolution de ses images (Ghostscript).",
   category: "documents",
   aliases: ["reduce pdf size", "shrink pdf", "optimize pdf", "smaller pdf"],
   inputs: ["pdf"],
@@ -22,12 +22,12 @@ export const pdfCompress: FileOperation = {
     {
       kind: "select",
       key: "preset",
-      label: "Quality",
+      label: "Qualité",
       default: "ebook",
       choices: [
-        { value: "screen", label: "Smallest (72 dpi images)" },
-        { value: "ebook", label: "Balanced (150 dpi images)" },
-        { value: "printer", label: "High (300 dpi images)" },
+        { value: "screen", label: "La plus légère (images 72 dpi)" },
+        { value: "ebook", label: "Équilibrée (images 150 dpi)" },
+        { value: "printer", label: "Haute (images 300 dpi)" },
       ],
     },
   ],
@@ -40,17 +40,17 @@ export const pdfCompress: FileOperation = {
 export const pdfProtect: FileOperation = {
   kind: "file",
   id: "pdf-protect",
-  name: "Protect PDF with a password",
-  description: "Encrypt a PDF (AES-256): it opens only with the password.",
+  name: "Protéger un PDF par mot de passe",
+  description: "Chiffrer un PDF (AES-256) : il ne s'ouvre qu'avec le mot de passe.",
   category: "documents",
   aliases: ["encrypt pdf", "password pdf", "lock pdf", "secure pdf"],
   inputs: ["pdf"],
   outputs: ["pdf"],
   runtime: "server",
   batch: "each",
-  fields: [{ kind: "text", key: "password", label: "Password", default: "", secret: true }],
+  fields: [{ kind: "text", key: "password", label: "Mot de passe", default: "", secret: true }],
   validate(_files, options) {
-    if (stringOption(options, "password").length < 4) return "Choose a password of at least 4 characters.";
+    if (stringOption(options, "password").length < 4) return "Choisissez un mot de passe d'au moins 4 caractères.";
   },
   async run([file], options, context) {
     const name = `${baseName(file!.name)}-protected.pdf`;
@@ -61,15 +61,15 @@ export const pdfProtect: FileOperation = {
 export const pdfUnlock: FileOperation = {
   kind: "file",
   id: "pdf-unlock",
-  name: "Unlock PDF",
-  description: "Remove the password of a PDF you can open.",
+  name: "Déverrouiller un PDF",
+  description: "Retirer le mot de passe d'un PDF que vous pouvez ouvrir.",
   category: "documents",
   aliases: ["decrypt pdf", "remove pdf password", "unprotect pdf"],
   inputs: ["pdf"],
   outputs: ["pdf"],
   runtime: "server",
   batch: "each",
-  fields: [{ kind: "text", key: "password", label: "Current password", default: "", secret: true }],
+  fields: [{ kind: "text", key: "password", label: "Mot de passe actuel", default: "", secret: true }],
   async run([file], options, context) {
     const name = `${baseName(file!.name)}-unlocked.pdf`;
     return [await runOnServer("pdf-unlock", file!, { password: stringOption(options, "password") }, context, name)];
@@ -79,8 +79,8 @@ export const pdfUnlock: FileOperation = {
 export const documentConvert: FileOperation = {
   kind: "file",
   id: "document-convert",
-  name: "Convert document",
-  description: "Word, OpenDocument, PowerPoint and Excel files to PDF; text documents to DOCX, ODT or EPUB (LibreOffice).",
+  name: "Convertir un document",
+  description: "Word, OpenDocument, PowerPoint et Excel en PDF ; documents texte en DOCX, ODT ou EPUB (LibreOffice).",
   category: "documents",
   aliases: ["docx to pdf", "word to pdf", "odt to pdf", "doc to docx", "pptx to pdf", "xlsx to pdf", "excel to pdf", "to epub", "office"],
   inputs: ["docx", "doc", "odt", "rtf", "pptx", "ppt", "odp", "xlsx", "xls", "ods"],
@@ -91,13 +91,13 @@ export const documentConvert: FileOperation = {
     {
       kind: "select",
       key: "format",
-      label: "Convert to",
+      label: "Convertir en",
       default: "pdf",
       choices: [
         { value: "pdf", label: "PDF" },
-        { value: "docx", label: "Word (.docx) — text documents" },
-        { value: "odt", label: "OpenDocument (.odt) — text documents" },
-        { value: "epub", label: "EPUB — text documents" },
+        { value: "docx", label: "Word (.docx) — documents texte" },
+        { value: "odt", label: "OpenDocument (.odt) — documents texte" },
+        { value: "epub", label: "EPUB — documents texte" },
       ],
     },
   ],

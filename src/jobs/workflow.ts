@@ -30,7 +30,7 @@ export function accepts(operation: FileOperation, previousOutputs: string[] | un
 
 function stepOperation(step: WorkflowStep, index: number): FileOperation {
   const operation = getOperation(step.operationId);
-  if (operation?.kind !== "file") throw new OperationError(`Step ${index + 1}: this tool does not exist any more.`);
+  if (operation?.kind !== "file") throw new OperationError(`Étape ${index + 1} : cet outil n'existe plus.`);
   return operation;
 }
 
@@ -44,25 +44,25 @@ export async function runWorkflow(
   { signal, progress }: RunContext,
   execute = executeOperation,
 ): Promise<OutputFile[]> {
-  if (steps.length === 0) throw new OperationError("This workflow has no step.");
+  if (steps.length === 0) throw new OperationError("Cette chaîne n'a aucune étape.");
   let current = files;
   let outputs: OutputFile[] = [];
   for (const [index, step] of steps.entries()) {
     const operation = stepOperation(step, index);
-    const label = `Step ${index + 1}/${steps.length} · ${operation.name}`;
+    const label = `Étape ${index + 1}/${steps.length} · ${operation.name}`;
     const options = { ...defaultOptions(operation), ...step.options };
     const groups = operation.batch === "all" ? [current] : current.map((file) => [file]);
     outputs = [];
     for (const [run, group] of groups.entries()) {
       throwIfAborted(signal);
       const problem = await checkJob(operation, group, options);
-      if (problem) throw new OperationError(`${label}: ${problem}`);
+      if (problem) throw new OperationError(`${label} : ${problem}`);
       const report = (fraction: number | undefined, text?: string) =>
         progress((index + (run + (fraction ?? 0)) / groups.length) / steps.length, text ? `${label} · ${text}` : label);
       report(0);
       outputs.push(...(await execute(operation, group, options, signal, report)));
     }
-    if (outputs.length === 0) throw new OperationError(`${label}: no file came out.`);
+    if (outputs.length === 0) throw new OperationError(`${label} : aucun fichier produit.`);
     current = outputs.map((output) => new File([output.blob], output.name, { type: output.blob.type }));
   }
   return outputs;

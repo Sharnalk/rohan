@@ -11,11 +11,11 @@ import { saveBlob } from "../state";
 import { previewKind, ResultPreview } from "./result-preview";
 
 const STATE_LABEL: Record<Job["state"], string> = {
-  queued: "Waiting",
-  processing: "Processing",
-  completed: "Done",
-  failed: "Failed",
-  cancelled: "Cancelled",
+  queued: "En attente",
+  processing: "En cours",
+  completed: "Terminé",
+  failed: "Échec",
+  cancelled: "Annulé",
 };
 
 function StateIcon({ state }: { state: Job["state"] }) {
@@ -45,10 +45,10 @@ export function JobList({ jobs, showOperation = false }: { jobs: Job[]; showOper
 
   if (jobs.length === 0) return null;
   return (
-    <section aria-label="Jobs" className="grid gap-2">
+    <section aria-label="Tâches" className="grid gap-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="caption">
-          {jobs.length} job{jobs.length === 1 ? "" : "s"} · {finished.length} done
+          {jobs.length} tâche{jobs.length === 1 ? "" : "s"} · {finished.length} terminée{finished.length === 1 ? "" : "s"}
         </h2>
         {allOutputs.length > 1 && (
           <Button
@@ -64,7 +64,7 @@ export function JobList({ jobs, showOperation = false }: { jobs: Job[]; showOper
               }
             }}
           >
-            {zipping ? <LoaderCircle className="animate-spin" /> : <Download />} All results (.zip)
+            {zipping ? <LoaderCircle className="animate-spin" /> : <Download />} Tous les résultats (.zip)
           </Button>
         )}
       </div>
@@ -85,7 +85,7 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
     if (single && previewKind(single.name) === "text") setPreviewed(single);
   }, [single]);
   const active = job.state === "queued" || job.state === "processing";
-  const inputs = job.inputNames.length === 1 ? job.inputNames[0] : `${job.inputNames.length} files`;
+  const inputs = job.inputNames.length === 1 ? job.inputNames[0] : `${job.inputNames.length} fichiers`;
 
   return (
     <li className="rounded-lg border bg-card" aria-live={active ? "polite" : undefined}>
@@ -101,17 +101,17 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
             {job.state === "completed" && ` · ${duration(job)}`}
             {job.runtime === "server" && (
               <span className="ml-1 inline-flex items-center gap-1 align-middle">
-                · <Server className="size-3" /> server
+                · <Server className="size-3" /> serveur
               </span>
             )}
           </p>
         </div>
         {active ? (
           <Button variant="ghost" size="sm" onClick={() => jobQueue.cancel(job.id)}>
-            <Square /> Cancel
+            <Square /> Annuler
           </Button>
         ) : (
-          <Button variant="ghost" size="icon-sm" onClick={() => jobQueue.remove(job.id)} aria-label="Remove from the list">
+          <Button variant="ghost" size="icon-sm" onClick={() => jobQueue.remove(job.id)} aria-label="Retirer de la liste">
             <X />
           </Button>
         )}
@@ -139,13 +139,13 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setPreviewed(previewed === output ? undefined : output)}
-                    aria-label={previewed === output ? `Hide preview of ${output.name}` : `Preview ${output.name}`}
+                    aria-label={previewed === output ? `Masquer l'aperçu de ${output.name}` : `Aperçu de ${output.name}`}
                     aria-pressed={previewed === output}
                   >
                     {previewed === output ? <EyeOff /> : <Eye />}
                   </Button>
                 )}
-                <Button variant="ghost" size="icon-sm" onClick={() => saveBlob(output.blob, output.name)} aria-label={`Download ${output.name}`}>
+                <Button variant="ghost" size="icon-sm" onClick={() => saveBlob(output.blob, output.name)} aria-label={`Télécharger ${output.name}`}>
                   <Download />
                 </Button>
               </li>
@@ -159,7 +159,7 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
           {job.outputs.length > 1 && (
             <div className="flex justify-end border-t px-3 py-2">
               <Button size="sm" variant="secondary" onClick={() => void downloadAsZip(job.outputs, `${job.operationId}-results.zip`)}>
-                <Download /> Download {job.outputs.length} files (.zip)
+                <Download /> Télécharger les {job.outputs.length} fichiers (.zip)
               </Button>
             </div>
           )}

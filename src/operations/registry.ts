@@ -30,12 +30,12 @@ export const OPERATIONS: Operation[] = [
 ];
 
 export const CATEGORIES: { id: Category; name: string; description: string }[] = [
-  { id: "documents", name: "Documents", description: "PDF conversion, pages, signatures, metadata and office files." },
-  { id: "video", name: "Video", description: "Convert, compress, trim, merge, resize and extract from videos." },
-  { id: "images", name: "Images", description: "Convert, compress, resize, rotate, clean metadata and make favicons." },
-  { id: "audio", name: "Audio", description: "Convert, trim, merge and normalize sound files." },
-  { id: "data", name: "Developer tools", description: "Formatters, converters, encoders and decoders for text data." },
-  { id: "archives", name: "Archives & files", description: "ZIP and TAR, checksums, file types, comparison and renaming." },
+  { id: "documents", name: "Documents", description: "Conversion de PDF, pages, signatures, métadonnées et documents bureautiques." },
+  { id: "video", name: "Vidéo", description: "Convertir, compresser, couper, fusionner, redimensionner et extraire." },
+  { id: "images", name: "Images", description: "Convertir, compresser, redimensionner, pivoter, nettoyer les métadonnées et créer des favicons." },
+  { id: "audio", name: "Audio", description: "Convertir, couper, fusionner et normaliser des fichiers audio." },
+  { id: "data", name: "Outils développeur", description: "Formateurs, convertisseurs, encodeurs et décodeurs de données texte." },
+  { id: "archives", name: "Archives et fichiers", description: "ZIP et TAR, sommes de contrôle, types de fichiers, comparaison et renommage." },
 ];
 
 const byId = new Map(OPERATIONS.map((operation) => [operation.id, operation]));

@@ -19,10 +19,10 @@ async function embeddable(file: File): Promise<{ format: "jpg" | "png"; bytes: A
 export const imagesToPdf: FileOperation = {
   kind: "file",
   id: "images-to-pdf",
-  name: "Images to PDF",
-  description: "Put several images in one PDF, one page each, in the order of the list.",
+  name: "Images en PDF",
+  description: "Rassembler plusieurs images dans un PDF, une page chacune, dans l'ordre de la liste.",
   category: "documents",
-  aliases: ["jpg to pdf", "png to pdf", "merge images", "combine photos", "photos to pdf", "scan to pdf"],
+  aliases: ["jpg en pdf", "photos en pdf", "fusionner images", "jpg to pdf", "png to pdf", "merge images", "combine photos", "photos to pdf", "scan to pdf"],
   inputs: ["jpg", "png", "webp", "avif", "gif", "bmp", "svg"],
   outputs: ["pdf"],
   runtime: "main",
@@ -31,11 +31,11 @@ export const imagesToPdf: FileOperation = {
     {
       kind: "select",
       key: "page",
-      label: "Page size",
+      label: "Taille des pages",
       default: "image",
       choices: [
-        { value: "image", label: "Same as each image" },
-        { value: "a4", label: "A4, image fitted with a margin" },
+        { value: "image", label: "Celle de chaque image" },
+        { value: "a4", label: "A4, image ajustée avec une marge" },
       ],
     },
   ],
@@ -44,7 +44,7 @@ export const imagesToPdf: FileOperation = {
     const doc = await PDFDocument.create();
     for (const [index, file] of files.entries()) {
       throwIfAborted(signal);
-      progress(index / files.length, `Image ${index + 1} of ${files.length}`);
+      progress(index / files.length, `Image ${index + 1} sur ${files.length}`);
       const { format, bytes } = await embeddable(file);
       const image = format === "jpg" ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
       // Pixels at 96 dpi, the size the image has on screen.

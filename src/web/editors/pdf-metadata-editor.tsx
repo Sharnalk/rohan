@@ -25,7 +25,7 @@ export function PdfMetadataEditor({ files, setOption }: EditorProps) {
   }, [file, setOption]);
 
   if (error) return <p className="text-sm text-destructive">{error}</p>;
-  if (!current) return <p className="caption">Reading the metadata…</p>;
+  if (!current) return <p className="caption">Lecture des métadonnées…</p>;
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg border bg-card p-4 text-sm">
       {Object.entries(current).map(([key, value]) => (
@@ -34,7 +34,7 @@ export function PdfMetadataEditor({ files, setOption }: EditorProps) {
           <dd className="min-w-0 truncate">{value || <span className="text-muted-foreground">—</span>}</dd>
         </div>
       ))}
-      {files.length > 1 && <p className="col-span-2 mt-2 text-xs text-muted-foreground">Shown for {file!.name}. The values below apply to every file.</p>}
+      {files.length > 1 && <p className="col-span-2 mt-2 text-xs text-muted-foreground">Valeurs de {file!.name}. Celles ci-dessous s'appliquent à tous les fichiers.</p>}
     </dl>
   );
 }

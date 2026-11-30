@@ -3,7 +3,7 @@ import type { Operation } from "../../operations/types";
 import { href } from "../router";
 
 function formats(list: string[]): string {
-  if (list.includes("*")) return "any";
+  if (list.includes("*")) return "tout fichier";
   return list.length > 5 ? `${list.slice(0, 5).join(" ")} +${list.length - 5}` : list.join(" ");
 }
 
@@ -19,8 +19,8 @@ export function OperationRow({ operation, onOpen }: { operation: Operation; onOp
         <p className="flex items-center gap-2 text-sm font-medium">
           {operation.name}
           {operation.kind === "file" && operation.runtime === "server" && (
-            <span className="caption inline-flex items-center gap-1 rounded border px-1.5 py-px" title="Runs on the rohan server: the file is uploaded">
-              <Server className="size-3" /> Server
+            <span className="caption inline-flex items-center gap-1 rounded border px-1.5 py-px" title="Sur le serveur rohan : le fichier est envoyé">
+              <Server className="size-3" /> Serveur
             </span>
           )}
         </p>

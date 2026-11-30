@@ -46,7 +46,7 @@ export async function decodeImage(blob: Blob): Promise<ImageBitmap | HTMLImageEl
     }
     return image;
   } catch {
-    throw new OperationError("This browser cannot read this image.");
+    throw new OperationError("Ce navigateur ne sait pas lire cette image.");
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -69,7 +69,7 @@ export async function encodeCanvas(canvas: HTMLCanvasElement, type: string, qual
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality / 100));
   // Browsers silently fall back to PNG for a type they cannot write (AVIF in most of them).
   if (!blob || blob.type !== type) {
-    throw new OperationError(`This browser cannot write ${type.replace("image/", "").toUpperCase()} images. Try WebP.`);
+    throw new OperationError(`Ce navigateur ne sait pas écrire d'images ${type.replace("image/", "").toUpperCase()}. Essayez le WebP.`);
   }
   return blob;
 }
@@ -77,7 +77,7 @@ export async function encodeCanvas(canvas: HTMLCanvasElement, type: string, qual
 export async function transformImage(blob: Blob, sourceFormat: string, options: ImageTransform): Promise<{ blob: Blob; format: string }> {
   const format = options.format === "same" ? (IMAGE_TYPES[sourceFormat] ? sourceFormat : "png") : options.format;
   const type = IMAGE_TYPES[format];
-  if (!type) throw new OperationError(`Unknown image format "${format}".`);
+  if (!type) throw new OperationError(`Format d'image inconnu « ${format} ».`);
 
   const image = await decodeImage(blob);
   const source = sizeOf(image);

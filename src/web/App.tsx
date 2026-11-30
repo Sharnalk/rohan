@@ -68,7 +68,7 @@ export function App() {
       <aside className="hidden w-[232px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         <a href="/" className="flex h-14 items-center gap-2 px-4 text-sidebar-foreground">
           <Brand />
-          <span className="caption mt-0.5">Everything in. Anything out.</span>
+          <span className="caption mt-0.5">Tout entre. Tout ressort.</span>
         </a>
         <div className="px-3 pb-2">
           <button
@@ -77,27 +77,27 @@ export function App() {
             className="flex h-8 w-full items-center gap-2 rounded-md border border-sidebar-border bg-background/40 px-2.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
           >
             <Search className="size-3.5" />
-            <span className="flex-1 text-left">Search tools</span>
+            <span className="flex-1 text-left">Rechercher</span>
             <Kbd>{isMac ? "⌘" : "Ctrl"} K</Kbd>
           </button>
         </div>
-        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-1" aria-label="Main">
-          <NavLink to={{ page: "overview" }} active={route.page === "overview"} icon={LayoutGrid}>Overview</NavLink>
+        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-1" aria-label="Navigation">
+          <NavLink to={{ page: "overview" }} active={route.page === "overview"} icon={LayoutGrid}>Accueil</NavLink>
           <NavLink to={{ page: "formats" }} active={route.page === "formats" || route.page === "format"} icon={FileType}>Formats</NavLink>
-          <NavLink to={{ page: "workflows" }} active={route.page === "workflows" || route.page === "workflow"} icon={Workflow}>Workflows</NavLink>
-          <p className="caption mt-4 mb-1 px-2.5">Tools</p>
+          <NavLink to={{ page: "workflows" }} active={route.page === "workflows" || route.page === "workflow"} icon={Workflow}>Chaînes d'outils</NavLink>
+          <p className="caption mt-4 mb-1 px-2.5">Outils</p>
           {CATEGORIES.map((category) => (
             <NavLink key={category.id} to={{ page: "category", category: category.id }} active={activeCategory === category.id} icon={CATEGORY_ICONS[category.id]}>
               {category.name}
             </NavLink>
           ))}
-          <p className="caption mt-4 mb-1 px-2.5">Workspace</p>
-          <NavLink to={{ page: "activity" }} active={route.page === "activity"} icon={Activity} badge={running}>Activity</NavLink>
-          <NavLink to={{ page: "settings" }} active={route.page === "settings"} icon={Settings}>Settings</NavLink>
+          <p className="caption mt-4 mb-1 px-2.5">Espace de travail</p>
+          <NavLink to={{ page: "activity" }} active={route.page === "activity"} icon={Activity} badge={running}>Activité</NavLink>
+          <NavLink to={{ page: "settings" }} active={route.page === "settings"} icon={Settings}>Paramètres</NavLink>
         </nav>
         <div className="flex items-center justify-between border-t border-sidebar-border px-4 py-3">
-          <span className="caption">Local · No account</span>
-          <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
+          <span className="caption">Local · Sans compte</span>
+          <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label={theme === "dark" ? "Passer en thème clair" : "Passer en thème sombre"}>
             {theme === "dark" ? <Sun /> : <Moon />}
           </Button>
         </div>
@@ -108,9 +108,9 @@ export function App() {
         <header className="flex h-12 items-center justify-between border-b px-4 md:hidden">
           <a href="/"><Brand /></a>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon-sm" onClick={() => setPaletteOpen(true)} aria-label="Search tools"><Search /></Button>
-            <Button variant="ghost" size="icon-sm" asChild aria-label="Activity"><a href="/activite"><Activity /></a></Button>
-            <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label="Switch theme">{theme === "dark" ? <Sun /> : <Moon />}</Button>
+            <Button variant="ghost" size="icon-sm" onClick={() => setPaletteOpen(true)} aria-label="Rechercher un outil"><Search /></Button>
+            <Button variant="ghost" size="icon-sm" asChild aria-label="Activité"><a href="/activite"><Activity /></a></Button>
+            <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label="Changer de thème">{theme === "dark" ? <Sun /> : <Moon />}</Button>
           </div>
         </header>
         <main id="main" className="flex-1 overflow-y-auto">
@@ -136,8 +136,8 @@ function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-6 py-24 text-center">
       <p className="caption">404</p>
-      <h1 className="mt-2 text-xl font-semibold">This tool does not exist</h1>
-      <p className="mt-2 text-sm text-muted-foreground">It may have been renamed. Search for it with Ctrl K.</p>
+      <h1 className="mt-2 text-xl font-semibold">Cet outil n'existe pas</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Il a peut-être été renommé. Cherchez-le avec Ctrl K.</p>
     </div>
   );
 }

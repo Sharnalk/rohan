@@ -4,7 +4,7 @@ import { OperationError } from "../types";
 export function formatXml(text: string, indent: string): string {
   const doc = new DOMParser().parseFromString(text, "application/xml");
   const error = doc.querySelector("parsererror");
-  if (error) throw new OperationError(`Invalid XML: ${error.textContent?.split("\n").find((line) => line.trim()) ?? ""}`);
+  if (error) throw new OperationError(`XML invalide : ${error.textContent?.split("\n").find((line) => line.trim()) ?? ""}`);
 
   const minify = indent === "";
   const lines: string[] = [];
