@@ -52,7 +52,7 @@ export function ResultPanel({ jobs, onRestart }: { jobs: Job[]; onRestart?: () =
         <div className="min-w-0">
           <h2 className="text-lg font-semibold tracking-tight">C'est prêt</h2>
           <p className="truncate text-sm text-muted-foreground">
-            {single ? single.name : `${outputs.length} fichiers`} · {formatBytes(total)}
+            {single ? <span className="font-mono">{single.name}</span> : `${outputs.length} fichiers`} · {formatBytes(total)}
           </p>
         </div>
       </div>
@@ -66,6 +66,19 @@ export function ResultPanel({ jobs, onRestart }: { jobs: Job[]; onRestart?: () =
           </Button>
         )}
       </div>
+      {!single && (
+        <ul className="max-h-60 divide-y overflow-y-auto rounded-lg border bg-background" aria-label="Fichiers produits">
+          {outputs.map((output, index) => (
+            <li key={`${output.name}-${index}`} className="flex items-center gap-2 py-1 pr-1 pl-3">
+              <span className="min-w-0 flex-1 truncate font-mono text-xs">{output.name}</span>
+              <span className="caption shrink-0">{formatBytes(output.blob.size)}</span>
+              <Button variant="ghost" size="icon-sm" onClick={() => saveBlob(output.blob, output.name)} aria-label={`Télécharger ${output.name}`}>
+                <Download />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
       {single && previewKind(single.name) && (
         <div className="overflow-hidden rounded-lg border bg-background p-2">
           <ResultPreview name={single.name} blob={single.blob} />
