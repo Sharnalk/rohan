@@ -2,6 +2,7 @@ import { archiveCreate, archiveExtract, gzip } from "./archives/archive-operatio
 import { batchRename, checksum, fileCompare, fileInfo } from "./archives/file-tools";
 import { csvToXlsx } from "./data/csv-xlsx";
 import * as text from "./data/text-operations";
+import { imagesToPdf } from "./documents/images-to-pdf";
 import { pdfMetadata } from "./documents/pdf-metadata";
 import { pdfMerge, pdfOrganize, pdfSplit } from "./documents/pdf-pages";
 import { pdfSign } from "./documents/pdf-sign";
@@ -18,7 +19,7 @@ import type { Category, FileOperation, Operation } from "./types";
  * Modules load their heavy libraries on first use, so this list stays cheap to import (the worker imports it too).
  */
 export const OPERATIONS: Operation[] = [
-  pdfToText, pdfMerge, pdfSplit, pdfOrganize, pdfStamp, pdfSign, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert,
+  pdfToText, pdfMerge, imagesToPdf, pdfSplit, pdfOrganize, pdfStamp, pdfSign, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert,
   video.videoConvert, video.videoCompress, video.videoTrim, video.videoMerge, video.videoResize, video.videoExtractAudio,
   video.videoFrames, video.videoGif, video.videoSubtitles, video.mediaInfo,
   imageConvert, imageCompress, imageResize, imageRotate, imageStripMetadata, imageInspect, favicon,
