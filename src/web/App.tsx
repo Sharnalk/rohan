@@ -1,5 +1,5 @@
 import { Activity, FileType, LayoutGrid, Workflow, Moon, Search, Settings, Sun } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { CATEGORIES, getOperation } from "../operations/registry";
 import { Brand, CATEGORY_ICONS } from "./components/brand";
 import { CommandPalette } from "./components/command-palette";
 import { href, type Route, useRoute } from "./router";
+import { routeTitle } from "./seo";
 import { useJobs } from "./state";
 import { ActivityView } from "./views/activity-view";
 import { CategoryView } from "./views/category-view";
@@ -51,6 +52,9 @@ function NavLink({ to, active, icon: Icon, children, badge }: { to: Route; activ
 
 export function App() {
   const route = useRoute();
+  useEffect(() => {
+    document.title = routeTitle(route);
+  }, [route]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const jobs = useJobs();
@@ -62,7 +66,7 @@ export function App() {
   return (
     <div className="flex h-dvh overflow-hidden">
       <aside className="hidden w-[232px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-        <a href="#/" className="flex h-14 items-center gap-2 px-4 text-sidebar-foreground">
+        <a href="/" className="flex h-14 items-center gap-2 px-4 text-sidebar-foreground">
           <Brand />
           <span className="caption mt-0.5">Everything in. Anything out.</span>
         </a>
@@ -102,10 +106,10 @@ export function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Phone and tablet header: the sidebar is hidden there. */}
         <header className="flex h-12 items-center justify-between border-b px-4 md:hidden">
-          <a href="#/"><Brand /></a>
+          <a href="/"><Brand /></a>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon-sm" onClick={() => setPaletteOpen(true)} aria-label="Search tools"><Search /></Button>
-            <Button variant="ghost" size="icon-sm" asChild aria-label="Activity"><a href="#/activity"><Activity /></a></Button>
+            <Button variant="ghost" size="icon-sm" asChild aria-label="Activity"><a href="/activite"><Activity /></a></Button>
             <Button variant="ghost" size="icon-sm" onClick={toggleTheme} aria-label="Switch theme">{theme === "dark" ? <Sun /> : <Moon />}</Button>
           </div>
         </header>

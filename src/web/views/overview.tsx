@@ -163,7 +163,7 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
       {jobs.length > 0 && (
         <div className="mt-10">
           <JobList jobs={jobs.slice(0, 5)} showOperation />
-          {jobs.length > 5 && <a href="#/activity" className="mt-2 inline-block text-sm text-primary hover:underline">All {jobs.length} jobs</a>}
+          {jobs.length > 5 && <a href="/activite" className="mt-2 inline-block text-sm text-primary hover:underline">All {jobs.length} jobs</a>}
         </div>
       )}
 

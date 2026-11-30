@@ -24,16 +24,15 @@ export function startAnalytics(): void {
   script.defer = true;
   script.src = SCRIPT!;
   script.dataset.websiteId = WEBSITE;
-  script.dataset.autoTrack = "false"; // hash routes: pages are sent below
+  script.dataset.autoTrack = "false"; // pages change without reloading: sent below
   script.dataset.doNotTrack = "true";
   script.onload = trackPage;
   document.head.append(script);
-  window.addEventListener("hashchange", trackPage);
+  window.addEventListener("popstate", trackPage); // fired by the router on every page change
 }
 
-/** Sends the hash route as the page ("/tool/pdf-merge"). */
 function trackPage(): void {
-  window.umami?.track((props) => ({ ...props, url: window.location.hash.replace(/^#/, "") || "/" }));
+  window.umami?.track((props) => ({ ...props, url: window.location.pathname }));
 }
 
 export function trackEvent(name: string, data: Payload): void {

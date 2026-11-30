@@ -1,9 +1,10 @@
-import { cpSync, readdirSync, realpathSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { createServer, defineConfig, type Plugin } from "vite";
+import { CATEGORY_SLUGS, toolSlug } from "./src/operations/slugs";
 
 /**
  * Two separate builds from the same sources:
@@ -24,8 +25,75 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },
   // `pnpm preview:web` → the processing server of server/ when it runs locally.
   preview: { proxy: { "/api": "http://localhost:3000" } },
-  plugins: mode === "extension" ? [copyFiles(mode)] : [react(), tailwindcss(), copyFiles(mode)],
+  plugins: mode === "extension" ? [copyFiles(mode)] : [react(), tailwindcss(), copyFiles(mode), pages()],
 }));
+
+/** Public address of the website, for canonical links and the sitemap. */
+const SITE = (process.env.ROHAN_SITE_URL ?? "https://rohan.anas-dev.com").replace(/\/$/, "");
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * One HTML page per tool and per category (/fusionner-pdf/index.html…), each with its own title, description and
+ * canonical link: search engines index them without running the app, which then starts as on any page.
+ * Plus sitemap.xml and robots.txt.
+ */
+function pages(): Plugin {
+  return {
+    name: "pages",
+    apply: "build",
+    async writeBundle({ dir = "" }) {
+      // The tool list imports browser modules (`?url` assets…): Vite's own loader runs it, as it would in the page.
+      const loader = await createServer({
+        configFile: false,
+        resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
+        server: { middlewareMode: true, hmr: false, ws: false },
+        appType: "custom",
+        logLevel: "error",
+      });
+      const { CATEGORIES, OPERATIONS } = (await loader.ssrLoadModule("/src/operations/registry.ts")) as typeof import("./src/operations/registry");
+      const { HOME_DESCRIPTION, HOME_TITLE, toolDescription, toolTitle } = (await loader.ssrLoadModule("/src/web/seo.ts")) as typeof import("./src/web/seo");
+      await loader.close();
+
+      const template = readFileSync(join(dir, "index.html"), "utf8");
+      const write = (path: string, title: string, description: string) => {
+        const url = `${SITE}${path}`;
+        const head = [
+          `<link rel="canonical" href="${url}" />`,
+          `<meta property="og:title" content="${escapeHtml(title)}" />`,
+          `<meta property="og:description" content="${escapeHtml(description)}" />`,
+          `<meta property="og:url" content="${url}" />`,
+          `<meta property="og:type" content="website" />`,
+        ].join("\n    ");
+        const html = template
+          .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
+          .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${escapeHtml(description)}"`)
+          .replace("</head>", `    ${head}\n  </head>`);
+        const file = join(dir, path, "index.html");
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, html);
+        return url;
+      };
+
+      const urls = [write("/", HOME_TITLE, HOME_DESCRIPTION)];
+      for (const operation of OPERATIONS) urls.push(write(`/${toolSlug(operation.id)}`, toolTitle(operation), toolDescription(operation)));
+      for (const category of CATEGORIES) {
+        urls.push(write(`/categorie/${CATEGORY_SLUGS[category.id]}`, `${category.name} · rohan`, category.description));
+      }
+      writeFileSync(
+        join(dir, "sitemap.xml"),
+        [
+          `<?xml version="1.0" encoding="UTF-8"?>`,
+          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+          ...urls.map((url) => `  <url><loc>${url}</loc></url>`),
+          `</urlset>`,
+          ``,
+        ].join("\n"),
+      );
+      writeFileSync(join(dir, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+    },
+  };
+}
 
 /** Copies the files that no page imports, but that are loaded by URL at runtime. */
 function copyFiles(mode: string): Plugin {

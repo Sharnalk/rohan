@@ -16,7 +16,8 @@ import { stripJpegMetadata, stripPngMetadata } from "../src/operations/images/me
 import { targetSize } from "../src/operations/images/transform";
 import { parseTime } from "../src/operations/media/ffmpeg";
 import { formatsIn, getOperation, rankFor, OPERATIONS, operationsFor } from "../src/operations/registry";
-import { href, parseRoute } from "../src/web/router";
+import { TOOL_SLUGS } from "../src/operations/slugs";
+import { fromLegacyHash, href, parseRoute } from "../src/web/router";
 import { searchOperations } from "../src/operations/search";
 import { defaultOptions, type FileOperation, OperationError } from "../src/operations/types";
 
@@ -60,7 +61,13 @@ describe("registry and search", () => {
     expect(formatsIn("images")).not.toContain("pdf");
     expect(formatsIn()).not.toContain("*");
     expect(parseRoute(href({ page: "format", format: "jpg" }))).toEqual({ page: "format", format: "jpg" });
-    expect(parseRoute("#/format/exe")).toEqual({ page: "overview" });
+    expect(parseRoute("/format/exe").page).not.toBe("format");
+    expect(parseRoute(href({ page: "tool", id: "pdf-merge" }))).toEqual({ page: "tool", id: "pdf-merge" });
+    expect(href({ page: "tool", id: "pdf-merge" })).toBe("/fusionner-pdf");
+    expect(fromLegacyHash("#/tool/pdf-merge")).toEqual({ page: "tool", id: "pdf-merge" });
+    expect(fromLegacyHash("#/category/data")).toEqual({ page: "category", category: "data" });
+    expect(Object.keys(TOOL_SLUGS).sort()).toEqual(OPERATIONS.map((operation) => operation.id).sort());
+    expect(new Set(Object.values(TOOL_SLUGS)).size).toBe(OPERATIONS.length);
   });
 
   it("has unique ids and only known runtimes", () => {

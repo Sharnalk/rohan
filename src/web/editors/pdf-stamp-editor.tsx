@@ -172,7 +172,7 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
       </div>
       <p className="text-xs text-muted-foreground">
         A drawn signature is a picture: it shows who agreed, but proves nothing on its own. For a signature that readers can verify,
-        use <a className="text-primary hover:underline" href="#/tool/pdf-sign">Sign with a certificate</a> after this step.
+        use <a className="text-primary hover:underline" href="/signer-pdf-certificat">Sign with a certificate</a> after this step.
       </p>
     </div>
   );
