@@ -18,7 +18,12 @@ No account, no upload, no watermark. https://rohan.anas-dev.com
 Signature levels B-T and B-LT also need the server, as a relay to timestamp and revocation services (no file is sent).
 
 Drop files on the overview to see only the tools that fit them (files of several formats also get the tools that take them
-all: 2 JPG + 1 PNG → Images to PDF), browse by format (`#/formats`), or search any tool with **Ctrl K** (“compress pdf”, “mp4 to webm”).
+all: 2 JPG + 1 PNG → Images to PDF), browse by format (`/formats`), or search any tool with **Ctrl K** (“compresser pdf”, “mp4 en webm”).
+
+The website is in French. Every tool has its own address (`/fusionner-pdf`, `/convertir-video`…, see
+`src/operations/slugs.ts`); the build writes a page per tool and per category with its title and description, plus
+`sitemap.xml` and `robots.txt` for search engines (`ROHAN_SITE_URL`, default https://rohan.anas-dev.com). Old `#/…`
+links are redirected.
 
 **Workflows** chain tools: each step takes the files the previous one made (resize → images to PDF → split). They are
 saved in the browser and run again on other files; dropped files that fit a workflow's first step offer it.

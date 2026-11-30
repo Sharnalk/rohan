@@ -112,7 +112,9 @@ Not done:
 
 ## UI
 
-React 19 + Tailwind 4 + shadcn/ui (radix), only for the website; the extension popup stays plain DOM. Hash routes
-(`#/tool/pdf-merge`) so the static site needs no rewrite rule. Tools with special needs get a visual editor
+React 19 + Tailwind 4 + shadcn/ui (radix), only for the website; the extension popup stays plain DOM. Real addresses in French
+(`/fusionner-pdf`, `src/web/router.ts`): links change the page without a reload, nginx answers `index.html` for unknown
+paths, and the build writes one HTML page per tool and per category (title, description, canonical link) for search
+engines. Tools with special needs get a visual editor
 (`src/web/editors`: page thumbnails, stamp placement and signature pad, trim with waveform, metadata pre-fill) that only edits
 options. pdf.js is the legacy build: the modern one needs `Uint8Array.toHex` (Chrome 140+, Safari 18.2+).
