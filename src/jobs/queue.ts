@@ -19,6 +19,8 @@ export interface Job {
   id: number;
   operationId: string;
   operationName: string;
+  /** Jobs queued together (one click on Run) share it. */
+  batch: number;
   runtime: FileOperation["runtime"];
   inputNames: string[];
   state: JobState;
@@ -48,6 +50,7 @@ export class JobQueue {
   private tasks = new Map<number, Task>();
   private listeners = new Set<() => void>();
   private nextId = 1;
+  private nextBatch = 1;
 
   constructor(private readonly execute = executeOperation) {}
 
@@ -62,11 +65,13 @@ export class JobQueue {
   /** Queues the operation: one job per file ("each"), or one job for all of them ("all"). */
   add(operation: FileOperation, files: File[], options: Options): Job[] {
     const groups = operation.batch === "all" ? [files] : files.map((file) => [file]);
+    const batch = this.nextBatch++;
     const added = groups.map((group) => {
       const job: Job = {
         id: this.nextId++,
         operationId: operation.id,
         operationName: operation.name,
+        batch,
         runtime: operation.runtime,
         inputNames: group.map((file) => file.name),
         state: "queued",

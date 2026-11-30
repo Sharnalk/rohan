@@ -9,7 +9,7 @@ import { FileList } from "../components/file-list";
 import { JobList } from "../components/job-list";
 import { OperationRow } from "../components/operation-row";
 import { accepts } from "../../jobs/workflow";
-import { getOperation } from "../../operations/registry";
+import { getOperation, rankFor } from "../../operations/registry";
 import { href, navigate } from "../router";
 import { setHandoffFiles, useDetected, useJobs } from "../state";
 import { createWorkflow, useWorkflows } from "../workflows";
@@ -30,12 +30,15 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
       if (!format) continue;
       byFormat.set(format, [...(byFormat.get(format) ?? []), file]);
     }
-    return [...byFormat].map(([format, group]) => ({ format, files: group, ...operationsFor([format]) }));
+    return [...byFormat].map(([format, group]) => {
+      const { specific, generic } = operationsFor([format]);
+      return { format, files: group, specific: rankFor(specific, group.length), generic };
+    });
   }, [files, detected]);
   const generic = operationsFor([]).generic;
   const formats = groups.map((group) => group.format);
   // Files of several formats: the tools that take them all at once (2 JPG + 1 PNG → Images to PDF).
-  const together = groups.length > 1 ? operationsFor(formats).specific : [];
+  const together = groups.length > 1 ? rankFor(operationsFor(formats).specific, files.length) : [];
   const workflows = useWorkflows().filter((workflow) => {
     const first = workflow.steps[0] && getOperation(workflow.steps[0].operationId);
     return first?.kind === "file" && formats.every((format) => accepts(first, [format]));
@@ -55,7 +58,7 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
         </p>
       </header>
 
-      <Dropzone onFiles={addFiles} compact={files.length > 0} title={files.length > 0 ? "Add more files" : "Drop files here"} hint="PDF, video, image, audio, archive, data…" />
+      <Dropzone onFiles={addFiles} compact={files.length > 0} title={files.length > 0 ? "Ajouter des fichiers" : "Choisir des fichiers"} hint="PDF, vidéo, image, audio, archive, données…" />
 
       {files.length > 0 && (
         <section className="mt-6 grid gap-6" aria-label="Your files">

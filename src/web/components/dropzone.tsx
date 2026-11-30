@@ -11,7 +11,7 @@ export function Dropzone({
   accept,
   multiple = true,
   compact = false,
-  title = "Drop files here",
+  title = "Choisir des fichiers",
   hint,
 }: {
   onFiles: (files: File[]) => void;
@@ -72,10 +72,24 @@ export function Dropzone({
           if (files.length > 0) onFiles(files);
         }}
       />
-      <Upload className={cn("text-muted-foreground transition-colors group-hover:text-primary", compact ? "size-4" : "size-6")} />
-      <span className={cn("font-medium", compact ? "text-sm" : "text-base")}>{dragging ? "Release to add" : title}</span>
-      {!compact && <span className="text-sm text-muted-foreground">or click to browse · {hint ?? "any file, any size"}</span>}
-      {compact && <span className="text-sm text-muted-foreground">or click to browse</span>}
+      {compact ? (
+        <>
+          <Upload className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+          <span className="text-sm font-medium">{dragging ? "Relâchez pour ajouter" : title}</span>
+          <span className="text-sm text-muted-foreground max-sm:hidden">ou déposez-les ici</span>
+        </>
+      ) : (
+        <>
+          {/* The whole zone is the picker; this looks like its button, big enough for a thumb. */}
+          <span className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-6 text-base font-semibold text-primary-foreground shadow-sm transition-transform group-hover:scale-[1.02] max-sm:w-full max-sm:justify-center">
+            <Upload className="size-5" /> {dragging ? "Relâchez pour ajouter" : title}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            <span className="max-sm:hidden">ou déposez-les ici · </span>
+            {hint ?? "tout type de fichier"}
+          </span>
+        </>
+      )}
     </label>
   );
 }

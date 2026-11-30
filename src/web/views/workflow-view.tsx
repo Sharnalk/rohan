@@ -12,6 +12,7 @@ import { trackEvent } from "../analytics";
 import { Dropzone } from "../components/dropzone";
 import { FileList } from "../components/file-list";
 import { JobList } from "../components/job-list";
+import { lastResult, ResultPanel } from "../components/result-panel";
 import { OptionsForm } from "../components/options-form";
 import { href, navigate } from "../router";
 import { takeHandoffFiles, useJobs } from "../state";
@@ -69,6 +70,7 @@ export function WorkflowView({ id }: { id: string }) {
   const [files, setFiles] = useState<File[]>(takeHandoffFiles);
   const operation = useMemo(() => workflow && workflowOperation(workflow), [workflow]);
   const jobs = useJobs().filter((job) => job.operationId === operation?.id);
+  const result = lastResult(jobs);
 
   if (!workflow || !operation) {
     return (
@@ -156,7 +158,7 @@ export function WorkflowView({ id }: { id: string }) {
             onFiles={(added) => setFiles((current) => [...current, ...added])}
             multiple
             compact={files.length > 0}
-            title={files.length > 0 ? "Add more files" : "Drop files here"}
+            title={files.length > 0 ? "Ajouter des fichiers" : "Choisir des fichiers"}
             hint={operation.inputs.includes("*") ? "any file" : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
           />
           <FileList
@@ -176,7 +178,8 @@ export function WorkflowView({ id }: { id: string }) {
         </section>
       )}
 
-      <JobList jobs={jobs} />
+      {result.length > 0 && <ResultPanel jobs={result} onRestart={() => setFiles([])} />}
+      <JobList jobs={jobs.filter((job) => !result.includes(job))} />
     </div>
   );
 }

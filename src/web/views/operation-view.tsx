@@ -12,6 +12,7 @@ import { trackEvent } from "../analytics";
 import { Dropzone } from "../components/dropzone";
 import { FileList } from "../components/file-list";
 import { JobList } from "../components/job-list";
+import { lastResult, ResultPanel } from "../components/result-panel";
 import { OptionsForm } from "../components/options-form";
 import { EDITORS } from "../editors";
 import { href } from "../router";
@@ -69,6 +70,8 @@ export function OperationView({ operation }: { operation: FileOperation }) {
   const multiple = operation.maxFiles !== 1;
   const accepts = useMemo(() => (format: string) => acceptsFormat(operation, format), [operation]);
 
+  const result = lastResult(jobs);
+
   const run = () => {
     if (!canRun) return;
     jobQueue.add(operation, files, options);
@@ -99,7 +102,7 @@ export function OperationView({ operation }: { operation: FileOperation }) {
           accept={acceptAttribute(operation)}
           multiple={multiple}
           compact={files.length > 0}
-          title={files.length > 0 ? (multiple ? "Add more files" : "Replace the file") : multiple ? "Drop files here" : "Drop a file here"}
+          title={files.length > 0 ? (multiple ? "Ajouter des fichiers" : "Remplacer le fichier") : multiple ? "Choisir des fichiers" : "Choisir un fichier"}
           hint={operation.inputs.includes("*") ? "any file" : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
         />
         <FileList
@@ -128,14 +131,16 @@ export function OperationView({ operation }: { operation: FileOperation }) {
         </section>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button size="lg" onClick={run} disabled={!canRun}>
+      {/* On phones the action stays at the bottom of the screen, under the thumb. */}
+      <div className="flex flex-wrap items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:bg-background/95 max-sm:px-4 max-sm:py-3 max-sm:backdrop-blur">
+        <Button size="lg" onClick={run} disabled={!canRun} className="max-sm:order-last max-sm:w-full">
           <Play /> {operation.batch === "each" && files.length > 1 ? `Run on ${files.length} files` : "Run"}
         </Button>
         <ReadinessLine readiness={readiness} />
       </div>
 
-      <JobList jobs={jobs} />
+      {result.length > 0 && <ResultPanel jobs={result} onRestart={() => setFiles([])} />}
+      <JobList jobs={jobs.filter((job) => !result.includes(job))} />
     </div>
   );
 }
