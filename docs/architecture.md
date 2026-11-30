@@ -36,6 +36,18 @@ content, required options, the operation's own check). At most 2 jobs run at onc
 are heavy). Progress events are throttled. User-facing errors are `OperationError`s; anything else is logged and shown as
 “Unexpected error”.
 
+## Workflows
+
+`src/jobs/workflow.ts`: a workflow is a list of steps (tool id + options), saved in localStorage (`src/web/workflows.ts`).
+`runWorkflow` feeds each step with the previous results, keeps each step's batching (`each` = one run per file, `all` = one
+run for all) and checks every run like a job (`checkJob`), so an error names its step. The whole chain is wrapped as one
+`FileOperation` and goes through the job queue like any tool: progress, cancel, results. Each step still runs in its own
+runtime (worker, page, server with consent).
+
+Shortcuts: steps run one after the other; tools with a required file setting (certificate, subtitles) are not offered,
+since a file cannot be saved in the template; the editor only offers steps whose inputs match the previous step's possible
+outputs, the real format is checked when it runs.
+
 ## Large files
 
 - Detection reads the first 512 bytes only.

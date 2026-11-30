@@ -7,7 +7,7 @@ No account, no upload, no watermark. https://rohan.anas-dev.com
 
 | Category | Tools |
 | --- | --- |
-| Documents | PDF to text / Markdown / HTML (with OCR for scans), merge, split, organize pages (reorder, delete, extract, rotate), add text, image or drawn signature, **digital signature with a certificate (PAdES)**, metadata, compress\*, protect\*, unlock\*, office conversion\* (DOCX, ODT, PPTX, XLSX → PDF, DOCX, ODT, EPUB) |
+| Documents | PDF to text / Markdown / HTML (with OCR for scans), images to PDF, merge, split, organize pages (reorder, delete, extract, rotate), add text, image or drawn signature, **digital signature with a certificate (PAdES)**, metadata, compress\*, protect\*, unlock\*, office conversion\* (DOCX, ODT, PPTX, XLSX → PDF, DOCX, ODT, EPUB) |
 | Video | convert (MP4, WebM, MKV, MOV), compress, trim, merge, resize / aspect ratio, extract audio, extract frames, GIF, subtitles, media information |
 | Images | convert (PNG, JPEG, WebP, AVIF, SVG rendering), compress, resize, rotate / flip, remove EXIF (lossless), inspect EXIF, favicons |
 | Audio | convert / bitrate, trim (with waveform), merge, normalize loudness |
@@ -17,7 +17,11 @@ No account, no upload, no watermark. https://rohan.anas-dev.com
 \* runs on the optional rohan server (see below): the only tools that upload a file, after the user agrees.
 Signature levels B-T and B-LT also need the server, as a relay to timestamp and revocation services (no file is sent).
 
-Drop files on the overview to see only the tools that fit them, or search any tool with **Ctrl K** (“compress pdf”, “mp4 to webm”).
+Drop files on the overview to see only the tools that fit them (files of several formats also get the tools that take them
+all: 2 JPG + 1 PNG → Images to PDF), browse by format (`#/formats`), or search any tool with **Ctrl K** (“compress pdf”, “mp4 to webm”).
+
+**Workflows** chain tools: each step takes the files the previous one made (resize → images to PDF → split). They are
+saved in the browser and run again on other files; dropped files that fit a workflow's first step offer it.
 Most tools take a batch of files: one job per file, results downloadable one by one or as a ZIP.
 
 The browser extension keeps its own job: on a PDF tab, copy or download its text or Markdown.
