@@ -169,7 +169,7 @@ export function describeError(error: unknown): string {
   return message ? `Unexpected error: ${message}` : "Unexpected error.";
 }
 
-async function executeOperation(
+export async function executeOperation(
   operation: FileOperation,
   files: File[],
   options: Options,
