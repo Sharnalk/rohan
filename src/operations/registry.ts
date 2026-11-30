@@ -61,6 +61,16 @@ export function acceptsFormat(operation: FileOperation, format: string): boolean
 }
 
 /**
+ * Orders the tools offered for dropped files: with several files, the ones that combine them (merge, images to PDF)
+ * come first; tools that need more files than dropped go last. Otherwise the catalog order is kept.
+ */
+export function rankFor(operations: FileOperation[], fileCount: number): FileOperation[] {
+  const score = (operation: FileOperation) =>
+    (operation.minFiles ?? 1) > fileCount ? 2 : fileCount > 1 && operation.batch === "all" ? 0 : 1;
+  return [...operations].sort((a, b) => score(a) - score(b));
+}
+
+/**
  * Operations that can take all these formats. "Specific" ones (that name the format) come first;
  * the generic ones that accept any file (checksum, archive…) are listed apart.
  */

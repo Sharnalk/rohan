@@ -15,7 +15,7 @@ import { writeIco } from "../src/operations/images/ico";
 import { stripJpegMetadata, stripPngMetadata } from "../src/operations/images/metadata";
 import { targetSize } from "../src/operations/images/transform";
 import { parseTime } from "../src/operations/media/ffmpeg";
-import { formatsIn, getOperation, OPERATIONS, operationsFor } from "../src/operations/registry";
+import { formatsIn, getOperation, rankFor, OPERATIONS, operationsFor } from "../src/operations/registry";
 import { href, parseRoute } from "../src/web/router";
 import { searchOperations } from "../src/operations/search";
 import { defaultOptions, type FileOperation, OperationError } from "../src/operations/types";
@@ -49,6 +49,12 @@ describe("file detection", () => {
 });
 
 describe("registry and search", () => {
+  it("puts the tools that combine files first when several are dropped", () => {
+    const pdfTools = operationsFor(["pdf"]).specific;
+    expect(rankFor(pdfTools, 2)[0]!.id).toBe("pdf-merge");
+    expect(rankFor(pdfTools, 1).at(-1)!.id).toBe("pdf-merge");
+  });
+
   it("lists formats and routes to their pages", () => {
     expect(formatsIn("images")).toEqual(expect.arrayContaining(["avif", "jpg", "png", "webp"]));
     expect(formatsIn("images")).not.toContain("pdf");
