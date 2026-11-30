@@ -1,5 +1,6 @@
 import { FileType } from "lucide-react";
-import { operationsFor } from "../../operations/registry";
+import { CATEGORIES, formatsIn, operationsFor } from "../../operations/registry";
+import { CATEGORY_ICONS } from "../components/brand";
 import { OperationRow } from "../components/operation-row";
 import { href } from "../router";
 
@@ -30,11 +31,37 @@ export function FormatView({ format }: { format: string }) {
   );
 }
 
+/** #/formats: every format a tool opens, by category (a format can be in several). */
+export function FormatsView() {
+  return (
+    <div className="mx-auto grid max-w-4xl gap-6 px-4 py-8 sm:px-8">
+      <header className="flex items-start gap-3">
+        <FileType className="mt-1 size-5 text-muted-foreground" />
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Formats</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Pick the type of your file to see every tool that opens it.</p>
+        </div>
+      </header>
+      {CATEGORIES.map((category) => {
+        const formats = formatsIn(category.id);
+        if (formats.length === 0) return null;
+        const Icon = CATEGORY_ICONS[category.id];
+        return (
+          <section key={category.id} className="grid gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-medium"><Icon className="size-4 text-muted-foreground" /> {category.name}</h2>
+            <FormatLinks formats={formats} />
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Links to the format pages, under a category title. */
 export function FormatLinks({ formats }: { formats: string[] }) {
   if (formats.length === 0) return null;
   return (
-    <nav aria-label="Formats" className="mb-6 flex flex-wrap gap-1.5">
+    <nav aria-label="Formats" className="flex flex-wrap gap-1.5">
       {formats.map((format) => (
         <a
           key={format}

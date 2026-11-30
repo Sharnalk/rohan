@@ -1,4 +1,4 @@
-import { Activity, LayoutGrid, Moon, Search, Settings, Sun } from "lucide-react";
+import { Activity, FileType, LayoutGrid, Workflow, Moon, Search, Settings, Sun } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
@@ -10,7 +10,8 @@ import { href, type Route, useRoute } from "./router";
 import { useJobs } from "./state";
 import { ActivityView } from "./views/activity-view";
 import { CategoryView } from "./views/category-view";
-import { FormatView } from "./views/format-view";
+import { FormatsView, FormatView } from "./views/format-view";
+import { WorkflowsView, WorkflowView } from "./views/workflow-view";
 import { OperationView } from "./views/operation-view";
 import { Overview } from "./views/overview";
 import { SettingsView } from "./views/settings-view";
@@ -78,6 +79,8 @@ export function App() {
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-1" aria-label="Main">
           <NavLink to={{ page: "overview" }} active={route.page === "overview"} icon={LayoutGrid}>Overview</NavLink>
+          <NavLink to={{ page: "formats" }} active={route.page === "formats" || route.page === "format"} icon={FileType}>Formats</NavLink>
+          <NavLink to={{ page: "workflows" }} active={route.page === "workflows" || route.page === "workflow"} icon={Workflow}>Workflows</NavLink>
           <p className="caption mt-4 mb-1 px-2.5">Tools</p>
           {CATEGORIES.map((category) => (
             <NavLink key={category.id} to={{ page: "category", category: category.id }} active={activeCategory === category.id} icon={CATEGORY_ICONS[category.id]}>
@@ -110,6 +113,9 @@ export function App() {
           {route.page === "overview" && <Overview onSearch={() => setPaletteOpen(true)} />}
           {route.page === "category" && <CategoryView category={route.category} />}
           {route.page === "format" && <FormatView format={route.format} />}
+          {route.page === "formats" && <FormatsView />}
+          {route.page === "workflows" && <WorkflowsView />}
+          {route.page === "workflow" && <WorkflowView key={route.id} id={route.id} />}
           {route.page === "tool" && tool?.kind === "file" && <OperationView key={tool.id} operation={tool} />}
           {route.page === "tool" && tool?.kind === "text" && <TextToolView key={tool.id} operation={tool} />}
           {route.page === "tool" && !tool && <NotFound />}

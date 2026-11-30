@@ -18,7 +18,7 @@ export function CategoryView({ category }: { category: Category }) {
         </div>
         <span className="caption ml-auto mt-1.5 whitespace-nowrap">{operations.length} tools</span>
       </header>
-      <FormatLinks formats={formatsIn(category)} />
+      <div className="mb-6"><FormatLinks formats={formatsIn(category)} /></div>
       <div className="divide-y overflow-hidden rounded-lg border bg-card">
         {operations.map((operation) => (
           <OperationRow key={operation.id} operation={operation} />

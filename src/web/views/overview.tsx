@@ -1,4 +1,4 @@
-import { Search, ShieldCheck } from "lucide-react";
+import { FileType, Play, Plus, Search, ShieldCheck, Workflow } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, operationsFor, operationsIn } from "../../operations/registry";
@@ -8,8 +8,12 @@ import { Dropzone } from "../components/dropzone";
 import { FileList } from "../components/file-list";
 import { JobList } from "../components/job-list";
 import { OperationRow } from "../components/operation-row";
-import { href } from "../router";
+import { accepts } from "../../jobs/workflow";
+import { getOperation } from "../../operations/registry";
+import { href, navigate } from "../router";
 import { setHandoffFiles, useDetected, useJobs } from "../state";
+import { createWorkflow, useWorkflows } from "../workflows";
+import { stepsSummary } from "./workflow-view";
 
 /** The universal workspace: drop anything, see what can be done with it. */
 export function Overview({ onSearch }: { onSearch: () => void }) {
@@ -29,6 +33,17 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
     return [...byFormat].map(([format, group]) => ({ format, files: group, ...operationsFor([format]) }));
   }, [files, detected]);
   const generic = operationsFor([]).generic;
+  const formats = groups.map((group) => group.format);
+  // Files of several formats: the tools that take them all at once (2 JPG + 1 PNG → Images to PDF).
+  const together = groups.length > 1 ? operationsFor(formats).specific : [];
+  const workflows = useWorkflows().filter((workflow) => {
+    const first = workflow.steps[0] && getOperation(workflow.steps[0].operationId);
+    return first?.kind === "file" && formats.every((format) => accepts(first, [format]));
+  });
+  const openWith = (id: string) => {
+    setHandoffFiles(files);
+    navigate({ page: "workflow", id });
+  };
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
@@ -50,10 +65,28 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
           </div>
           <FileList files={files} onRemove={(index) => setFiles((current) => current.filter((_, other) => other !== index))} />
 
+          {together.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-sm font-medium">
+                All {files.length} files together<span className="text-muted-foreground"> · {together.length} tools</span>
+              </h3>
+              <div className="divide-y overflow-hidden rounded-lg border bg-card">
+                {together.map((operation) => (
+                  <OperationRow key={operation.id} operation={operation} onOpen={() => {
+                    setHandoffFiles(files);
+                    rememberTool(operation.id);
+                  }} />
+                ))}
+              </div>
+            </div>
+          )}
+
           {groups.map((group) => (
             <div key={group.format}>
               <h3 className="mb-2 text-sm font-medium">
-                {group.files.length > 1 ? `${group.files.length} ${group.format.toUpperCase()} files` : `${group.format.toUpperCase()} file`}
+                <a href={href({ page: "format", format: group.format })} className="hover:text-primary">
+                  {group.files.length > 1 ? `${group.files.length} ${group.format.toUpperCase()} files` : `${group.format.toUpperCase()} file`}
+                </a>
                 <span className="text-muted-foreground"> · {group.specific.length} tools</span>
               </h3>
               {group.specific.length > 0 ? (
@@ -72,6 +105,18 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
               )}
             </div>
           ))}
+
+          <div>
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-medium"><Workflow className="size-4 text-muted-foreground" /> Workflows</h3>
+            <div className="flex flex-wrap gap-2">
+              {workflows.map((workflow) => (
+                <Button key={workflow.id} variant="outline" size="sm" onClick={() => openWith(workflow.id)} title={stepsSummary(workflow)}>
+                  <Play /> {workflow.name}
+                </Button>
+              ))}
+              <Button variant="ghost" size="sm" onClick={() => openWith(createWorkflow().id)}><Plus /> Chain tools on these files</Button>
+            </div>
+          </div>
 
           <div>
             <h3 className="mb-2 text-sm font-medium">For any file</h3>
@@ -101,7 +146,11 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
       <section className="mt-12" aria-label="All tools">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="caption">All tools</h2>
-          <Button variant="ghost" size="sm" onClick={onSearch}><Search /> Search</Button>
+          <div className="flex gap-1">
+            <Button variant="ghost" size="sm" asChild><a href={href({ page: "formats" })}><FileType /> Formats</a></Button>
+            <Button variant="ghost" size="sm" asChild><a href={href({ page: "workflows" })}><Workflow /> Workflows</a></Button>
+            <Button variant="ghost" size="sm" onClick={onSearch}><Search /> Search</Button>
+          </div>
         </div>
         <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {CATEGORIES.map((category) => {
