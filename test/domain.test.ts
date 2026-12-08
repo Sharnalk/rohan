@@ -303,3 +303,35 @@ describe("images and media helpers", () => {
     expect(() => parseTime("1:xx")).toThrow(OperationError);
   });
 });
+
+describe("conversions", () => {
+  it("finds the tool and the preset for « pdf en png »", async () => {
+    const { conversionsFrom, presetFor, getOperation } = await import("../src/operations/registry");
+    const { parseConversion } = await import("../src/operations/search");
+    expect(searchOperations("pdf en png")[0]?.id).toBe("pdf-to-images");
+    expect(searchOperations("convertir pdf en jpg")[0]?.id).toBe("pdf-to-images");
+    expect(searchOperations("extraire l'audio")[0]?.id).toBe("video-extract-audio");
+    expect(parseConversion("Convertir PDF en PNG")).toEqual({ from: "pdf", to: "png" });
+    expect(presetFor(getOperation("pdf-to-text")!, "md")).toEqual({ format: "markdown" });
+    const fromPdf = conversionsFrom("pdf").map((conversion) => conversion.to);
+    expect(fromPdf).toEqual(expect.arrayContaining(["png", "jpg", "webp", "md", "txt", "html"]));
+    expect(conversionsFrom("jpg").map((conversion) => conversion.to)).toEqual(expect.arrayContaining(["png", "webp", "pdf"]));
+    expect(conversionsFrom("jpg").map((conversion) => conversion.to)).not.toContain("json");
+    expect(conversionsFrom("heic").map((conversion) => conversion.to)).toEqual(expect.arrayContaining(["jpg", "png", "pdf"]));
+    expect(searchOperations("heic en jpg")[0]?.id).toBe("image-convert");
+  });
+
+  it("reads back an xlsx it wrote, and writes CSV", async () => {
+    const { readXlsx, writeXlsx } = await import("../src/operations/data/xlsx");
+    const { writeCsv } = await import("../src/operations/data/csv");
+    const rows = [["nom", "code"], ["Café & co", "007"], ["a,b", "42"]];
+    const [sheet] = await readXlsx(await writeXlsx(rows, "Feuille"));
+    expect(sheet).toEqual({ name: "Feuille", rows });
+    expect(writeCsv([["a,b", 'x"y'], ["1", ""]])).toBe('"a,b","x""y"\r\n1,\r\n');
+  });
+
+  it("turns a JSON array into CSV", async () => {
+    const { jsonCsv } = await import("../src/operations/data/text-operations");
+    expect(await jsonCsv.run('[{"a":1,"b":"x"},{"b":"y","c":null}]', { delimiter: "," })).toBe("a,b,c\r\n1,x,\r\n,y,\r\n");
+  });
+});

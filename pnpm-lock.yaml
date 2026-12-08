@@ -214,6 +214,9 @@ importers:
       hash-wasm:
         specifier: ^4.13.0
         version: 4.13.0
+      heic-to:
+        specifier: 1.6.7
+        version: 1.6.7
       lucide-react:
         specifier: ^1.83.0
         version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
@@ -2037,6 +2040,9 @@ packages:
 
   hash-wasm@4.13.0:
     resolution: {integrity: sha512-GrWl7wsV46fKIXQZB5ebskLZLAmKL6d9RS0fspCxDeQyjoNu1AfTJTMLPOJyfzaQm0ldFiwFN21/w+sE/kgEFQ==}
+
+  heic-to@1.6.7:
+    resolution: {integrity: sha512-GCPYNl86u6eZ7mr2aa+uQB+PrQOVKSBYfH8esovr8kh2c6EYQSDYIJ6uhXSmM2hPC8PdBVJ/Trn0jnfM9H9gvg==}
 
   human-signals@2.1.0:
     resolution: {integrity: sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==}
@@ -4584,6 +4590,8 @@ snapshots:
   graceful-fs@4.2.12: {}
 
   hash-wasm@4.13.0: {}
+
+  heic-to@1.6.7: {}
 
   human-signals@2.1.0: {}
 

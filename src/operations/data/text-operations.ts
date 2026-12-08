@@ -1,5 +1,5 @@
 import { booleanOption, OperationError, type Options, stringOption, type TextOperation } from "../types";
-import { csvToObjects, parseCsv } from "./csv";
+import { csvToObjects, parseCsv, writeCsv } from "./csv";
 import { formatXml } from "./xml";
 
 /** Developer tools: text in, text out, as you type. Everything runs in this page. */
@@ -172,6 +172,43 @@ export const csvJson = textOperation({
     const delimiter = stringOption(options, "delimiter");
     const rows = parseCsv(input, delimiter === "auto" ? undefined : delimiter === "tab" ? "\t" : delimiter);
     return JSON.stringify(booleanOption(options, "header") ? csvToObjects(rows) : rows, null, 2) + "\n";
+  },
+});
+
+export const jsonCsv = textOperation({
+  id: "json-csv",
+  name: "JSON en CSV",
+  description: "Transformer un tableau JSON (d'objets ou de lignes) en CSV. Les colonnes sont l'union des clés.",
+  aliases: ["json to csv", "json to excel", "flatten json", "export json"],
+  inputLabel: "JSON",
+  fields: [
+    {
+      kind: "select",
+      key: "delimiter",
+      label: "Séparateur",
+      default: ",",
+      choices: [
+        { value: ",", label: "Virgule" },
+        { value: ";", label: "Point-virgule" },
+        { value: "tab", label: "Tabulation" },
+      ],
+    },
+  ],
+  outputName: () => "data.csv",
+  async run(input, options) {
+    let data: unknown;
+    try {
+      data = JSON.parse(input);
+    } catch (error) {
+      throw new OperationError(`JSON invalide : ${(error as Error).message}`);
+    }
+    if (!Array.isArray(data)) throw new OperationError("Le JSON doit être un tableau : [ {…}, {…} ] ou [ […], […] ].");
+    const cell = (value: unknown) => (value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value));
+    const delimiter = stringOption(options, "delimiter") === "tab" ? "	" : stringOption(options, "delimiter");
+    if (data.every(Array.isArray)) return writeCsv(data.map((row: unknown[]) => row.map(cell)), delimiter);
+    const columns = [...new Set(data.flatMap((row) => (row && typeof row === "object" ? Object.keys(row) : [])))];
+    const rows = data.map((row) => columns.map((column) => cell((row as Record<string, unknown>)?.[column])));
+    return writeCsv([columns, ...rows], delimiter);
   },
 });
 

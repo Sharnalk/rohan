@@ -8,7 +8,7 @@ import type { Operation } from "./types";
  */
 
 function normalize(text: string): string {
-  return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9.+#]+/g, " ").trim();
+  return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{M}\p{N}.+#]+/gu, " ").trim();
 }
 
 interface Indexed {
@@ -21,7 +21,9 @@ interface Indexed {
   description: string;
 }
 
-const INDEX: Indexed[] = OPERATIONS.map((operation) => ({
+// Built on the first search: the tools are translated at start (src/i18n.ts), after this module loads.
+let INDEX: Indexed[] | undefined;
+const buildIndex = (): Indexed[] => OPERATIONS.map((operation) => ({
   operation,
   name: normalize(operation.name),
   aliases: normalize(operation.aliases.join(" | ")),
@@ -31,7 +33,13 @@ const INDEX: Indexed[] = OPERATIONS.map((operation) => ({
   description: normalize(operation.description),
 }));
 
-const STOP_WORDS = new Set(["a", "an", "the", "my", "file", "files", "de", "en", "le", "la", "un", "une"]);
+const STOP_WORDS = new Set([
+  "an", "the", "my", "file", "files", "fichier", "fichiers", "de", "des", "du", "le", "la", "les", "un", "une", "au", "aux",
+  "mon", "mes", "ce", "cette", "ces", "et", "and", "of", "for", "pour", "with", "avec",
+]);
+/** Words between two formats that make a conversion: "pdf en png", "mp4 to webm" (arrows are gone after normalize). */
+const CONVERSION_WORDS = ["to", "2", "vers", "en", "in", "into", "a", "zu", "nach", "الى", "إلى"];
+const CONVERSION = new RegExp(`(?:^| )([a-z0-9.]+) (?:${CONVERSION_WORDS.map(normalize).join("|")}) ([a-z0-9.]+)(?: |$)`);
 
 /** Words that are format names count as matches on inputs/outputs: "heic", "mp4". */
 function wordScore(entry: Indexed, word: string): number {
@@ -43,6 +51,12 @@ function wordScore(entry: Indexed, word: string): number {
   return 0;
 }
 
+/** "convertir pdf en png" → { from: "pdf", to: "png" }, to preset the format of the tool opened. */
+export function parseConversion(query: string): { from: string; to: string } | undefined {
+  const match = CONVERSION.exec(normalize(query));
+  return match ? { from: match[1]!, to: match[2]! } : undefined;
+}
+
 export function searchOperations(query: string, recent: string[] = []): Operation[] {
   const text = normalize(query);
   if (!text) {
@@ -50,20 +64,19 @@ export function searchOperations(query: string, recent: string[] = []): Operatio
     return [...recentOperations, ...OPERATIONS.filter((operation) => !recent.includes(operation.id))];
   }
 
-  // "mp4 to webm" / "pdf → txt": the first format must be an input, the second an output.
-  const conversion = /^(\S+)\s+(?:to|2|vers|en|->|→)\s+(\S+)$/.exec(text);
-  const words = text.split(" ").filter((word) => !STOP_WORDS.has(word) && !["to", "2", "vers", "en"].includes(word));
+  // "convertir mp4 en webm": the first format must be an input, the second an output.
+  const conversion = CONVERSION.exec(text);
+  const words = text.split(" ").filter((word) => word.length > 1 && !STOP_WORDS.has(word) && !CONVERSION_WORDS.includes(word));
 
+  INDEX ??= buildIndex();
   const scored = INDEX.map((entry) => {
-    let score = 0;
+    // A tool that does the conversion asked is a result even when the other words ("convertir", "change") miss.
+    const converts = conversion !== null && entry.inputs.includes(conversion[1]!) && entry.outputs.includes(conversion[2]!);
+    let score = converts ? 20 : 0;
     for (const word of words) {
       const value = wordScore(entry, word);
-      if (value === 0) return { entry, score: 0 };
+      if (value === 0 && !converts) return { entry, score: 0 };
       score += value;
-    }
-    if (conversion) {
-      const [, from, to] = conversion;
-      if (entry.inputs.includes(from!) && entry.outputs.includes(to!)) score += 20;
     }
     if (entry.aliases.split(" | ").some((alias) => alias === text) || entry.name === text) score += 30;
     if (recent.includes(entry.operation.id)) score += 1;

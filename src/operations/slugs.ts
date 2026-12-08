@@ -6,6 +6,7 @@ import type { Category } from "./types";
  */
 export const TOOL_SLUGS: Record<string, string> = {
   "pdf-to-text": "pdf-en-texte",
+  "pdf-to-images": "pdf-en-images",
   "pdf-merge": "fusionner-pdf",
   "images-to-pdf": "images-en-pdf",
   "pdf-split": "diviser-pdf",
@@ -44,6 +45,8 @@ export const TOOL_SLUGS: Record<string, string> = {
   "xml-format": "formater-xml",
   "csv-json": "csv-en-json",
   "csv-xlsx": "csv-en-excel",
+  "xlsx-csv": "excel-en-csv",
+  "json-csv": "json-en-csv",
   base64: "base64",
   "url-encode": "encoder-url",
   "jwt-decode": "decoder-jwt",

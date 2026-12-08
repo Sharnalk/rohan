@@ -1,3 +1,4 @@
+import { detectBytes } from "../../files/detect";
 import { OperationError } from "../types";
 
 /**
@@ -25,13 +26,22 @@ export interface ImageTransform {
   background?: string;
 }
 
-/** Decodes any image the browser knows, SVG included (createImageBitmap cannot read SVG). */
+/** Decodes any image the browser knows, SVG included (createImageBitmap cannot read SVG), and HEIC with libheif. */
 export async function decodeImage(blob: Blob): Promise<ImageBitmap | HTMLImageElement> {
   if (blob.type !== "image/svg+xml") {
     try {
       return await createImageBitmap(blob);
     } catch {
-      // Fall through to <img>, which knows a few more formats in some browsers.
+      // Fall through: HEIC (only Safari reads it natively), then <img>, which knows a few more formats in some browsers.
+    }
+    // The "csp" build runs without eval, which the extension forbids. Loaded only for HEIC files: libheif is large.
+    if (detectBytes(new Uint8Array(await blob.slice(0, 64).arrayBuffer()), "").format === "heic") {
+      const { heicTo } = await import("heic-to/csp");
+      try {
+        return await heicTo({ blob, type: "bitmap" });
+      } catch {
+        throw new OperationError("Ce fichier HEIC est abîmé ou utilise un codage non pris en charge.");
+      }
     }
   }
   const url = URL.createObjectURL(blob);

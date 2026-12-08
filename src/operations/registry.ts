@@ -1,8 +1,9 @@
 import { archiveCreate, archiveExtract, gzip } from "./archives/archive-operations";
 import { batchRename, checksum, fileCompare, fileInfo } from "./archives/file-tools";
-import { csvToXlsx } from "./data/csv-xlsx";
+import { csvToXlsx, xlsxToCsv } from "./data/csv-xlsx";
 import * as text from "./data/text-operations";
 import { imagesToPdf } from "./documents/images-to-pdf";
+import { pdfToImages } from "./documents/pdf-images";
 import { pdfMetadata } from "./documents/pdf-metadata";
 import { pdfMerge, pdfOrganize, pdfSplit } from "./documents/pdf-pages";
 import { pdfSign } from "./documents/pdf-sign";
@@ -12,19 +13,19 @@ import { documentConvert, pdfCompress, pdfProtect, pdfUnlock } from "./documents
 import { favicon, imageCompress, imageConvert, imageInspect, imageResize, imageRotate, imageStripMetadata } from "./images/image-operations";
 import { audioConvert, audioMerge, audioNormalize, audioTrim } from "./media/audio-operations";
 import * as video from "./media/video-operations";
-import type { Category, FileOperation, Operation } from "./types";
+import type { Category, FileOperation, Operation, Options } from "./types";
 
 /**
  * Every operation of rohan, in catalog order. Adding a tool = writing its module and listing it here.
  * Modules load their heavy libraries on first use, so this list stays cheap to import (the worker imports it too).
  */
 export const OPERATIONS: Operation[] = [
-  pdfToText, pdfMerge, imagesToPdf, pdfSplit, pdfOrganize, pdfStamp, pdfSign, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert,
+  pdfToText, pdfToImages, pdfMerge, imagesToPdf, pdfSplit, pdfOrganize, pdfStamp, pdfSign, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert,
   video.videoConvert, video.videoCompress, video.videoTrim, video.videoMerge, video.videoResize, video.videoExtractAudio,
   video.videoFrames, video.videoGif, video.videoSubtitles, video.mediaInfo,
   imageConvert, imageCompress, imageResize, imageRotate, imageStripMetadata, imageInspect, favicon,
   audioConvert, audioTrim, audioMerge, audioNormalize,
-  text.jsonFormat, text.yamlJson, text.tomlJson, text.xmlFormat, text.csvJson, csvToXlsx, text.base64, text.urlEncode,
+  text.jsonFormat, text.yamlJson, text.tomlJson, text.xmlFormat, text.csvJson, text.jsonCsv, csvToXlsx, xlsxToCsv, text.base64, text.urlEncode,
   text.jwtDecode, text.hashText, text.sqlFormat, text.diffCheck, text.markdownHtml,
   archiveExtract, archiveCreate, gzip, checksum, fileInfo, fileCompare, batchRename,
 ];
@@ -81,4 +82,34 @@ export function operationsFor(formats: string[]): { specific: FileOperation[]; g
     specific: fileOperations.filter((operation) => !operation.inputs.includes("*") && unique.every((format) => operation.inputs.includes(format))),
     generic: fileOperations.filter((operation) => operation.inputs.includes("*")),
   };
+}
+
+/**
+ * The options that make `operation` write `format`: the choice of a select whose value is the format ("jpg"),
+ * or whose label names its extension ("Markdown (.md)"). Empty when the tool has no such choice.
+ */
+export function presetFor(operation: Operation, format: string): Options {
+  for (const field of operation.fields) {
+    if (field.kind !== "select") continue;
+    const choice = field.choices.find((option) => option.value === format || option.label.toLowerCase().includes(`(.${format})`));
+    if (choice) return { [field.key]: choice.value };
+  }
+  return {};
+}
+
+/**
+ * Every format a file can be turned into, each with the first tool (catalog order) that does it:
+ * PDF → PNG, JPG, WEBP, MD, TXT, HTML… A tool counts when it has a choice for that format, or writes only it.
+ */
+export function conversionsFrom(format: string): { to: string; operation: FileOperation; preset: Options }[] {
+  const found = new Map<string, { operation: FileOperation; preset: Options }>();
+  for (const operation of operationsFor([format]).specific) {
+    for (const to of operation.outputs) {
+      if (to === format || to === "*" || found.has(to)) continue;
+      const preset = presetFor(operation, to);
+      // A single "txt"/"json" output is a report (media info, EXIF), not a conversion.
+      if (Object.keys(preset).length > 0 || (operation.outputs.length === 1 && to !== "txt" && to !== "json")) found.set(to, { operation, preset });
+    }
+  }
+  return [...found].map(([to, value]) => ({ to, ...value }));
 }

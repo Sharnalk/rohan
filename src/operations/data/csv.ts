@@ -60,3 +60,9 @@ export function csvToObjects(rows: string[][]): Record<string, string>[] {
   if (!header) return [];
   return body.map((row) => Object.fromEntries(header.map((name, index) => [name, row[index] ?? ""])));
 }
+
+/** Rows → CSV text. Fields holding the delimiter, a quote or a line break are quoted (RFC 4180). */
+export function writeCsv(rows: string[][], delimiter = ","): string {
+  const quote = (field: string) => (field.includes(delimiter) || /["\r\n]/.test(field) ? `"${field.replaceAll('"', '""')}"` : field);
+  return rows.map((row) => row.map(quote).join(delimiter)).join("\r\n") + "\r\n";
+}
