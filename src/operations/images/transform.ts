@@ -35,7 +35,16 @@ export async function decodeImage(blob: Blob): Promise<ImageBitmap | HTMLImageEl
       // Fall through: HEIC (only Safari reads it natively), then <img>, which knows a few more formats in some browsers.
     }
     // The "csp" build runs without eval, which the extension forbids. Loaded only for HEIC files: libheif is large.
-    if (detectBytes(new Uint8Array(await blob.slice(0, 64).arrayBuffer()), "").format === "heic") {
+    const { format } = detectBytes(new Uint8Array(await blob.slice(0, 64).arrayBuffer()), "");
+    if (format === "tiff") {
+      // FFmpeg, already shipped for video, reads TIFF: no extra library.
+      // shortcut: cancelling the job does not stop this decode, fine for still images.
+      const { runFfmpeg } = await import("../media/ffmpeg");
+      const run = { files: [new File([blob], "image.tiff")], args: (inputs: string[]) => ["-i", inputs[0]!, "-frames:v", "1", "/out/image.png"] };
+      const { outputs } = await runFfmpeg(run, { signal: new AbortController().signal, progress: () => {} });
+      return createImageBitmap(outputs[0]!.blob);
+    }
+    if (format === "heic") {
       const { heicTo } = await import("heic-to/csp");
       try {
         return await heicTo({ blob, type: "bitmap" });

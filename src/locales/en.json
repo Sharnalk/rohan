@@ -178,7 +178,7 @@
  "Informations du média": "Media information",
  "Durée, codecs, résolution, débit, pistes et tags d'un fichier vidéo ou audio.": "Duration, codecs, resolution, bitrate, tracks and tags of a video or audio file.",
  "Convertir une image": "Convert an image",
- "PNG, JPEG, WebP, AVIF, HEIC, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.": "PNG, JPEG, WebP, AVIF, HEIC, GIF, BMP, SVG and ICO to PNG, JPEG, WebP or AVIF. SVG is rendered.",
+ "PNG, JPEG, WebP, AVIF, HEIC, TIFF, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.": "PNG, JPEG, WebP, AVIF, HEIC, TIFF, GIF, BMP, SVG and ICO to PNG, JPEG, WebP or AVIF. SVG is rendered.",
  "AVIF (Chrome seulement)": "AVIF (Chrome only)",
  "JPEG, WebP et AVIF seulement. Le PNG est sans perte.": "JPEG, WebP and AVIF only. PNG is lossless.",
  "Compresser une image": "Compress an image",

@@ -4,8 +4,8 @@ import { writeIco } from "./ico";
 import { stripJpegMetadata, stripPngMetadata } from "./metadata";
 import { decodeImage, encodeCanvas, transformImage, type ImageTransform } from "./transform";
 
-/** Formats the browsers decode, plus HEIC (decodeImage). TIFF is left out: only Safari reads it. */
-const READABLE = ["png", "jpg", "webp", "avif", "heic", "gif", "bmp", "svg", "ico"];
+/** Formats the browsers decode, plus HEIC and TIFF (decodeImage). */
+const READABLE = ["png", "jpg", "webp", "avif", "heic", "tiff", "gif", "bmp", "svg", "ico"];
 
 const formatField = (withSame: boolean, fallback: string): Field => ({
   kind: "select",
@@ -58,8 +58,8 @@ export const imageConvert = imageOperation(
   {
     id: "image-convert",
     name: "Convertir une image",
-    description: "PNG, JPEG, WebP, AVIF, HEIC, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.",
-    aliases: ["png to jpg", "jpg to png", "to webp", "webp to png", "svg to png", "avif", "heic to jpg", "iphone photo", "change image format", "render svg"],
+    description: "PNG, JPEG, WebP, AVIF, HEIC, TIFF, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.",
+    aliases: ["png to jpg", "jpg to png", "to webp", "webp to png", "svg to png", "avif", "heic to jpg", "iphone photo", "tiff to jpg", "change image format", "render svg"],
     fields: [formatField(false, "webp"), qualityField(90)],
   },
   read,
@@ -191,7 +191,7 @@ export const favicon: FileOperation = {
   description: "Toutes les icônes d'un site à partir d'une image : favicon.ico, icône Apple, icônes PWA, et le HTML à coller.",
   category: "images",
   aliases: ["favicon generator", "ico", "app icon", "pwa icons", "apple touch icon"],
-  inputs: ["png", "jpg", "webp", "svg", "avif", "heic"],
+  inputs: ["png", "jpg", "webp", "svg", "avif", "heic", "tiff"],
   outputs: ["ico", "png"],
   runtime: "main",
   batch: "each",

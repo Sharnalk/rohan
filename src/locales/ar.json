@@ -178,7 +178,7 @@
  "Informations du média": "معلومات الوسائط",
  "Durée, codecs, résolution, débit, pistes et tags d'un fichier vidéo ou audio.": "المدة والترميزات والدقة ومعدل البت والمسارات والوسوم لملف فيديو أو صوت.",
  "Convertir une image": "تحويل صورة",
- "PNG, JPEG, WebP, AVIF, HEIC, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.": "PNG وJPEG وWebP وAVIF وHEIC وGIF وBMP وSVG وICO إلى PNG أو JPEG أو WebP أو AVIF. يتم رسم SVG.",
+ "PNG, JPEG, WebP, AVIF, HEIC, TIFF, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.": "PNG وJPEG وWebP وAVIF وHEIC وTIFF وGIF وBMP وSVG وICO إلى PNG أو JPEG أو WebP أو AVIF. يتم رسم SVG.",
  "AVIF (Chrome seulement)": "AVIF (Chrome فقط)",
  "JPEG, WebP et AVIF seulement. Le PNG est sans perte.": "JPEG وWebP وAVIF فقط. PNG بدون فقد.",
  "Compresser une image": "ضغط صورة",

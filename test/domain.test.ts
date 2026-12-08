@@ -319,6 +319,7 @@ describe("conversions", () => {
     expect(conversionsFrom("jpg").map((conversion) => conversion.to)).not.toContain("json");
     expect(conversionsFrom("heic").map((conversion) => conversion.to)).toEqual(expect.arrayContaining(["jpg", "png", "pdf"]));
     expect(searchOperations("heic en jpg")[0]?.id).toBe("image-convert");
+    expect(conversionsFrom("tiff").map((conversion) => conversion.to)).toEqual(expect.arrayContaining(["jpg", "png", "pdf"]));
   });
 
   it("reads back an xlsx it wrote, and writes CSV", async () => {

@@ -23,7 +23,7 @@ export const imagesToPdf: FileOperation = {
   description: "Rassembler plusieurs images dans un PDF, une page chacune, dans l'ordre de la liste.",
   category: "documents",
   aliases: ["jpg en pdf", "photos en pdf", "fusionner images", "jpg to pdf", "png to pdf", "merge images", "combine photos", "photos to pdf", "scan to pdf"],
-  inputs: ["jpg", "png", "webp", "avif", "heic", "gif", "bmp", "svg"],
+  inputs: ["jpg", "png", "webp", "avif", "heic", "tiff", "gif", "bmp", "svg"],
   outputs: ["pdf"],
   runtime: "main",
   batch: "all",
