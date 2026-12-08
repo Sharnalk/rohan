@@ -89,6 +89,7 @@ function pages(): Plugin {
 
         write({ page: "overview" }, seo.homeTitle(), seo.homeDescription());
         for (const operation of OPERATIONS) write({ page: "tool", id: operation.id }, seo.toolTitle(operation), seo.toolDescription(operation));
+        write({ page: "guide" }, seo.routeTitle({ page: "guide" }), seo.guideDescription());
         for (const category of CATEGORIES) write({ page: "category", category: category.id }, `${category.name} · rohan`, category.description);
       }
       writeFileSync(

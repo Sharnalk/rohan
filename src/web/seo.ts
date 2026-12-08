@@ -8,6 +8,9 @@ export const homeTitle = () => t("rohan · Outils PDF, image, vidéo et audio gr
 export const homeDescription = () =>
   t("Fusionner, compresser, convertir et signer vos PDF, images, vidéos et fichiers audio, gratuitement et sans compte. Les fichiers sont traités dans votre navigateur.");
 
+export const guideDescription = () =>
+  t("Créez une chaîne d'outils, réglez chaque étape et relancez-la sur d'autres fichiers en un clic, dans votre navigateur.");
+
 export function toolTitle(operation: Operation): string {
   return t("{name} en ligne, gratuit · rohan", { name: operation.name });
 }
@@ -31,6 +34,7 @@ export function routeTitle(route: Route): string {
     formats: t("Formats"),
     workflows: t("Chaînes d'outils"),
     workflow: t("Chaîne d'outils"),
+    guide: t("Enchaîner des outils, pas à pas"),
     activity: t("Activité"),
     settings: t("Paramètres"),
   };

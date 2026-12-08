@@ -13,6 +13,7 @@ import { ActivityView } from "./views/activity-view";
 import { CategoryView } from "./views/category-view";
 import { FormatsView, FormatView } from "./views/format-view";
 import { WorkflowsView, WorkflowView } from "./views/workflow-view";
+import { WorkflowGuide } from "./views/workflow-guide";
 import { OperationView } from "./views/operation-view";
 import { Overview } from "./views/overview";
 import { SettingsView } from "./views/settings-view";
@@ -74,11 +75,10 @@ export function App() {
       <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur sm:px-6">
         <a href={href({ page: "overview" })} className="mr-2 flex items-center gap-2">
           <Brand />
-          <span className="caption mt-0.5 max-md:hidden">{t("Tout entre. Tout ressort.")}</span>
         </a>
         <nav className="flex flex-1 items-center gap-0.5" aria-label={t("Navigation")}>
           <NavLink to={{ page: "formats" }} active={route.page === "formats" || route.page === "format"} icon={FileType}>{t("Formats")}</NavLink>
-          <NavLink to={{ page: "workflows" }} active={route.page === "workflows" || route.page === "workflow"} icon={Workflow}>{t("Chaînes")}</NavLink>
+          <NavLink to={{ page: "workflows" }} active={route.page === "workflows" || route.page === "workflow" || route.page === "guide"} icon={Workflow}>{t("Chaînes")}</NavLink>
           <NavLink to={{ page: "activity" }} active={route.page === "activity"} icon={Activity} badge={running}>{t("Activité")}</NavLink>
         </nav>
         <button
@@ -107,6 +107,7 @@ export function App() {
         {route.page === "formats" && <FormatsView />}
         {route.page === "workflows" && <WorkflowsView />}
         {route.page === "workflow" && <WorkflowView key={route.id} id={route.id} />}
+        {route.page === "guide" && <WorkflowGuide />}
         {route.page === "tool" && tool?.kind === "file" && <OperationView key={tool.id} operation={tool} />}
         {route.page === "tool" && tool?.kind === "text" && <TextToolView key={tool.id} operation={tool} />}
         {route.page === "tool" && !tool && <NotFound />}

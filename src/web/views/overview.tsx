@@ -1,6 +1,6 @@
 import { BadgeEuro, EyeOff, FileType, HardDrive, Play, Plus, Search, UserX, Workflow, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, conversionsFrom, OPERATIONS, operationsFor, operationsIn } from "../../operations/registry";
 import { recentTools, rememberTool } from "../../operations/search";
@@ -11,7 +11,7 @@ import { JobList } from "../components/job-list";
 import { Menacing } from "../components/menacing";
 import { ToolSearch } from "../components/tool-search";
 import { OperationRow } from "../components/operation-row";
-import { ToolCard } from "../components/tool-card";
+import { ToolRow } from "../components/tool-row";
 import { accepts } from "../../jobs/workflow";
 import { getOperation, rankFor } from "../../operations/registry";
 import { href, navigate } from "../router";
@@ -30,6 +30,9 @@ const PROMISES: [LucideIcon, string][] = [
 /** Shown first to a new visitor; recently used tools replace them. */
 const POPULAR = ["pdf-merge", "pdf-compress", "images-to-pdf", "image-convert", "image-compress", "video-convert", "pdf-to-text", "pdf-sign"];
 
+/** The opening animation plays on the first visit of the home page in this tab only. */
+let introPlayed = false;
+
 /** The universal workspace: drop anything, see what can be done with it. */
 export function Overview({ onSearch }: { onSearch: () => void }) {
   const [files, setFiles] = useState<File[]>([]);
@@ -40,6 +43,13 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
   const jobs = useJobs();
   const addFiles = useCallback((added: File[]) => setFiles((current) => [...current, ...added]), []);
   const [dragging, setDragging] = useState(false);
+  const [intro, setIntro] = useState(() => !introPlayed);
+  useEffect(() => {
+    introPlayed = true;
+    // Long enough for the glyphs to land and tremble a moment, then they fade to their idle drift.
+    const timer = setTimeout(() => setIntro(false), 2600);
+    return () => clearTimeout(timer);
+  }, []);
   // The word between brackets is highlighted; each language puts it where its grammar wants.
   const title = t("Que voulez-vous [faire] ?").split(/[[\]]/);
   const running = jobs.some((job) => job.state === "processing" || job.state === "queued") ? 1 : 0;
@@ -71,23 +81,26 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
   };
 
   return (
-    <div className="relative isolate mx-auto max-w-4xl px-4 py-10 sm:px-8 sm:py-16">
+    <div data-intro={intro || undefined} className="relative isolate mx-auto max-w-4xl px-4 py-10 sm:px-8 sm:py-16">
       <div aria-hidden="true" className="bg-grid absolute inset-x-0 -top-10 -z-20 h-[520px]" />
       <header className="relative mb-6 grid gap-5">
-        <Menacing active={dragging || running > 0} />
-        <p className="caption flex items-center gap-2">
+        <Menacing active={dragging || running > 0} intro={intro} />
+        <p className="rise caption flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-success shadow-[0_0_8px_var(--success)]" />
           {t("{count} outils · tout se passe dans votre navigateur", { count: OPERATIONS.length })}
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl sm:leading-[1.02]">
+        <h1 className="slam text-4xl font-semibold tracking-tight text-balance sm:text-6xl sm:leading-[1.02]">
           {title[0]}<span className="text-gradient">{title[1]}</span>{title[2]}
         </h1>
+        <div className="rise" style={{ ["--i" as string]: 1 }}>
         <ToolSearch formats={formats} onOpen={(operation, preset) => {
           setHandoffFiles(files, preset);
           rememberTool(operation.id);
         }} />
+        </div>
       </header>
 
+      <div className="rise" style={{ ["--i" as string]: 2 }}>
       <Dropzone
         onFiles={addFiles}
         onDraggingChange={setDragging}
@@ -95,7 +108,8 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
         title={files.length > 0 ? t("Ajouter des fichiers") : t("Choisir des fichiers")}
         hint={t("rohan propose quoi en faire")}
       />
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted-foreground" aria-label={t("Engagements")}>
+      </div>
+      <ul style={{ ["--i" as string]: 3 }} className="rise mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted-foreground" aria-label={t("Engagements")}>
         {PROMISES.map(([Icon, text]) => (
           <li key={text} className="flex items-center gap-1.5"><Icon className="size-3.5 text-success" /> {t(text)}</li>
         ))}
@@ -207,10 +221,10 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
       )}
 
       {files.length === 0 && featured.length > 0 && (
-        <section className="mt-12 grid gap-3" aria-label={recent.length > 0 ? t("Récents") : t("Populaires")}>
+        <section style={{ ["--i" as string]: 4 }} className="rise mt-12 grid gap-3" aria-label={recent.length > 0 ? t("Récents") : t("Populaires")}>
           <h2 className="caption">{recent.length > 0 ? t("Vos outils récents") : t("Les plus utilisés")}</h2>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {featured.map((operation) => <ToolCard key={operation.id} operation={operation} />)}
+          <div className="grid border-t sm:grid-cols-2 sm:gap-x-8">
+            {featured.map((operation, index) => <ToolRow key={operation.id} operation={operation} index={index} />)}
           </div>
         </section>
       )}
@@ -241,8 +255,8 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
-          {(filter === "all" ? OPERATIONS : operationsIn(filter)).map((operation) => <ToolCard key={operation.id} operation={operation} />)}
+        <div className="grid border-t sm:grid-cols-2 sm:gap-x-8">
+          {(filter === "all" ? OPERATIONS : operationsIn(filter)).map((operation, index) => <ToolRow key={operation.id} operation={operation} index={index} />)}
         </div>
       </section>
     </div>

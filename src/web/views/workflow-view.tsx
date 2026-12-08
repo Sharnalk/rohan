@@ -41,6 +41,7 @@ export function WorkflowsView() {
           <h1 className="text-xl font-semibold tracking-tight">{t("Chaînes d'outils")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("Enchaînez des outils (redimensionner, puis convertir, puis rassembler en PDF…) et enregistrez la chaîne pour la relancer sur d'autres fichiers. Enregistrées dans ce navigateur uniquement.")}
+            <a href={href({ page: "guide" })} className="ms-1 text-primary hover:underline">{t("Comment ça marche ?")}</a>
           </p>
         </div>
         <Button onClick={() => navigate({ page: "workflow", id: createWorkflow().id })}><Plus /> {t("Nouvelle")}</Button>
@@ -100,7 +101,7 @@ export function WorkflowView({ id }: { id: string }) {
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-8 sm:px-8">
       <header className="grid gap-2">
         <a href={href({ page: "workflows" })} className="caption hover:text-foreground">{t("Chaînes d'outils")}</a>
-        <Label htmlFor="workflow-name" className="sr-only">Nom</Label>
+        <Label htmlFor="workflow-name" className="sr-only">{t("Nom")}</Label>
         <Input id="workflow-name" value={workflow.name} onChange={(event) => update({ name: event.target.value })} className="h-10 text-lg font-semibold" />
       </header>
 
@@ -153,7 +154,7 @@ export function WorkflowView({ id }: { id: string }) {
 
       {workflow.steps.length > 0 && (
         <section className="grid gap-3" aria-label={t("Fichiers à traiter")}>
-          <h2 className="caption">Lancer</h2>
+          <h2 className="caption">{t("Lancer")}</h2>
           <Dropzone
             onFiles={(added) => setFiles((current) => [...current, ...added])}
             multiple

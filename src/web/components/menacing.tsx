@@ -7,21 +7,24 @@ const SPOTS = [
 ];
 
 /**
- * Menacing sound effects around a block. `active` makes them pop in and tremble (see .menacing in index.css);
- * otherwise they drift faintly. Decorative only: hidden from screen readers.
+ * Menacing sound effects around a block (see .menacing in index.css). `intro`: each glyph slams in, one after the
+ * other, behind focus lines; `active`: they pop in and tremble; otherwise they drift faintly. Decorative only.
  */
-export function Menacing({ active }: { active: boolean }) {
+export function Menacing({ active, intro }: { active: boolean; intro: boolean }) {
   return (
-    <div aria-hidden="true" data-menacing={active ? "on" : "off"} className="pointer-events-none absolute inset-0 -z-10 max-sm:hidden">
+    <div
+      aria-hidden="true"
+      data-menacing={active ? "on" : intro ? "intro" : "off"}
+      className="pointer-events-none absolute inset-0 -z-10 max-sm:hidden"
+    >
+      {intro && <div className="focus-lines" />}
       {SPOTS.map(({ size, tilt, delay, ...position }, index) => (
         <div
           key={index}
           className="menacing"
           style={{ ...position, fontSize: size, ["--tilt" as string]: `${tilt}deg`, ["--delay" as string]: `${delay}s` }}
         >
-          <span>ゴ</span>
-          <span>ゴ</span>
-          <span>ゴ</span>
+          {[0, 1, 2].map((glyph) => <span key={glyph} style={{ ["--i" as string]: glyph }}>ゴ</span>)}
         </div>
       ))}
     </div>

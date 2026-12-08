@@ -18,14 +18,15 @@ export type Route =
   | { page: "formats" }
   | { page: "workflows" }
   | { page: "workflow"; id: string }
+  | { page: "guide" }
   | { page: "tool"; id: string }
   | { page: "activity" }
   | { page: "settings" };
 
 /** Words of the addresses: French ones are already indexed; the other languages share English ones. */
 const PATHS = {
-  fr: { category: "categorie", format: "format", formats: "formats", workflows: "chaines", workflow: "chaine", activity: "activite", settings: "parametres" },
-  other: { category: "category", format: "format", formats: "formats", workflows: "workflows", workflow: "workflow", activity: "activity", settings: "settings" },
+  fr: { category: "categorie", format: "format", formats: "formats", workflows: "chaines", workflow: "chaine", guide: "guide-chaines", activity: "activite", settings: "parametres" },
+  other: { category: "category", format: "format", formats: "formats", workflows: "workflows", workflow: "workflow", guide: "workflow-guide", activity: "activity", settings: "settings" },
 };
 const pathsOf = (target: Locale) => (target === SOURCE_LOCALE ? PATHS.fr : PATHS.other);
 
@@ -40,6 +41,7 @@ export function parseRoute(fullPath: string): Route {
   if (first === words.format && second && formatsIn().includes(second)) return { page: "format", format: second };
   if (first === words.formats) return { page: "formats" };
   if (first === words.workflows) return { page: "workflows" };
+  if (first === words.guide) return { page: "guide" };
   if (first === words.workflow && second) return { page: "workflow", id: second };
   if (first === words.activity) return { page: "activity" };
   if (first === words.settings) return { page: "settings" };
