@@ -2,6 +2,7 @@ import { Activity, FileType, Languages, Workflow, Moon, Search, Settings, Sun } 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, getOperation } from "../operations/registry";
 import { Brand, CATEGORY_ICONS } from "./components/brand";
@@ -131,24 +132,42 @@ export function App() {
 }
 
 /** The languages of the website: switching reloads the same page in the other language. */
+/** The language picker: square menu, each language with its code; choosing one reloads the page in it. */
 function LocaleSelect({ route }: { route: Route }) {
   return (
-    <label className="relative flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
-      <Languages className="size-4" />
-      <span className="font-mono text-xs uppercase max-sm:sr-only">{locale()}</span>
-      <select
+    <Select
+      value={locale()}
+      onValueChange={(value) => {
+        const target = value as Locale;
+        saveLocale(target);
+        window.location.assign(href(route, target));
+      }}
+    >
+      <SelectTrigger
         aria-label={t("Langue")}
-        value={locale()}
-        onChange={(event) => {
-          const target = event.target.value as Locale;
-          saveLocale(target);
-          window.location.assign(href(route, target));
-        }}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        size="sm"
+        className="gap-1.5 rounded-md border-0 bg-transparent px-2 text-[13px] text-muted-foreground shadow-none hover:text-foreground dark:bg-transparent dark:hover:bg-transparent"
       >
-        {LOCALES.map((code) => <option key={code} value={code} lang={code}>{LOCALE_NAMES[code]}</option>)}
-      </select>
-    </label>
+        <Languages className="size-4" />
+        <SelectValue><span className="font-mono text-xs uppercase max-sm:sr-only">{locale()}</span></SelectValue>
+      </SelectTrigger>
+      <SelectContent position="popper" align="end" className="min-w-48 rounded-none border border-border p-0 shadow-xl ring-0">
+        <SelectGroup>
+          <SelectLabel className="caption border-b px-3 py-2">{t("Langue")}</SelectLabel>
+          {LOCALES.map((code) => (
+            <SelectItem
+              key={code}
+              value={code}
+              lang={code}
+              className="rounded-none border-s-2 border-transparent py-2 ps-3 pe-8 data-[state=checked]:border-primary data-[state=checked]:bg-primary/8 data-[state=checked]:text-primary"
+            >
+              <span className="grid w-7 place-items-center border font-mono text-[10px] leading-5 uppercase">{code}</span>
+              {LOCALE_NAMES[code]}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }
 

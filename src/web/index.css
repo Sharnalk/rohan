@@ -231,22 +231,27 @@
 [data-menacing="intro"] .menacing > span {
   animation: menace-land 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) calc(var(--delay) + var(--i) * 0.08s) both;
 }
-/* Hovering the hat (the logo) lights the glyphs up and swells them one by one, from the bottom one up. */
+/* Hovering the hat (the logo): the glyphs light up and loop as in the anime: each one swells in, rises and fades,
+   from the bottom one up, again and again. */
 :root:has(.brand:hover) .menacing {
-  opacity: 0.95;
+  opacity: 1;
+  color: color-mix(in oklch, var(--primary) 70%, var(--gold));
   text-shadow: 3px 3px 0 color-mix(in oklch, var(--gold) 70%, transparent);
+  animation: none;
 }
 :root:has(.brand:hover) .menacing > span {
-  animation: menace-swell 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) calc((var(--n) - 1 - var(--i)) * 0.07s) both;
+  animation: menace-loop 1.6s ease-in-out calc((var(--n) - 1 - var(--i)) * 0.12s) infinite;
+}
+@keyframes menace-loop {
+  0% { opacity: 0; scale: 0.7; translate: 0 0.25em; }
+  25% { opacity: 1; scale: 1.15; translate: 0 0; }
+  45% { scale: 1; }
+  80% { opacity: 1; translate: 0 -0.2em; }
+  100% { opacity: 0; scale: 1; translate: 0 -0.4em; }
 }
 @keyframes menace-land {
   from { opacity: 0; scale: 2; translate: 0.3em -0.25em; filter: blur(4px); }
   to { opacity: 1; scale: 1; translate: 0 0; filter: none; }
-}
-@keyframes menace-swell {
-  0% { scale: 1; color: transparent; }
-  45% { scale: 1.35; }
-  100% { scale: 1; color: color-mix(in oklch, var(--primary) 70%, var(--gold)); }
 }
 /* Manga focus lines: thin rays toward the title, flashed once during the opening. */
 .focus-lines {
