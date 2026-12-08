@@ -20,26 +20,17 @@ export const CATEGORY_ACCENTS: Record<Category, string> = {
   archives: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
 };
 
-/** "rohan", with Heaven's Door's hat on the "o" (same line art as the extension icon). */
+/** The logo: Heaven's Door's hat alone (same line art as the extension icon); the name stays for screen readers. */
 export function Brand() {
   return (
-    <span dir="ltr" className="inline-flex items-baseline text-[17px] font-semibold tracking-tight">
-      r
-      <span className="relative inline-block">
-        o
-        <svg
-          className="absolute -top-[7px] left-1/2 h-[9px] w-[15px] -translate-x-1/2 fill-none stroke-current"
-          viewBox="0 0 24 16"
-          strokeWidth={1.6}
-          aria-hidden="true"
-        >
-          <ellipse cx="12" cy="13" rx="11" ry="2.5" />
-          <path d="M6 3 7 13M18 3l-1 10" />
-          <ellipse cx="12" cy="3" rx="6" ry="1.6" />
-          <path d="M10 4.6v8.9M14 4.6v8.9M6.5 8.2a5.6 1.4 0 0 0 11 0" />
-        </svg>
-      </span>
-      han
+    <span className="inline-flex items-center">
+      <svg className="h-[22px] w-[34px] fill-none stroke-current" viewBox="0 0 24 16" strokeWidth={1.3} strokeLinejoin="round" aria-hidden="true">
+        <ellipse cx="12" cy="13" rx="11" ry="2.5" />
+        <path d="M6 3 7 13M18 3l-1 10" />
+        <ellipse cx="12" cy="3" rx="6" ry="1.6" />
+        <path d="M10 4.6v8.9M14 4.6v8.9M6.5 8.2a5.6 1.4 0 0 0 11 0" />
+      </svg>
+      <span className="sr-only">rohan</span>
     </span>
   );
 }

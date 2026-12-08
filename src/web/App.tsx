@@ -73,7 +73,7 @@ export function App() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur sm:px-6">
-        <a href={href({ page: "overview" })} className="mr-2 flex items-center gap-2">
+        <a href={href({ page: "overview" })} className="brand mr-2 flex items-center rounded-md p-1 transition-colors hover:text-primary">
           <Brand />
         </a>
         <nav className="flex flex-1 items-center gap-0.5" aria-label={t("Navigation")}>

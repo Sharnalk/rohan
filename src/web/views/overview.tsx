@@ -46,8 +46,8 @@ export function Overview({ onSearch }: { onSearch: () => void }) {
   const [intro, setIntro] = useState(() => !introPlayed);
   useEffect(() => {
     introPlayed = true;
-    // Long enough for the glyphs to land and tremble a moment, then they fade to their idle drift.
-    const timer = setTimeout(() => setIntro(false), 2600);
+    // Long enough for the glyphs to land, then they fade to their idle drift.
+    const timer = setTimeout(() => setIntro(false), 1500);
     return () => clearTimeout(timer);
   }, []);
   // The word between brackets is highlighted; each language puts it where its grammar wants.

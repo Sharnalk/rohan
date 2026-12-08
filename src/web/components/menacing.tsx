@@ -1,4 +1,4 @@
-/** Where the ゴゴゴ groups sit around their parent (relative positioning needed), in percent and degrees. */
+/** Where the groups of glyphs sit around their parent (relative positioning needed), in percent and degrees. */
 const SPOTS = [
   { top: "-6%", left: "-11%", size: 44, tilt: -12, delay: 0 },
   { top: "52%", left: "-7%", size: 28, tilt: 8, delay: 0.12 },
@@ -6,9 +6,13 @@ const SPOTS = [
   { top: "50%", right: "-12%", size: 34, tilt: -6, delay: 0.18 },
 ];
 
+/** Manga sound effects, one drawn at random for each page load: menace, rumble, rush of blows, "useless", breath, spin. */
+const SOUNDS = ["ゴゴゴ", "ドドド", "オラオラ", "無駄無駄", "コォォォ", "回転回転"];
+const SOUND = [...SOUNDS[Math.floor(Math.random() * SOUNDS.length)]!];
+
 /**
- * Menacing sound effects around a block (see .menacing in index.css). `intro`: each glyph slams in, one after the
- * other, behind focus lines; `active`: they pop in and tremble; otherwise they drift faintly. Decorative only.
+ * Sound effects around a block (see .menacing in index.css). `intro`: each glyph lands in turn, behind focus lines;
+ * `active`: they pop in; otherwise they drift faintly. Hovering the logo lights them up. Decorative only.
  */
 export function Menacing({ active, intro }: { active: boolean; intro: boolean }) {
   return (
@@ -22,9 +26,9 @@ export function Menacing({ active, intro }: { active: boolean; intro: boolean })
         <div
           key={index}
           className="menacing"
-          style={{ ...position, fontSize: size, ["--tilt" as string]: `${tilt}deg`, ["--delay" as string]: `${delay}s` }}
+          style={{ ...position, fontSize: size * Math.min(1, 3 / SOUND.length), ["--tilt" as string]: `${tilt}deg`, ["--delay" as string]: `${delay}s`, ["--n" as string]: SOUND.length }}
         >
-          {[0, 1, 2].map((glyph) => <span key={glyph} style={{ ["--i" as string]: glyph }}>ゴ</span>)}
+          {SOUND.map((glyph, order) => <span key={order} style={{ ["--i" as string]: order }}>{glyph}</span>)}
         </div>
       ))}
     </div>
