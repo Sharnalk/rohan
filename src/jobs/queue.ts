@@ -3,6 +3,7 @@ import { acceptsFormat } from "../operations/registry";
 import { type FileOperation, OperationError, type Options, type OutputFile } from "../operations/types";
 import { getSettings } from "../settings";
 import { runInWorker } from "./run-in-worker";
+import { t } from "../i18n";
 
 /**
  * The job queue shared by every tool: batches, progress, cancellation, results.
@@ -171,7 +172,7 @@ export function describeError(error: unknown): string {
   if (error instanceof OperationError) return error.message;
   console.error(error);
   const message = error instanceof Error ? error.message : String(error);
-  return message ? `Erreur inattendue : ${message}` : "Erreur inattendue.";
+  return message ? `${t("Erreur inattendue :")} ${message}` : t("Erreur inattendue.");
 }
 
 export async function executeOperation(
@@ -193,17 +194,17 @@ export async function executeOperation(
  * required options, and the operation's own checks. Returns the problem, or undefined when ready.
  */
 export async function checkJob(operation: FileOperation, files: File[], options: Options): Promise<string | undefined> {
-  if (files.length === 0) return "Ajoutez un fichier.";
+  if (files.length === 0) return t("Ajoutez un fichier.");
   if (operation.minFiles && files.length < operation.minFiles) return `Ajoutez au moins ${operation.minFiles} fichiers.`;
   if (operation.maxFiles && files.length > operation.maxFiles) {
-    return operation.maxFiles === 1 ? "Cet outil prend un fichier à la fois." : `Cet outil prend ${operation.maxFiles} fichiers au maximum.`;
+    return operation.maxFiles === 1 ? t("Cet outil prend un fichier à la fois.") : t("Cet outil prend {count} fichiers au maximum.", { count: operation.maxFiles });
   }
   for (const file of files) {
     const { format } = await detectFile(file);
     if (!acceptsFormat(operation, format)) return `${file.name} is a ${format.toUpperCase()} file: this tool takes ${operation.inputs.join(", ").toUpperCase()}.`;
   }
   for (const field of operation.fields) {
-    if (field.kind === "file" && field.required && !(options[field.key] instanceof File)) return `Choisissez : ${field.label.toLowerCase()}.`;
+    if (field.kind === "file" && field.required && !(options[field.key] instanceof File)) return t("Choisissez : {field}.", { field: field.label.toLowerCase() });
   }
   return operation.validate?.(files, options);
 }

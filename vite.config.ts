@@ -4,7 +4,8 @@ import { dirname, join, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { createServer, defineConfig, type Plugin } from "vite";
-import { CATEGORY_SLUGS, toolSlug } from "./src/operations/slugs";
+import { LOCALES, RTL_LOCALES } from "./src/i18n-locales.ts";
+import type { Route } from "./src/web/router";
 
 /**
  * Two separate builds from the same sources:
@@ -43,42 +44,52 @@ function pages(): Plugin {
     name: "pages",
     apply: "build",
     async writeBundle({ dir = "" }) {
-      // The tool list imports browser modules (`?url` assets…): Vite's own loader runs it, as it would in the page.
-      const loader = await createServer({
-        configFile: false,
-        resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
-        server: { middlewareMode: true, hmr: false, ws: false },
-        appType: "custom",
-        logLevel: "error",
-      });
-      const { CATEGORIES, OPERATIONS } = (await loader.ssrLoadModule("/src/operations/registry.ts")) as typeof import("./src/operations/registry");
-      const { HOME_DESCRIPTION, HOME_TITLE, toolDescription, toolTitle } = (await loader.ssrLoadModule("/src/web/seo.ts")) as typeof import("./src/web/seo");
-      await loader.close();
-
       const template = readFileSync(join(dir, "index.html"), "utf8");
-      const write = (path: string, title: string, description: string) => {
-        const url = `${SITE}${path}`;
-        const head = [
-          `<link rel="canonical" href="${url}" />`,
-          `<meta property="og:title" content="${escapeHtml(title)}" />`,
-          `<meta property="og:description" content="${escapeHtml(description)}" />`,
-          `<meta property="og:url" content="${url}" />`,
-          `<meta property="og:type" content="website" />`,
-        ].join("\n    ");
-        const html = template
-          .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-          .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${escapeHtml(description)}"`)
-          .replace("</head>", `    ${head}\n  </head>`);
-        const file = join(dir, path, "index.html");
-        mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, html);
-        return url;
-      };
+      const urls: string[] = [];
+      for (const target of LOCALES) {
+        // The tool list imports browser modules (`?url` assets…): Vite's own loader runs it, as it would in the page.
+        // A fresh loader per language: the catalog is translated in place (src/i18n.ts).
+        const loader = await createServer({
+          configFile: false,
+          resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
+          server: { middlewareMode: true, hmr: false, ws: false },
+          appType: "custom",
+          logLevel: "error",
+        });
+        const { startLocale } = (await loader.ssrLoadModule("/src/i18n.ts")) as typeof import("./src/i18n");
+        await startLocale(target);
+        const { CATEGORIES, OPERATIONS } = (await loader.ssrLoadModule("/src/operations/registry.ts")) as typeof import("./src/operations/registry");
+        const seo = (await loader.ssrLoadModule("/src/web/seo.ts")) as typeof import("./src/web/seo");
+        const { href } = (await loader.ssrLoadModule("/src/web/router.ts")) as typeof import("./src/web/router");
+        await loader.close();
 
-      const urls = [write("/", HOME_TITLE, HOME_DESCRIPTION)];
-      for (const operation of OPERATIONS) urls.push(write(`/${toolSlug(operation.id)}`, toolTitle(operation), toolDescription(operation)));
-      for (const category of CATEGORIES) {
-        urls.push(write(`/categorie/${CATEGORY_SLUGS[category.id]}`, `${category.name} · rohan`, category.description));
+        const write = (route: Route, title: string, description: string) => {
+          const path = href(route, target);
+          const url = `${SITE}${path}`;
+          const head = [
+            `<link rel="canonical" href="${url}" />`,
+            // The same page in every language, for search engines; the French one is the default.
+            ...LOCALES.map((other) => `<link rel="alternate" hreflang="${other}" href="${SITE}${href(route, other)}" />`),
+            `<link rel="alternate" hreflang="x-default" href="${SITE}${href(route, "fr")}" />`,
+            `<meta property="og:title" content="${escapeHtml(title)}" />`,
+            `<meta property="og:description" content="${escapeHtml(description)}" />`,
+            `<meta property="og:url" content="${url}" />`,
+            `<meta property="og:type" content="website" />`,
+          ].join("\n    ");
+          const html = template
+            .replace(/<html lang="[^"]*">/, `<html lang="${target}" dir="${RTL_LOCALES.includes(target) ? "rtl" : "ltr"}">`)
+            .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
+            .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${escapeHtml(description)}"`)
+            .replace("</head>", `    ${head}\n  </head>`);
+          const file = join(dir, path, "index.html");
+          mkdirSync(dirname(file), { recursive: true });
+          writeFileSync(file, html);
+          urls.push(url);
+        };
+
+        write({ page: "overview" }, seo.homeTitle(), seo.homeDescription());
+        for (const operation of OPERATIONS) write({ page: "tool", id: operation.id }, seo.toolTitle(operation), seo.toolDescription(operation));
+        for (const category of CATEGORIES) write({ page: "category", category: category.id }, `${category.name} · rohan`, category.description);
       }
       writeFileSync(
         join(dir, "sitemap.xml"),

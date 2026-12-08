@@ -7,6 +7,7 @@ import { OPERATIONS } from "../../operations/registry";
 import { updateSettings } from "../../settings";
 import { allowAnalytics, analyticsAllowed, analyticsEnabled } from "../analytics";
 import { useServerStatus, useSettings } from "../state";
+import { t } from "../../i18n";
 
 export function SettingsView() {
   const settings = useSettings();
@@ -18,49 +19,43 @@ export function SettingsView() {
   return (
     <div className="mx-auto grid max-w-3xl gap-8 px-4 py-8 sm:px-8">
       <header>
-        <h1 className="text-xl font-semibold tracking-tight">Paramètres et confidentialité</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Enregistrés dans ce navigateur uniquement.</p>
+        <h1 className="text-xl font-semibold tracking-tight">{t("Paramètres et confidentialité")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("Enregistrés dans ce navigateur uniquement.")}</p>
       </header>
 
       <section className="grid gap-3 rounded-lg border bg-card p-4">
-        <h2 className="flex items-center gap-2 text-sm font-medium"><Cpu className="size-4" /> Dans votre navigateur · {localCount} outils</h2>
+        <h2 className="flex items-center gap-2 text-sm font-medium"><Cpu className="size-4" /> {t("Dans votre navigateur")} · {t("{count} outils", { count: localCount })}</h2>
         <p className="text-sm text-muted-foreground">
-          Ces outils lisent vos fichiers sur cet appareil, avec pdf.js, pdf-lib, FFmpeg (WebAssembly), Tesseract, les codecs d'image du
-          navigateur et Web Crypto. Les fichiers ne le quittent jamais : aucun envoi, aucun compte.
+          {t("Ces outils lisent vos fichiers sur cet appareil, avec pdf.js, pdf-lib, FFmpeg (WebAssembly), Tesseract, les codecs d'image du navigateur et Web Crypto. Les fichiers ne le quittent jamais : aucun envoi, aucun compte.")}
         </p>
       </section>
 
       <section className="grid gap-4 rounded-lg border bg-card p-4">
-        <h2 className="flex items-center gap-2 text-sm font-medium"><Server className="size-4" /> Sur le serveur rohan · {serverTools.length} outils</h2>
+        <h2 className="flex items-center gap-2 text-sm font-medium"><Server className="size-4" /> {t("Sur le serveur rohan")} · {t("{count} outils", { count: serverTools.length })}</h2>
         <p className="text-sm text-muted-foreground">
-          {serverTools.map((operation) => operation.name).join(", ")} ont besoin de logiciels installés. Pour ceux-là, le fichier est envoyé
-          au serveur rohan de ce site, traité dans un dossier temporaire supprimé aussitôt après, et jamais journalisé.
+          {t("{tools} ont besoin de logiciels installés. Pour ceux-là, le fichier est envoyé au serveur rohan de ce site, traité dans un dossier temporaire supprimé aussitôt après, et jamais journalisé.", { tools: serverTools.map((operation) => operation.name).join(", ") })}
         </p>
         <p className="caption">
-          Serveur : {server === undefined ? "vérification…" : server.available ? `disponible · ${server.operations.length} moteurs` : "indisponible sur ce site"}
+          {t("Serveur :")} {server === undefined ? t("vérification…") : server.available ? t("disponible · {count} moteurs", { count: server.operations.length }) : t("indisponible sur ce site")}
         </p>
         <div className="flex items-start gap-3">
           <Switch id="settings-server" checked={settings.allowServer} onCheckedChange={(checked) => updateSettings({ allowServer: checked })} className="mt-0.5" />
-          <Label htmlFor="settings-server" className="leading-snug">Autoriser ces outils à envoyer des fichiers au serveur</Label>
+          <Label htmlFor="settings-server" className="leading-snug">{t("Autoriser ces outils à envoyer des fichiers au serveur")}</Label>
         </div>
       </section>
 
       <section className="grid gap-3 rounded-lg border bg-card p-4">
-        <h2 className="flex items-center gap-2 text-sm font-medium"><ShieldCheck className="size-4" /> Signatures</h2>
+        <h2 className="flex items-center gap-2 text-sm font-medium"><ShieldCheck className="size-4" /> {t("Signatures")}</h2>
         <p className="text-sm text-muted-foreground">
-          « Ajouter du texte, une image ou une signature » place une image de signature : elle n'a pas de valeur juridique à elle seule.
-          « Signer avec un certificat » crée une signature électronique PAdES avec votre propre certificat : les lecteurs peuvent vérifier
-          qui a signé et que le PDF n'a pas changé. Sa valeur juridique dépend de votre certificat (pour une signature qualifiée eIDAS, le
-          certificat doit être qualifié et sa clé conservée sur un dispositif qualifié, comme une carte à puce), pas de rohan.
+          {t("« Ajouter du texte, une image ou une signature » place une image de signature : elle n'a pas de valeur juridique à elle seule. « Signer avec un certificat » crée une signature électronique PAdES avec votre propre certificat : les lecteurs peuvent vérifier qui a signé et que le PDF n'a pas changé. Sa valeur juridique dépend de votre certificat (pour une signature qualifiée eIDAS, le certificat doit être qualifié et sa clé conservée sur un dispositif qualifié, comme une carte à puce), pas de rohan.")}
         </p>
       </section>
 
       {analyticsEnabled && (
         <section className="grid gap-4 rounded-lg border bg-card p-4">
-          <h2 className="flex items-center gap-2 text-sm font-medium"><ChartColumn className="size-4" /> Audience</h2>
+          <h2 className="flex items-center gap-2 text-sm font-medium"><ChartColumn className="size-4" /> {t("Audience")}</h2>
           <p className="text-sm text-muted-foreground">
-            Ce site compte ses visites et les outils utilisés (l'outil et le nombre de fichiers), avec son propre serveur Umami : aucun
-            cookie, aucun nom ni contenu de fichier, rien quand votre navigateur demande à ne pas être suivi.
+            {t("Ce site compte ses visites et les outils utilisés (l'outil et le nombre de fichiers), avec son propre serveur Umami : aucun cookie, aucun nom ni contenu de fichier, rien quand votre navigateur demande à ne pas être suivi.")}
           </p>
           <div className="flex items-start gap-3">
             <Switch
@@ -72,14 +67,14 @@ export function SettingsView() {
               }}
               className="mt-0.5"
             />
-            <Label htmlFor="settings-analytics" className="leading-snug">Compter mes visites</Label>
+            <Label htmlFor="settings-analytics" className="leading-snug">{t("Compter mes visites")}</Label>
           </div>
         </section>
       )}
 
       <section className="grid gap-3 rounded-lg border bg-card p-4">
-        <h2 className="text-sm font-medium">Historique</h2>
-        <p className="text-sm text-muted-foreground">rohan retient les outils utilisés récemment, pour la recherche.</p>
+        <h2 className="text-sm font-medium">{t("Historique")}</h2>
+        <p className="text-sm text-muted-foreground">{t("rohan retient les outils utilisés récemment, pour la recherche.")}</p>
         <div>
           <Button
             variant="outline"
@@ -92,7 +87,7 @@ export function SettingsView() {
               }
             }}
           >
-            Oublier les outils récents
+            {t("Oublier les outils récents")}
           </Button>
         </div>
       </section>

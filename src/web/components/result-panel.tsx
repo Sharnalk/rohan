@@ -10,6 +10,7 @@ import type { FileOperation } from "../../operations/types";
 import { navigate } from "../router";
 import { saveBlob, setHandoffFiles } from "../state";
 import { previewKind, ResultPreview } from "./result-preview";
+import { t } from "../../i18n";
 
 /** The jobs of the last click on Run, once they are all finished and at least one succeeded. */
 export function lastResult(jobs: Job[]): Job[] {
@@ -46,33 +47,33 @@ export function ResultPanel({ jobs, onRestart }: { jobs: Job[]; onRestart?: () =
   };
 
   return (
-    <section ref={ref} aria-label="Résultat" className="grid gap-4 rounded-xl border border-success/30 bg-success/5 p-4 sm:p-5">
+    <section ref={ref} aria-label={t("Résultat")} className="grid gap-4 rounded-xl border border-success/30 bg-success/5 p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <CircleCheck className="mt-0.5 size-6 shrink-0 text-success" />
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold tracking-tight">C'est prêt</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{t("C'est prêt")}</h2>
           <p className="truncate text-sm text-muted-foreground">
-            {single ? <span className="font-mono">{single.name}</span> : `${outputs.length} fichiers`} · {formatBytes(total)}
+            {single ? <span className="font-mono">{single.name}</span> : t("{count} fichiers", { count: outputs.length })} · {formatBytes(total)}
           </p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="lg" onClick={() => void download()} disabled={zipping} className="max-sm:flex-1">
-          {zipping ? <LoaderCircle className="animate-spin" /> : <Download />} {single ? "Télécharger" : "Tout télécharger (.zip)"}
+          {zipping ? <LoaderCircle className="animate-spin" /> : <Download />} {single ? t("Télécharger") : t("Tout télécharger (.zip)")}
         </Button>
         {onRestart && (
           <Button size="lg" variant="outline" onClick={onRestart} className="max-sm:flex-1">
-            <RotateCcw /> Autres fichiers
+            <RotateCcw /> {t("Autres fichiers")}
           </Button>
         )}
       </div>
       {!single && (
-        <ul className="max-h-60 divide-y overflow-y-auto rounded-lg border bg-background" aria-label="Fichiers produits">
+        <ul className="max-h-60 divide-y overflow-y-auto rounded-lg border bg-background" aria-label={t("Fichiers produits")}>
           {outputs.map((output, index) => (
             <li key={`${output.name}-${index}`} className="flex items-center gap-2 py-1 pr-1 pl-3">
               <span className="min-w-0 flex-1 truncate font-mono text-xs">{output.name}</span>
               <span className="caption shrink-0">{formatBytes(output.blob.size)}</span>
-              <Button variant="ghost" size="icon-sm" onClick={() => saveBlob(output.blob, output.name)} aria-label={`Télécharger ${output.name}`}>
+              <Button variant="ghost" size="icon-sm" onClick={() => saveBlob(output.blob, output.name)} aria-label={t("Télécharger {name}", { name: output.name })}>
                 <Download />
               </Button>
             </li>
@@ -86,7 +87,7 @@ export function ResultPanel({ jobs, onRestart }: { jobs: Job[]; onRestart?: () =
       )}
       {next.length > 0 && (
         <div className="grid gap-2">
-          <p className="caption">Continuer avec ce résultat</p>
+          <p className="caption">{t("Continuer avec ce résultat")}</p>
           <div className="flex flex-wrap gap-2">
             {next.map((operation) => (
               <Button key={operation.id} variant="outline" size="sm" onClick={() => continueWith(operation)}>{operation.name}</Button>

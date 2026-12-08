@@ -9,13 +9,15 @@ import { zipFiles } from "../../operations/archives/zip";
 import type { OutputFile } from "../../operations/types";
 import { saveBlob } from "../state";
 import { previewKind, ResultPreview } from "./result-preview";
+import { msg, t } from "../../i18n";
 
-const STATE_LABEL: Record<Job["state"], string> = {
-  queued: "En attente",
-  processing: "En cours",
-  completed: "Terminé",
-  failed: "Échec",
-  cancelled: "Annulé",
+/** Translated where shown. */
+export const STATE_LABEL: Record<Job["state"], string> = {
+  queued: msg("En attente"),
+  processing: msg("En cours"),
+  completed: msg("Terminé"),
+  failed: msg("Échec"),
+  cancelled: msg("Annulé"),
 };
 
 function StateIcon({ state }: { state: Job["state"] }) {
@@ -45,10 +47,11 @@ export function JobList({ jobs, showOperation = false }: { jobs: Job[]; showOper
 
   if (jobs.length === 0) return null;
   return (
-    <section aria-label="Tâches" className="grid gap-2">
+    <section aria-label={t("Tâches")} className="grid gap-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="caption">
-          {jobs.length} tâche{jobs.length === 1 ? "" : "s"} · {finished.length} terminée{finished.length === 1 ? "" : "s"}
+          {jobs.length === 1 ? t("1 tâche") : t("{count} tâches", { count: jobs.length })} ·{" "}
+          {finished.length === 1 ? t("1 terminée") : t("{count} terminées", { count: finished.length })}
         </h2>
         {allOutputs.length > 1 && (
           <Button
@@ -64,7 +67,7 @@ export function JobList({ jobs, showOperation = false }: { jobs: Job[]; showOper
               }
             }}
           >
-            {zipping ? <LoaderCircle className="animate-spin" /> : <Download />} Tous les résultats (.zip)
+            {zipping ? <LoaderCircle className="animate-spin" /> : <Download />} {t("Tous les résultats (.zip)")}
           </Button>
         )}
       </div>
@@ -85,7 +88,7 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
     if (single && previewKind(single.name) === "text") setPreviewed(single);
   }, [single]);
   const active = job.state === "queued" || job.state === "processing";
-  const inputs = job.inputNames.length === 1 ? job.inputNames[0] : `${job.inputNames.length} fichiers`;
+  const inputs = job.inputNames.length === 1 ? job.inputNames[0] : t("{count} fichiers", { count: job.inputNames.length });
 
   return (
     <li className="rounded-lg border bg-card" aria-live={active ? "polite" : undefined}>
@@ -97,21 +100,21 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
             {inputs}
           </p>
           <p className={cn("caption truncate", job.state === "failed" && "text-destructive! normal-case tracking-normal")}>
-            {job.state === "failed" ? job.error : job.label ?? STATE_LABEL[job.state]}
+            {job.state === "failed" ? t(job.error ?? "") : t(job.label ?? STATE_LABEL[job.state])}
             {job.state === "completed" && ` · ${duration(job)}`}
             {job.runtime === "server" && (
               <span className="ml-1 inline-flex items-center gap-1 align-middle">
-                · <Server className="size-3" /> serveur
+                · <Server className="size-3" /> {t("serveur")}
               </span>
             )}
           </p>
         </div>
         {active ? (
           <Button variant="ghost" size="sm" onClick={() => jobQueue.cancel(job.id)}>
-            <Square /> Annuler
+            <Square /> {t("Annuler")}
           </Button>
         ) : (
-          <Button variant="ghost" size="icon-sm" onClick={() => jobQueue.remove(job.id)} aria-label="Retirer de la liste">
+          <Button variant="ghost" size="icon-sm" onClick={() => jobQueue.remove(job.id)} aria-label={t("Retirer de la liste")}>
             <X />
           </Button>
         )}
@@ -139,13 +142,13 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setPreviewed(previewed === output ? undefined : output)}
-                    aria-label={previewed === output ? `Masquer l'aperçu de ${output.name}` : `Aperçu de ${output.name}`}
+                    aria-label={previewed === output ? t("Masquer l'aperçu de {name}", { name: output.name }) : t("Aperçu de {name}", { name: output.name })}
                     aria-pressed={previewed === output}
                   >
                     {previewed === output ? <EyeOff /> : <Eye />}
                   </Button>
                 )}
-                <Button variant="ghost" size="icon-sm" onClick={() => saveBlob(output.blob, output.name)} aria-label={`Télécharger ${output.name}`}>
+                <Button variant="ghost" size="icon-sm" onClick={() => saveBlob(output.blob, output.name)} aria-label={t("Télécharger {name}", { name: output.name })}>
                   <Download />
                 </Button>
               </li>
@@ -159,7 +162,7 @@ function JobRow({ job, showOperation }: { job: Job; showOperation: boolean }) {
           {job.outputs.length > 1 && (
             <div className="flex justify-end border-t px-3 py-2">
               <Button size="sm" variant="secondary" onClick={() => void downloadAsZip(job.outputs, `${job.operationId}-results.zip`)}>
-                <Download /> Télécharger les {job.outputs.length} fichiers (.zip)
+                <Download /> {t("Télécharger les {count} fichiers (.zip)", { count: job.outputs.length })}
               </Button>
             </div>
           )}

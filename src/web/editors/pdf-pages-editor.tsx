@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { openPdfFile, renderPage } from "../../pdf/render-page";
 import type { EditorProps } from ".";
+import { t } from "../../i18n";
 
 interface PageItem {
   page: number; // 1-based, in the original PDF
@@ -68,15 +69,15 @@ export function PdfPagesEditor({ files, setOption }: EditorProps) {
     });
 
   if (error) return <p className="text-sm text-destructive">{error}</p>;
-  if (items.length === 0) return <p className="caption">Lecture des pages…</p>;
+  if (items.length === 0) return <p className="caption">{t("Lecture des pages…")}</p>;
   const kept = items.filter((item) => !item.deleted).length;
 
   return (
     <div className="grid gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="caption">Pages · glissez pour réordonner</h2>
+        <h2 className="caption">{t("Pages · glissez pour réordonner")}</h2>
         <span className="caption">
-          {kept} sur {items.length} gardées
+          {t("{kept} sur {total} gardées", { kept, total: items.length })}
         </span>
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-3">
@@ -112,7 +113,7 @@ export function PdfPagesEditor({ files, setOption }: EditorProps) {
               {thumbnails[item.page - 1] ? (
                 <img
                   src={thumbnails[item.page - 1]}
-                  alt={`Page ${item.page}`}
+                  alt={t("Page {number}", { number: item.page })}
                   className="max-h-full max-w-full shadow-sm transition-transform"
                   style={{ transform: `rotate(${item.rotation}deg)` }}
                   draggable={false}
@@ -124,10 +125,10 @@ export function PdfPagesEditor({ files, setOption }: EditorProps) {
             <div className="flex items-center justify-between">
               <span className="caption tabular-nums">p. {item.page}{item.rotation ? ` · ${item.rotation}°` : ""}</span>
               <span className="flex">
-                <Button variant="ghost" size="icon-xs" onClick={() => move(index, index - 1)} aria-label={`Déplacer la page ${item.page} vers la gauche`}><ChevronLeft /></Button>
-                <Button variant="ghost" size="icon-xs" onClick={() => move(index, index + 1)} aria-label={`Déplacer la page ${item.page} vers la droite`}><ChevronRight /></Button>
-                <Button variant="ghost" size="icon-xs" onClick={() => update(index, { rotation: (item.rotation + 90) % 360 })} aria-label={`Faire pivoter la page ${item.page}`}><RotateCw /></Button>
-                <Button variant="ghost" size="icon-xs" onClick={() => update(index, { deleted: !item.deleted })} aria-label={item.deleted ? `Garder la page ${item.page}` : `Supprimer la page ${item.page}`}>
+                <Button variant="ghost" size="icon-xs" onClick={() => move(index, index - 1)} aria-label={t("Déplacer la page {number} vers la gauche", { number: item.page })}><ChevronLeft /></Button>
+                <Button variant="ghost" size="icon-xs" onClick={() => move(index, index + 1)} aria-label={t("Déplacer la page {number} vers la droite", { number: item.page })}><ChevronRight /></Button>
+                <Button variant="ghost" size="icon-xs" onClick={() => update(index, { rotation: (item.rotation + 90) % 360 })} aria-label={t("Faire pivoter la page {number}", { number: item.page })}><RotateCw /></Button>
+                <Button variant="ghost" size="icon-xs" onClick={() => update(index, { deleted: !item.deleted })} aria-label={item.deleted ? t("Garder la page {number}", { number: item.page }) : t("Supprimer la page {number}", { number: item.page })}>
                   {item.deleted ? <Undo2 /> : <Trash />}
                 </Button>
               </span>

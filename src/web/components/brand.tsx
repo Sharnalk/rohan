@@ -23,7 +23,7 @@ export const CATEGORY_ACCENTS: Record<Category, string> = {
 /** "rohan", with Heaven's Door's hat on the "o" (same line art as the extension icon). */
 export function Brand() {
   return (
-    <span className="inline-flex items-baseline text-[17px] font-semibold tracking-tight">
+    <span dir="ltr" className="inline-flex items-baseline text-[17px] font-semibold tracking-tight">
       r
       <span className="relative inline-block">
         o

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { extensionOf } from "../../files/detect";
+import { t } from "../../i18n";
 
 const TEXT = new Set(["txt", "md", "html", "json", "xml", "yaml", "toml", "csv", "srt", "vtt", "ass", "sql", "diff", "md5", "sha1", "sha256", "sha512", "crc32"]);
 const IMAGE = new Set(["png", "jpg", "webp", "avif", "gif", "svg", "ico", "bmp"]);
@@ -43,7 +44,7 @@ export function ResultPreview({ name, blob }: { name: string; blob: Blob }) {
     return (
       <pre className="max-h-[420px] overflow-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
         {text}
-        {blob.size > MAX_TEXT && <span className="text-muted-foreground">{"\n"}… (aperçu coupé, téléchargez le fichier pour tout voir)</span>}
+        {blob.size > MAX_TEXT && <span className="text-muted-foreground">{"\n"}… {t("(aperçu coupé, téléchargez le fichier pour tout voir)")}</span>}
       </pre>
     );
   }

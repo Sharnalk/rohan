@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { formatsIn } from "../operations/registry";
+import { type Locale, locale, localePrefix, SOURCE_LOCALE, splitLocale } from "../i18n";
 import { CATEGORY_SLUGS, categoryFromSlug, toolFromSlug, toolSlug } from "../operations/slugs";
 import type { Category } from "../operations/types";
+
+const CATEGORY_IDS = Object.keys(CATEGORY_SLUGS) as Category[];
 
 /**
  * Real addresses, for search engines and shared links: /fusionner-pdf · /categorie/video · /formats · /format/jpg ·
@@ -19,42 +22,53 @@ export type Route =
   | { page: "activity" }
   | { page: "settings" };
 
-export function parseRoute(path: string): Route {
-  const [first = "", second] = path.replace(/^\/+|\/+$/g, "").split("/").map((part) => decodeURIComponent(part));
-  const category = second ? categoryFromSlug(second) : undefined;
+/** Words of the addresses: French ones are already indexed; the other languages share English ones. */
+const PATHS = {
+  fr: { category: "categorie", format: "format", formats: "formats", workflows: "chaines", workflow: "chaine", activity: "activite", settings: "parametres" },
+  other: { category: "category", format: "format", formats: "formats", workflows: "workflows", workflow: "workflow", activity: "activity", settings: "settings" },
+};
+const pathsOf = (target: Locale) => (target === SOURCE_LOCALE ? PATHS.fr : PATHS.other);
+
+export function parseRoute(fullPath: string): Route {
+  const { locale: target, rest } = splitLocale(fullPath);
+  const words = pathsOf(target);
+  const french = target === SOURCE_LOCALE;
+  const [first = "", second] = rest.replace(/^\/+|\/+$/g, "").split("/").map((part) => decodeURIComponent(part));
+  const category = second ? (french ? categoryFromSlug(second) : CATEGORY_IDS.find((id) => id === second)) : undefined;
   if (first === "") return { page: "overview" };
-  if (first === "categorie" && category) return { page: "category", category };
-  if (first === "format" && second && formatsIn().includes(second)) return { page: "format", format: second };
-  if (first === "formats") return { page: "formats" };
-  if (first === "chaines") return { page: "workflows" };
-  if (first === "chaine" && second) return { page: "workflow", id: second };
-  if (first === "activite") return { page: "activity" };
-  if (first === "parametres") return { page: "settings" };
+  if (first === words.category && category) return { page: "category", category };
+  if (first === words.format && second && formatsIn().includes(second)) return { page: "format", format: second };
+  if (first === words.formats) return { page: "formats" };
+  if (first === words.workflows) return { page: "workflows" };
+  if (first === words.workflow && second) return { page: "workflow", id: second };
+  if (first === words.activity) return { page: "activity" };
+  if (first === words.settings) return { page: "settings" };
   // Any other address goes to the tool view, which says when the tool does not exist.
-  return { page: "tool", id: toolFromSlug(first) ?? first };
+  return { page: "tool", id: french ? (toolFromSlug(first) ?? first) : first };
 }
 
-export function href(route: Route): string {
-  switch (route.page) {
-    case "overview":
-      return "/";
-    case "category":
-      return `/categorie/${CATEGORY_SLUGS[route.category]}`;
-    case "format":
-      return `/format/${encodeURIComponent(route.format)}`;
-    case "formats":
-      return "/formats";
-    case "workflows":
-      return "/chaines";
-    case "workflow":
-      return `/chaine/${encodeURIComponent(route.id)}`;
-    case "tool":
-      return `/${encodeURIComponent(toolSlug(route.id))}`;
-    case "activity":
-      return "/activite";
-    case "settings":
-      return "/parametres";
-  }
+/** The address of a page, in the current language or in `target`. */
+export function href(route: Route, target: Locale = locale()): string {
+  const words = pathsOf(target);
+  const french = target === SOURCE_LOCALE;
+  const path = (() => {
+    switch (route.page) {
+      case "overview":
+        return "/";
+      case "category":
+        return `/${words.category}/${french ? CATEGORY_SLUGS[route.category] : route.category}`;
+      case "format":
+        return `/${words.format}/${encodeURIComponent(route.format)}`;
+      case "workflow":
+        return `/${words.workflow}/${encodeURIComponent(route.id)}`;
+      case "tool":
+        return `/${encodeURIComponent(french ? toolSlug(route.id) : route.id)}`;
+      default:
+        return `/${words[route.page]}`;
+    }
+  })();
+  const prefix = localePrefix(target);
+  return prefix && path === "/" ? `${prefix}/` : `${prefix}${path}`;
 }
 
 /** The hash addresses of the first versions (#/tool/pdf-merge), still in bookmarks and shared links. */

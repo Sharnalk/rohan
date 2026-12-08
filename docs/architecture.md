@@ -112,9 +112,11 @@ Not done:
 
 ## UI
 
-React 19 + Tailwind 4 + shadcn/ui (radix), only for the website; the extension popup stays plain DOM. Real addresses in French
-(`/fusionner-pdf`, `src/web/router.ts`): links change the page without a reload, nginx answers `index.html` for unknown
-paths, and the build writes one HTML page per tool and per category (title, description, canonical link) for search
-engines. Tools with special needs get a visual editor
+React 19 + Tailwind 4 + shadcn/ui (radix), only for the website; the extension popup stays plain DOM. Real addresses
+(`/fusionner-pdf`, `/en/pdf-merge`, `src/web/router.ts`): links change the page without a reload, nginx answers `index.html` for unknown
+paths, and the build writes one HTML page per tool and per category in each language (title, description, canonical and
+`hreflang` links) for search engines. Texts go through `t()` (`src/i18n.ts`) with the French text as key; the tool catalog
+is translated in place before the first render, and changing language reloads the page. `test/i18n.test.ts` fails when a
+text has no translation (`ROHAN_I18N_DUMP=<dir>` writes the missing keys). Tools with special needs get a visual editor
 (`src/web/editors`: page thumbnails, stamp placement and signature pad, trim with waveform, metadata pre-fill) that only edits
 options. pdf.js is the legacy build: the modern one needs `Uint8Array.toHex` (Chrome 140+, Safari 18.2+).

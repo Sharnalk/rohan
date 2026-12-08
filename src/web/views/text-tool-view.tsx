@@ -10,6 +10,7 @@ import { defaultOptions, type Options, type OptionValue, type TextOperation } fr
 import { OptionsForm } from "../components/options-form";
 import { href } from "../router";
 import { saveBlob } from "../state";
+import { t } from "../../i18n";
 
 /** shortcut: texts above this size are not loaded into the editor; such files belong to the file tools. */
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
@@ -51,7 +52,7 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-8">
       <header>
-        <a href={href({ page: "category", category: operation.category })} className="caption hover:text-foreground">Outils développeur</a>
+        <a href={href({ page: "category", category: operation.category })} className="caption hover:text-foreground">{t("Outils développeur")}</a>
         <h1 className="mt-1 text-xl font-semibold tracking-tight">{operation.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{operation.description}</p>
       </header>
@@ -70,13 +71,13 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
 
         <div className={cn("grid content-start gap-1.5", operation.secondInputLabel && "lg:col-span-2")}>
           <div className="flex h-7 items-center justify-between">
-            <span className="text-sm font-medium">Résultat</span>
+            <span className="text-sm font-medium">{t("Résultat")}</span>
             <span className="flex gap-1">
               <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => void copy()}>
-                {copied ? <Check /> : <Copy />} {copied ? "Copié" : "Copier"}
+                {copied ? <Check /> : <Copy />} {copied ? t("Copié") : t("Copier")}
               </Button>
               <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => saveBlob(new Blob([result.output ?? ""], { type: "text/plain" }), operation.outputName(options))}>
-                <Download /> Télécharger
+                <Download /> {t("Télécharger")}
               </Button>
             </span>
           </div>
@@ -95,7 +96,7 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
       <div className="flex h-7 items-center justify-between">
         <Label htmlFor={id}>{label}</Label>
         <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2.5 text-[0.8rem] font-medium hover:bg-muted">
-          <Upload className="size-3.5" /> Open a file
+          <Upload className="size-3.5" /> {t("Ouvrir un fichier")}
           <input
             type="file"
             className="sr-only"
@@ -103,7 +104,7 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
               const file = event.target.files?.[0];
               event.target.value = "";
               if (!file) return;
-              if (file.size > MAX_INPUT_BYTES) return setError("Ce fichier est trop gros pour l'éditeur de texte (20 Mo au maximum).");
+              if (file.size > MAX_INPUT_BYTES) return setError(t("Ce fichier est trop gros pour l'éditeur de texte (20 Mo au maximum)."));
               setError(undefined);
               onChange(await file.text());
             }}
@@ -115,7 +116,7 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
         value={value}
         onChange={(event) => onChange(event.target.value)}
         spellCheck={false}
-        placeholder="Collez ou tapez ici"
+        placeholder={t("Collez ou tapez ici")}
         className="min-h-[340px] resize-y font-mono text-xs leading-relaxed"
       />
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -125,8 +126,8 @@ function TextInput({ label, value, onChange }: { label: string; value: string; o
 
 function Output({ operation, result }: { operation: TextOperation; result: { output?: string; error?: string } }) {
   const base = "min-h-[340px] overflow-auto rounded-md border bg-card p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all";
-  if (result.error) return <div className={cn(base, "text-destructive")} role="alert">{result.error}</div>;
-  if (!result.output) return <div className={cn(base, "text-muted-foreground")}>Le résultat s'affiche ici pendant la saisie.</div>;
+  if (result.error) return <div className={cn(base, "text-destructive")} role="alert">{t(result.error)}</div>;
+  if (!result.output) return <div className={cn(base, "text-muted-foreground")}>{t("Le résultat s'affiche ici pendant la saisie.")}</div>;
   if (operation.outputSyntax === "diff") {
     return (
       <div className={cn(base, "p-0")}>

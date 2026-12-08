@@ -4,6 +4,7 @@ import { CATEGORIES } from "../../operations/registry";
 import { recentTools, searchOperations } from "../../operations/search";
 import { navigate } from "../router";
 import { CATEGORY_ICONS } from "./brand";
+import { t } from "../../i18n";
 
 /** ⌘K / Ctrl+K from anywhere: search every tool by name, alias, category or "x to y". */
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -50,13 +51,13 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   };
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} title="Rechercher un outil" description="Tapez un outil, un format ou une conversion comme « mp4 en webm ».">
+    <CommandDialog open={open} onOpenChange={onOpenChange} title={t("Rechercher un outil")} description={t("Tapez un outil, un format ou une conversion comme « mp4 en webm ».")}>
       <Command shouldFilter={false}>
-        <CommandInput placeholder="Rechercher : compresser pdf, mp4 en webm, json…" value={query} onValueChange={setQuery} />
+        <CommandInput placeholder={t("Rechercher : compresser pdf, mp4 en webm, json…")} value={query} onValueChange={setQuery} />
         <CommandList className="max-h-[420px]">
-          <CommandEmpty>Aucun outil ne correspond à « {query} ».</CommandEmpty>
-          {recentResults.length > 0 && <CommandGroup heading="Récents">{recentResults.map(item)}</CommandGroup>}
-          {otherResults.length > 0 && <CommandGroup heading={query ? "Outils" : "Tous les outils"}>{otherResults.map(item)}</CommandGroup>}
+          <CommandEmpty>{t("Aucun outil ne correspond à « {query} ».", { query })}</CommandEmpty>
+          {recentResults.length > 0 && <CommandGroup heading={t("Récents")}>{recentResults.map(item)}</CommandGroup>}
+          {otherResults.length > 0 && <CommandGroup heading={query ? t("Outils") : t("Tous les outils")}>{otherResults.map(item)}</CommandGroup>}
         </CommandList>
       </Command>
     </CommandDialog>

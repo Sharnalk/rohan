@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Workflow, WorkflowStep } from "../jobs/workflow";
+import { t } from "../i18n";
 
 /** Saved workflows, in this browser only (localStorage). */
 const KEY = "rohan-workflows";
@@ -45,7 +46,7 @@ export function deleteWorkflow(id: string): void {
 }
 
 export function createWorkflow(steps: WorkflowStep[] = []): Workflow {
-  const workflow = { id: crypto.randomUUID().slice(0, 8), name: `Chaîne ${workflows.length + 1}`, steps };
+  const workflow = { id: crypto.randomUUID().slice(0, 8), name: t("Chaîne {number}", { number: workflows.length + 1 }), steps };
   saveWorkflow(workflow);
   return workflow;
 }

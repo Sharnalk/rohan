@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { fileOption, stringOption } from "../../operations/types";
 import { openPdfFile, renderPage } from "../../pdf/render-page";
 import type { EditorProps } from ".";
+import { t } from "../../i18n";
+import { href } from "../router";
 
 const PREVIEW_WIDTH = 520;
 
@@ -59,7 +61,7 @@ export function PdfStampEditor({ files, options, setOption }: EditorProps) {
     <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
       <div className="grid gap-2">
         <h2 className="caption flex items-center gap-1.5">
-          <MousePointerClick className="size-3.5" /> Click where it goes · page {Math.min(previewPage, pageCount || 1)} of {pageCount || "…"}
+          <MousePointerClick className="size-3.5" /> {t("Cliquez là où le placer · page {page} sur {total}", { page: Math.min(previewPage, pageCount || 1), total: pageCount || "…" })}
         </h2>
         <div
           className="relative cursor-crosshair overflow-hidden rounded-md border bg-white shadow-sm"
@@ -70,7 +72,7 @@ export function PdfStampEditor({ files, options, setOption }: EditorProps) {
             setOption("y", Math.round(((event.clientY - box.top) / box.height) * 1000) / 10);
           }}
         >
-          {page && <img src={page.url} alt="Aperçu de la page" className="size-full" draggable={false} />}
+          {page && <img src={page.url} alt={t("Aperçu de la page")} className="size-full" draggable={false} />}
           <div className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%`, width: kind === "image" ? `${Number(options.width) || 25}%` : undefined }}>
             {kind === "image" && imageUrl && <img src={imageUrl} alt="" className="w-full outline outline-1 outline-primary/70" />}
             {kind === "image" && !imageUrl && <div className="aspect-[3/1] w-full border-2 border-dashed border-primary bg-primary/10" />}
@@ -79,7 +81,7 @@ export function PdfStampEditor({ files, options, setOption }: EditorProps) {
                 className="block whitespace-pre font-[Helvetica,Arial,sans-serif] leading-[1.2] outline outline-1 outline-primary/70"
                 style={{ fontSize: (Number(options.fontSize) || 14) * scale, color: stringOption(options, "color") || "#000" }}
               >
-                {stringOption(options, "text") || "Votre texte"}
+                {stringOption(options, "text") || t("Votre texte")}
               </span>
             )}
           </div>
@@ -120,12 +122,12 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
   return (
     <div className="grid content-start gap-2">
       <h2 className="caption flex items-center gap-1.5">
-        <PenLine className="size-3.5" /> Draw a signature
+        <PenLine className="size-3.5" /> {t("Dessiner une signature")}
       </h2>
       <canvas
         ref={canvas}
         className="h-40 w-full touch-none rounded-md border bg-white"
-        aria-label="Zone de signature : dessinez à la souris, au doigt ou au stylet"
+        aria-label={t("Zone de signature : dessinez à la souris, au doigt ou au stylet")}
         onPointerDown={(event) => {
           drawing.current = true;
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -167,12 +169,12 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
             setEmpty(true);
           }}
         >
-          <Eraser /> Effacer
+          <Eraser /> {t("Effacer")}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Une signature dessinée est une image : elle montre qui a donné son accord, mais ne prouve rien à elle seule. Pour une signature vérifiable,
-        utilisez <a className="text-primary hover:underline" href="/signer-pdf-certificat">Signer avec un certificat</a> après cette étape.
+        {t("Une signature dessinée est une image : elle montre qui a donné son accord, mais ne prouve rien à elle seule. Pour une signature vérifiable, utilisez « Signer avec un certificat » après cette étape.")}{" "}
+        <a className="text-primary hover:underline" href={href({ page: "tool", id: "pdf-sign" })}>{t("Signer avec un certificat")}</a>
       </p>
     </div>
   );

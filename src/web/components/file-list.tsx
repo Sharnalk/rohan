@@ -6,6 +6,7 @@ import { formatBytes } from "../../files/detect";
 import { openPdfFile, renderPage } from "../../pdf/render-page";
 import { useDetected } from "../state";
 import { previewKind } from "./result-preview";
+import { t } from "../../i18n";
 
 /** Past this size a PDF gets no thumbnail: pdf.js would read the whole file for one picture. */
 const MAX_PDF_THUMBNAIL_BYTES = 50 * 1024 * 1024;
@@ -85,14 +86,14 @@ export function FileList({
     return {
       format: info?.format,
       rejected,
-      text: `${info ? info.format.toUpperCase() : "…"} · ${formatBytes(file.size)}${rejected ? " · non pris en charge" : info?.source === "extension" ? " · d'après le nom" : ""}`,
+      text: `${info ? info.format.toUpperCase() : "…"} · ${formatBytes(file.size)}${rejected ? ` · ${t("non pris en charge")}` : info?.source === "extension" ? ` · ${t("d'après le nom")}` : ""}`,
     };
   };
   const key = (file: File, index: number) => `${file.name}-${file.size}-${file.lastModified}-${index}`;
 
   if (onMove) {
     return (
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label="Fichiers, dans l'ordre">
+      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={t("Fichiers, dans l'ordre")}>
         {files.map((file, index) => {
           const { format, rejected, text } = status(file);
           return (
@@ -134,7 +135,7 @@ export function FileList({
                 size="icon-sm"
                 className="absolute top-3 right-3 shadow-sm"
                 onClick={() => onRemove(index)}
-                aria-label={`Retirer ${file.name}`}
+                aria-label={t("Retirer {name}", { name: file.name })}
               >
                 <X />
               </Button>
@@ -143,10 +144,10 @@ export function FileList({
                 <span className={rejected ? "caption text-destructive!" : "caption"}>{text}</span>
               </span>
               <span className="flex justify-between">
-                <Button variant="ghost" size="icon-sm" disabled={index === 0} onClick={() => onMove(index, index - 1)} aria-label={`Avancer ${file.name}`}>
+                <Button variant="ghost" size="icon-sm" disabled={index === 0} onClick={() => onMove(index, index - 1)} aria-label={t("Avancer {name}", { name: file.name })}>
                   <ChevronLeft />
                 </Button>
-                <Button variant="ghost" size="icon-sm" disabled={index === files.length - 1} onClick={() => onMove(index, index + 1)} aria-label={`Reculer ${file.name}`}>
+                <Button variant="ghost" size="icon-sm" disabled={index === files.length - 1} onClick={() => onMove(index, index + 1)} aria-label={t("Reculer {name}", { name: file.name })}>
                   <ChevronRight />
                 </Button>
               </span>
@@ -158,7 +159,7 @@ export function FileList({
   }
 
   return (
-    <ul className="divide-y rounded-lg border bg-card" aria-label="Fichiers">
+    <ul className="divide-y rounded-lg border bg-card" aria-label={t("Fichiers")}>
       {files.map((file, index) => {
         const { format, rejected, text } = status(file);
         return (
@@ -168,7 +169,7 @@ export function FileList({
               <span className="block truncate text-sm">{file.name}</span>
               <span className={rejected ? "caption text-destructive!" : "caption"}>{text}</span>
             </span>
-            <Button variant="ghost" size="icon-sm" onClick={() => onRemove(index)} aria-label={`Retirer ${file.name}`}>
+            <Button variant="ghost" size="icon-sm" onClick={() => onRemove(index)} aria-label={t("Retirer {name}", { name: file.name })}>
               <X />
             </Button>
           </li>

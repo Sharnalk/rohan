@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import type { Operation } from "../../operations/types";
 import { href } from "../router";
 import { CATEGORY_ACCENTS, CATEGORY_ICONS } from "./brand";
+import { t } from "../../i18n";
 
 /** A tool as a card: the catalog of the home page. */
 export function ToolCard({ operation }: { operation: Operation }) {
@@ -17,7 +18,7 @@ export function ToolCard({ operation }: { operation: Operation }) {
           <Icon className="size-5" />
         </span>
         {operation.kind === "file" && operation.runtime === "server" && (
-          <Server className="size-3.5 text-muted-foreground" aria-label="Sur le serveur" />
+          <Server className="size-3.5 text-muted-foreground" aria-label={t("Sur le serveur")} />
         )}
       </span>
       <span className="grid gap-1">

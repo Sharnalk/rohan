@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { METADATA_KEYS, readPdfMetadata } from "../../operations/documents/pdf-metadata";
 import type { EditorProps } from ".";
+import { t } from "../../i18n";
 
 /** Reads the current metadata of the first PDF and puts it in the form, to be edited. */
 export function PdfMetadataEditor({ files, setOption }: EditorProps) {
@@ -25,7 +26,7 @@ export function PdfMetadataEditor({ files, setOption }: EditorProps) {
   }, [file, setOption]);
 
   if (error) return <p className="text-sm text-destructive">{error}</p>;
-  if (!current) return <p className="caption">Lecture des métadonnées…</p>;
+  if (!current) return <p className="caption">{t("Lecture des métadonnées…")}</p>;
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg border bg-card p-4 text-sm">
       {Object.entries(current).map(([key, value]) => (

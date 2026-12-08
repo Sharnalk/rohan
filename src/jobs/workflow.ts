@@ -1,6 +1,7 @@
 import { getOperation } from "../operations/registry";
 import { defaultOptions, type FileOperation, OperationError, type Options, type OutputFile, type RunContext, throwIfAborted } from "../operations/types";
 import { checkJob, executeOperation } from "./queue";
+import { t } from "../i18n";
 
 /**
  * A workflow chains tools: each step takes the files the previous one produced
@@ -30,7 +31,7 @@ export function accepts(operation: FileOperation, previousOutputs: string[] | un
 
 function stepOperation(step: WorkflowStep, index: number): FileOperation {
   const operation = getOperation(step.operationId);
-  if (operation?.kind !== "file") throw new OperationError(`Étape ${index + 1} : cet outil n'existe plus.`);
+  if (operation?.kind !== "file") throw new OperationError(t("Étape {number} : cet outil n'existe plus.", { number: index + 1 }));
   return operation;
 }
 
@@ -44,25 +45,25 @@ export async function runWorkflow(
   { signal, progress }: RunContext,
   execute = executeOperation,
 ): Promise<OutputFile[]> {
-  if (steps.length === 0) throw new OperationError("Cette chaîne n'a aucune étape.");
+  if (steps.length === 0) throw new OperationError(t("Cette chaîne n'a aucune étape."));
   let current = files;
   let outputs: OutputFile[] = [];
   for (const [index, step] of steps.entries()) {
     const operation = stepOperation(step, index);
-    const label = `Étape ${index + 1}/${steps.length} · ${operation.name}`;
+    const label = `${t("Étape {number}/{total}", { number: index + 1, total: steps.length })} · ${operation.name}`;
     const options = { ...defaultOptions(operation), ...step.options };
     const groups = operation.batch === "all" ? [current] : current.map((file) => [file]);
     outputs = [];
     for (const [run, group] of groups.entries()) {
       throwIfAborted(signal);
       const problem = await checkJob(operation, group, options);
-      if (problem) throw new OperationError(`${label} : ${problem}`);
+      if (problem) throw new OperationError(`${label} : ${t(problem)}`);
       const report = (fraction: number | undefined, text?: string) =>
         progress((index + (run + (fraction ?? 0)) / groups.length) / steps.length, text ? `${label} · ${text}` : label);
       report(0);
       outputs.push(...(await execute(operation, group, options, signal, report)));
     }
-    if (outputs.length === 0) throw new OperationError(`${label} : aucun fichier produit.`);
+    if (outputs.length === 0) throw new OperationError(`${label} : ${t("aucun fichier produit.")}`);
     current = outputs.map((output) => new File([output.blob], output.name, { type: output.blob.type }));
   }
   return outputs;

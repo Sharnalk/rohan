@@ -5,6 +5,7 @@ import { extensionOf } from "../../files/detect";
 import { stringOption } from "../../operations/types";
 import { parseTime } from "../../operations/media/ffmpeg";
 import type { EditorProps } from ".";
+import { t } from "../../i18n";
 
 const AUDIO = new Set(["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac"]);
 /** decodeAudioData holds the whole sound uncompressed: no waveform for very large files. */
@@ -96,7 +97,7 @@ export function TrimEditor({ files, options, setOption }: EditorProps) {
             const box = event.currentTarget.getBoundingClientRect();
             seek(((event.clientX - box.left) / box.width) * duration);
           }}
-          aria-label="Forme d'onde : cliquez pour déplacer la tête de lecture"
+          aria-label={t("Forme d'onde : cliquez pour déplacer la tête de lecture")}
           role="presentation"
         >
           <div className="absolute inset-y-0 bg-primary/15" style={{ left: `${(start / duration) * 100}%`, width: `${((end - start) / duration) * 100}%` }} />
@@ -111,8 +112,8 @@ export function TrimEditor({ files, options, setOption }: EditorProps) {
         <span className="caption mr-2 tabular-nums">
           {formatTime(time)} / {formatTime(duration)}
         </span>
-        <Button size="sm" variant="outline" onClick={() => setOption("start", formatTime(time))}>Début ici</Button>
-        <Button size="sm" variant="outline" onClick={() => setOption("end", formatTime(time))}>Fin ici</Button>
+        <Button size="sm" variant="outline" onClick={() => setOption("start", formatTime(time))}>{t("Début ici")}</Button>
+        <Button size="sm" variant="outline" onClick={() => setOption("end", formatTime(time))}>{t("Fin ici")}</Button>
         <Button
           size="sm"
           variant="ghost"
@@ -121,10 +122,10 @@ export function TrimEditor({ files, options, setOption }: EditorProps) {
             void media.current?.play();
           }}
         >
-          <Play /> Écouter la sélection
+          <Play /> {t("Écouter la sélection")}
         </Button>
         <span className="caption ml-auto tabular-nums">
-          Keeps {formatTime(start)} → {formatTime(end)} ({Math.max(0, end - start).toFixed(1)} s)
+          {t("Garde {start} → {end} ({seconds} s)", { start: formatTime(start), end: formatTime(end), seconds: Math.max(0, end - start).toFixed(1) })}
         </span>
       </div>
     </div>

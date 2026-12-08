@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { Field, Options, OptionValue } from "../../operations/types";
+import { t } from "../../i18n";
 
 /** The settings of a tool, built from its field descriptions. */
 export function OptionsForm({
@@ -101,7 +102,7 @@ function FieldControl({ field, value, onChange }: { field: Field; value: OptionV
           />
         </div>
       )}
-      {field.kind === "file" && value instanceof File && <p className="caption truncate">Selected: {value.name}</p>}
+      {field.kind === "file" && value instanceof File && <p className="caption truncate">{t("Choisi : {name}", { name: value.name })}</p>}
       {help}
     </div>
   );

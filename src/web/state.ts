@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { detectFile, type DetectedFile } from "../files/detect";
 import { jobQueue } from "../jobs/queue";
+import type { Options } from "../operations/types";
 import { serverStatus, type ServerStatus } from "../server/client";
 import { getSettings, subscribeSettings } from "../settings";
 
@@ -57,13 +58,21 @@ export function useDetected(files: File[]): Map<File, DetectedFile> {
  * Module state: it survives the route change, not a page reload.
  */
 let handoff: File[] = [];
-export function setHandoffFiles(files: File[]): void {
+let handoffOptions: Options = {};
+export function setHandoffFiles(files: File[], options: Options = {}): void {
   handoff = files;
+  handoffOptions = options;
 }
 export function takeHandoffFiles(): File[] {
   const files = handoff;
   handoff = [];
   return files;
+}
+/** Options picked before the tool opened: "PDF → PNG" sets the format of PDF en images. */
+export function takeHandoffOptions(): Options {
+  const options = handoffOptions;
+  handoffOptions = {};
+  return options;
 }
 
 /** Saves a Blob as a file, through a temporary link. */

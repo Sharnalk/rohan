@@ -16,7 +16,8 @@ import { lastResult, ResultPanel } from "../components/result-panel";
 import { OptionsForm } from "../components/options-form";
 import { EDITORS } from "../editors";
 import { href } from "../router";
-import { takeHandoffFiles, useJobs, useServerStatus, useSettings } from "../state";
+import { takeHandoffFiles, takeHandoffOptions, useJobs, useServerStatus, useSettings } from "../state";
+import { t } from "../../i18n";
 
 type Readiness = { state: "idle" } | { state: "validating" } | { state: "ready" } | { state: "invalid"; problem: string };
 
@@ -33,7 +34,7 @@ function acceptAttribute(operation: FileOperation): string | undefined {
  */
 export function OperationView({ operation }: { operation: FileOperation }) {
   const [files, setFiles] = useState<File[]>(() => takeHandoffFiles().slice(0, operation.maxFiles ?? Infinity));
-  const [options, setOptions] = useState<Options>(() => defaultOptions(operation));
+  const [options, setOptions] = useState<Options>(() => ({ ...defaultOptions(operation), ...takeHandoffOptions() }));
   const [readiness, setReadiness] = useState<Readiness>({ state: "idle" });
   const jobs = useJobs().filter((job) => job.operationId === operation.id);
   const settings = useSettings();
@@ -88,22 +89,22 @@ export function OperationView({ operation }: { operation: FileOperation }) {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{operation.description}</p>
         <p className="caption mt-3 flex items-center gap-1.5">
           {needsServer ? <Server className="size-3.5" /> : <Cpu className="size-3.5" />}
-          {needsServer ? "Sur le serveur rohan" : "Dans votre navigateur"} ·{" "}
-          {operation.inputs.includes("*") ? "tout fichier" : operation.inputs.join(" ")} → {operation.outputs.includes("*") ? "fichiers" : operation.outputs.join(" ")}
-          {operation.batch === "all" ? " · un résultat pour tous les fichiers" : multiple ? " · par lot : un résultat par fichier" : ""}
+          {needsServer ? t("Sur le serveur rohan") : t("Dans votre navigateur")} ·{" "}
+          {operation.inputs.includes("*") ? t("tout fichier") : operation.inputs.join(" ")} → {operation.outputs.includes("*") ? t("fichiers") : operation.outputs.join(" ")}
+          {operation.batch === "all" ? ` · ${t("un résultat pour tous les fichiers")}` : multiple ? ` · ${t("par lot : un résultat par fichier")}` : ""}
         </p>
       </header>
 
       {needsServer && <ServerNotice available={serverReady} loading={server === undefined} allowed={settings.allowServer} />}
 
-      <section className="grid gap-3" aria-label="Fichiers à traiter">
+      <section className="grid gap-3" aria-label={t("Fichiers à traiter")}>
         <Dropzone
           onFiles={addFiles}
           accept={acceptAttribute(operation)}
           multiple={multiple}
           compact={files.length > 0}
-          title={files.length > 0 ? (multiple ? "Ajouter des fichiers" : "Remplacer le fichier") : multiple ? "Choisir des fichiers" : "Choisir un fichier"}
-          hint={operation.inputs.includes("*") ? "tout type de fichier" : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
+          title={files.length > 0 ? (multiple ? t("Ajouter des fichiers") : t("Remplacer le fichier")) : multiple ? t("Choisir des fichiers") : t("Choisir un fichier")}
+          hint={operation.inputs.includes("*") ? t("tout type de fichier") : operation.inputs.map((format) => format.toUpperCase()).join(", ")}
         />
         <FileList
           files={files}
@@ -119,14 +120,14 @@ export function OperationView({ operation }: { operation: FileOperation }) {
       </section>
 
       {editor && files.length > 0 && (
-        <section aria-label="Éditeur">
+        <section aria-label={t("Éditeur")}>
           <editor.component files={files} options={options} setOption={setOption} />
         </section>
       )}
 
       {formFields.length > 0 && (
-        <section className="grid gap-4 rounded-lg border bg-card p-4" aria-label="Réglages">
-          <h2 className="caption">Réglages</h2>
+        <section className="grid gap-4 rounded-lg border bg-card p-4" aria-label={t("Réglages")}>
+          <h2 className="caption">{t("Réglages")}</h2>
           <OptionsForm fields={formFields} options={options} onChange={setOption} />
         </section>
       )}
@@ -134,7 +135,7 @@ export function OperationView({ operation }: { operation: FileOperation }) {
       {/* On phones the action stays at the bottom of the screen, under the thumb. */}
       <div className="flex flex-wrap items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:bg-background/95 max-sm:px-4 max-sm:py-3 max-sm:backdrop-blur">
         <Button size="lg" onClick={run} disabled={!canRun} className="max-sm:order-last max-sm:w-full">
-          <Play /> {operation.batch === "each" && files.length > 1 ? `Lancer sur ${files.length} fichiers` : "Lancer"}
+          <Play /> {operation.batch === "each" && files.length > 1 ? t("Lancer sur {count} fichiers", { count: files.length }) : t("Lancer")}
         </Button>
         <ReadinessLine readiness={readiness} />
       </div>
@@ -146,24 +147,24 @@ export function OperationView({ operation }: { operation: FileOperation }) {
 }
 
 function ReadinessLine({ readiness }: { readiness: Readiness }) {
-  if (readiness.state === "idle") return <span className="text-sm text-muted-foreground">Ajoutez un fichier pour commencer.</span>;
+  if (readiness.state === "idle") return <span className="text-sm text-muted-foreground">{t("Ajoutez un fichier pour commencer.")}</span>;
   if (readiness.state === "validating") {
     return (
       <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <LoaderCircle className="size-4 animate-spin" /> Vérification des fichiers…
+        <LoaderCircle className="size-4 animate-spin" /> {t("Vérification des fichiers…")}
       </span>
     );
   }
   if (readiness.state === "invalid") {
     return (
       <span className="flex items-center gap-1.5 text-sm text-destructive" role="alert">
-        <CircleX className="size-4 shrink-0" /> {readiness.problem}
+        <CircleX className="size-4 shrink-0" /> {t(readiness.problem)}
       </span>
     );
   }
   return (
     <span className="flex items-center gap-1.5 text-sm text-success">
-      <CircleCheck className="size-4" /> Prêt
+      <CircleCheck className="size-4" /> {t("Prêt")}
     </span>
   );
 }
@@ -173,10 +174,10 @@ function ServerNotice({ available, loading, allowed }: { available: boolean; loa
   if (!available) {
     return (
       <div className="rounded-lg border border-dashed px-4 py-3 text-sm" role="status">
-        <p className="font-medium">Le serveur de traitement n'est pas disponible ici</p>
+        <p className="font-medium">{t("Le serveur de traitement n'est pas disponible ici")}</p>
         <p className="mt-1 text-muted-foreground">
-          Cet outil a besoin de logiciels (Ghostscript, qpdf ou LibreOffice) que les navigateurs n'ont pas. Il fonctionne sur un rohan
-          auto-hébergé avec son serveur : <code className="font-mono text-xs">docker compose up</code>.
+          {t("Cet outil a besoin de logiciels (Ghostscript, qpdf ou LibreOffice) que les navigateurs n'ont pas. Il fonctionne sur un rohan auto-hébergé avec son serveur :")}{" "}
+          <code className="font-mono text-xs">docker compose up</code>.
         </p>
       </div>
     );
@@ -185,10 +186,9 @@ function ServerNotice({ available, loading, allowed }: { available: boolean; loa
     <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
       <Switch id="allow-server" checked={allowed} onCheckedChange={(checked) => updateSettings({ allowServer: checked })} className="mt-0.5" />
       <div className="grid gap-1 text-sm">
-        <Label htmlFor="allow-server">Envoyer les fichiers au serveur rohan pour ce type d'outil</Label>
+        <Label htmlFor="allow-server">{t("Envoyer les fichiers au serveur rohan pour ce type d'outil")}</Label>
         <p className="text-muted-foreground">
-          Contrairement aux autres outils, celui-ci envoie votre fichier. Le serveur le garde le temps du traitement, le supprime aussitôt
-          après et n'en garde aucune trace. Modifiable dans les paramètres.
+          {t("Contrairement aux autres outils, celui-ci envoie votre fichier. Le serveur le garde le temps du traitement, le supprime aussitôt après et n'en garde aucune trace. Modifiable dans les paramètres.")}
         </p>
       </div>
     </div>

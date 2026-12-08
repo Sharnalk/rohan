@@ -20,9 +20,13 @@ Signature levels B-T and B-LT also need the server, as a relay to timestamp and 
 Drop files on the overview to see only the tools that fit them (files of several formats also get the tools that take them
 all: 2 JPG + 1 PNG → Images to PDF), browse by format (`/formats`), or search any tool with **Ctrl K** (“compresser pdf”, “mp4 en webm”).
 
-The website is in French. Every tool has its own address (`/fusionner-pdf`, `/convertir-video`…, see
-`src/operations/slugs.ts`); the build writes a page per tool and per category with its title and description, plus
-`sitemap.xml` and `robots.txt` for search engines (`ROHAN_SITE_URL`, default https://rohan.anas-dev.com). Old `#/…`
+The search on the home page also understands conversions in every language (“pdf en png”, “pdf to jpg”, “pdf zu png”)
+and opens the tool with the output format already chosen. The theme follows the system unless you pick one.
+
+The website speaks French, English, Spanish, German and Arabic (`src/locales/*.json`, the French text is the key; the
+`/` page picks the visitor's language). French addresses have no prefix (`/fusionner-pdf`, see `src/operations/slugs.ts`),
+the others do and use the tool id (`/en/pdf-merge`, `/ar/pdf-merge`); the build writes a page per tool and per category in
+every language with its title, description and `hreflang` links, plus `sitemap.xml` and `robots.txt` for search engines (`ROHAN_SITE_URL`, default https://rohan.anas-dev.com). Old `#/…`
 links are redirected.
 
 **Workflows** chain tools: each step takes the files the previous one made (resize → images to PDF → split). They are
