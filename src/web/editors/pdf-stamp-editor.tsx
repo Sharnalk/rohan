@@ -5,7 +5,6 @@ import { fileOption, stringOption } from "../../operations/types";
 import { openPdfFile, renderPage } from "../../pdf/render-page";
 import type { EditorProps } from ".";
 import { t } from "../../i18n";
-import { href } from "../router";
 
 const PREVIEW_WIDTH = 520;
 
@@ -87,7 +86,7 @@ export function PdfStampEditor({ files, options, setOption }: EditorProps) {
           </div>
         </div>
         <p className="caption">
-          Position: {x}% from the left, {y}% from the top
+          {t("Position : {x} % depuis la gauche, {y} % depuis le haut", { x, y })}
         </p>
       </div>
       {kind === "image" && <SignaturePad onSignature={(signature) => setOption("image", signature)} />}
@@ -158,7 +157,7 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
             }, "image/png")
           }
         >
-          Utiliser cette signature
+          {t("Utiliser cette signature")}
         </Button>
         <Button
           size="sm"
@@ -172,10 +171,6 @@ function SignaturePad({ onSignature }: { onSignature: (file: File) => void }) {
           <Eraser /> {t("Effacer")}
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {t("Une signature dessinée est une image : elle montre qui a donné son accord, mais ne prouve rien à elle seule. Pour une signature vérifiable, utilisez « Signer avec un certificat » après cette étape.")}{" "}
-        <a className="text-primary hover:underline" href={href({ page: "tool", id: "pdf-sign" })}>{t("Signer avec un certificat")}</a>
-      </p>
     </div>
   );
 }

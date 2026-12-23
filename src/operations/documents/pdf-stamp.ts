@@ -12,7 +12,7 @@ export const pdfStamp: FileOperation = {
   kind: "file",
   id: "pdf-stamp",
   name: "Ajouter du texte, une image ou une signature",
-  description: "Écrire du texte, placer une image ou dessiner une signature sur un PDF. Visuel uniquement : pour une signature électronique, voir « Signer avec un certificat ».",
+  description: "Écrire du texte, placer une image ou dessiner une signature sur un PDF. Visuel uniquement : pour une signature électronique, voir « Signer un PDF ».",
   category: "documents",
   aliases: ["annotate pdf", "add text to pdf", "add image to pdf", "visual signature", "draw signature", "watermark", "stamp", "fill pdf"],
   inputs: ["pdf"],

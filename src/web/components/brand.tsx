@@ -1,4 +1,4 @@
-import { Archive, AudioLines, Braces, FileText, Film, Image, type LucideIcon } from "lucide-react";
+import { Archive, AudioLines, Braces, FileText, Film, Image, Network, type LucideIcon } from "lucide-react";
 import type { Category } from "../../operations/types";
 
 export const CATEGORY_ICONS: Record<Category, LucideIcon> = {
@@ -7,6 +7,7 @@ export const CATEGORY_ICONS: Record<Category, LucideIcon> = {
   images: Image,
   audio: AudioLines,
   data: Braces,
+  system: Network,
   archives: Archive,
 };
 
@@ -17,6 +18,7 @@ export const CATEGORY_ACCENTS: Record<Category, string> = {
   images: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
   audio: "bg-sky-500/12 text-sky-600 dark:text-sky-400",
   data: "bg-amber-500/12 text-amber-700 dark:text-amber-400",
+  system: "bg-teal-500/12 text-teal-700 dark:text-teal-400",
   archives: "bg-slate-500/12 text-slate-600 dark:text-slate-300",
 };
 

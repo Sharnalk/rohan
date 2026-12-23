@@ -3,11 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { extensionOf } from "../../files/detect";
 import { stringOption } from "../../operations/types";
-import { parseTime } from "../../operations/media/ffmpeg";
+import { AUDIO_FORMATS, parseTime } from "../../operations/media/ffmpeg";
 import type { EditorProps } from ".";
 import { t } from "../../i18n";
 
-const AUDIO = new Set(["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac"]);
 /** decodeAudioData holds the whole sound uncompressed: no waveform for very large files. */
 const MAX_WAVEFORM_BYTES = 80 * 1024 * 1024;
 
@@ -28,7 +27,7 @@ function safeTime(text: string, fallback: number): number {
 /** Plays the file, sets start and end from the playhead, previews the selection. Audio files get a waveform. */
 export function TrimEditor({ files, options, setOption }: EditorProps) {
   const file = files[0]!;
-  const isAudio = AUDIO.has(extensionOf(file.name));
+  const isAudio = AUDIO_FORMATS.includes(extensionOf(file.name));
   const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [url, setUrl] = useState<string>();
   const [duration, setDuration] = useState(0);

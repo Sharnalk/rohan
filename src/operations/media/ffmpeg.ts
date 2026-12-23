@@ -14,6 +14,12 @@ import { OperationError, type OutputFile, type RunContext } from "../types";
  * 2–4× faster for video encoding and could be enabled once the website sends those headers.
  */
 
+/** Formats FFmpeg reads: the current ones first, then the older ones (Windows Media, Flash, phones, camcorders, DVD…). */
+export const VIDEO_FORMATS = ["mp4", "mov", "webm", "mkv", "avi", "wmv", "flv", "3gp", "mpg", "ts", "ogv", "rm", "mxf", "dv"];
+export const AUDIO_FORMATS = [
+  "mp3", "wav", "flac", "ogg", "opus", "m4a", "aac", "wma", "aiff", "au", "amr", "ac3", "mp2", "caf", "voc", "mka", "ape", "wv", "dts",
+];
+
 const ENGINE_URL = (file: string) => new URL(`ffmpeg/${file}`, document.baseURI).href;
 
 export interface FfmpegRun {
@@ -99,8 +105,21 @@ export function encoderArgs(ext: string, options: { crf?: number } = {}): string
     case "mkv":
     case "mov":
     case "mp4":
-    case "avi":
+    case "ts":
+    case "3gp":
       return ["-c:v", "libx264", "-preset", "veryfast", "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", ...(ext === "mp4" || ext === "mov" ? ["-movflags", "+faststart"] : [])];
+    case "avi":
+      // MPEG-4 Part 2 + MP3 (“DivX”): what the players that still need AVI can read.
+      return ["-c:v", "mpeg4", "-vtag", "XVID", "-q:v", "4", "-c:a", "libmp3lame", "-b:a", "192k"];
+    case "wmv":
+      return ["-c:v", "wmv2", "-b:v", "3M", "-c:a", "wmav2", "-b:a", "160k", "-ar", "44100"];
+    case "flv":
+      return ["-c:v", "flv", "-q:v", "4", "-c:a", "libmp3lame", "-b:a", "160k", "-ar", "44100"];
+    case "mpg":
+      // MPEG-2 only allows a few frame rates: 25 is one of them.
+      return ["-c:v", "mpeg2video", "-q:v", "4", "-r", "25", "-c:a", "mp2", "-b:a", "192k", "-ar", "48000"];
+    case "ogv":
+      return ["-c:v", "libtheora", "-q:v", "7", "-c:a", "libvorbis"];
     default:
       throw new OperationError(`Format vidéo inconnu « ${ext} ».`);
   }
@@ -121,6 +140,14 @@ export function audioEncoderArgs(ext: string, bitrate = "192k"): string[] {
       return ["-c:a", "pcm_s16le"];
     case "flac":
       return ["-c:a", "flac"];
+    case "aiff":
+    case "au":
+      return ["-c:a", "pcm_s16be"];
+    case "wma":
+      return ["-c:a", "wmav2", "-b:a", bitrate, "-ar", "44100"];
+    case "ac3":
+    case "mp2":
+      return ["-c:a", ext, "-b:a", bitrate, "-ar", "48000"];
     default:
       throw new OperationError(`Format audio inconnu « ${ext} ».`);
   }

@@ -1,8 +1,13 @@
 import type { ComponentType } from "react";
 import type { Options, OptionValue } from "../../operations/types";
+import { BlurEditor } from "./blur-editor";
+import { PdfFormEditor } from "./pdf-form-editor";
 import { PdfMetadataEditor } from "./pdf-metadata-editor";
 import { PdfPagesEditor } from "./pdf-pages-editor";
+import { PdfRedactEditor } from "./pdf-redact-editor";
 import { PdfStampEditor } from "./pdf-stamp-editor";
+import { PdfTextEditorView } from "./pdf-text-editor";
+import { ScanEditor } from "./scan-editor";
 import { TrimEditor } from "./trim-editor";
 
 export interface EditorProps {
@@ -19,6 +24,12 @@ export const EDITORS: Record<string, { component: ComponentType<EditorProps>; ha
   "pdf-organize": { component: PdfPagesEditor, handles: ["pages", "rotations"] },
   "pdf-stamp": { component: PdfStampEditor, handles: ["x", "y"] },
   "pdf-metadata": { component: PdfMetadataEditor, handles: [] },
+  "pdf-edit": { component: PdfTextEditorView, handles: [] },
+  "pdf-form": { component: PdfFormEditor, handles: [] },
+  "pdf-redact": { component: PdfRedactEditor, handles: [] },
+  "photo-scan": { component: ScanEditor, handles: [] },
+  "image-blur": { component: BlurEditor, handles: [] },
+  "video-blur": { component: BlurEditor, handles: [] },
   "video-trim": { component: TrimEditor, handles: [] },
   "audio-trim": { component: TrimEditor, handles: [] },
 };

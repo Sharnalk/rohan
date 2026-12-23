@@ -1,6 +1,6 @@
 import { detectFile } from "../files/detect";
 import { acceptsFormat } from "../operations/registry";
-import { type FileOperation, OperationError, type Options, type OutputFile } from "../operations/types";
+import { type FileOperation, isVisible, OperationError, type Options, type OutputFile } from "../operations/types";
 import { getSettings } from "../settings";
 import { runInWorker } from "./run-in-worker";
 import { t } from "../i18n";
@@ -204,7 +204,7 @@ export async function checkJob(operation: FileOperation, files: File[], options:
     if (!acceptsFormat(operation, format)) return `${file.name} is a ${format.toUpperCase()} file: this tool takes ${operation.inputs.join(", ").toUpperCase()}.`;
   }
   for (const field of operation.fields) {
-    if (field.kind === "file" && field.required && !(options[field.key] instanceof File)) return t("Choisissez : {field}.", { field: field.label.toLowerCase() });
+    if (field.kind === "file" && field.required && isVisible(field, options) && !(options[field.key] instanceof File)) return t("Choisissez : {field}.", { field: field.label.toLowerCase() });
   }
   return operation.validate?.(files, options);
 }

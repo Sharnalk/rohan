@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { describeError } from "../../jobs/queue";
+import { CATEGORIES } from "../../operations/registry";
 import { rememberTool } from "../../operations/search";
 import { defaultOptions, type Options, type OptionValue, type TextOperation } from "../../operations/types";
 import { OptionsForm } from "../components/options-form";
@@ -15,6 +16,10 @@ import { t } from "../../i18n";
 /** shortcut: texts above this size are not loaded into the editor; such files belong to the file tools. */
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 
+/** Side of the PNG, in pixels: sharp when printed 10 cm wide. */
+const PNG_SIZE = 1200;
+const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
 /** Text tools: the result updates as you type, nothing to run. */
 export function TextToolView({ operation }: { operation: TextOperation }) {
   const [input, setInput] = useState("");
@@ -22,6 +27,7 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
   const [options, setOptions] = useState<Options>(() => defaultOptions(operation));
   const [result, setResult] = useState<{ output?: string; error?: string }>({});
   const [copied, setCopied] = useState(false);
+  const category = CATEGORIES.find((candidate) => candidate.id === operation.category)!;
   const setOption = useCallback((key: string, value: OptionValue) => setOptions((current) => ({ ...current, [key]: value })), []);
 
   useEffect(() => rememberTool(operation.id), [operation.id]);
@@ -42,6 +48,22 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
     };
   }, [operation, input, second, options]);
 
+  const isPicture = operation.outputSyntax === "svg";
+  const savePng = async () => {
+    const image = new Image();
+    image.src = svgUrl(result.output!);
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = PNG_SIZE;
+    const context = canvas.getContext("2d")!;
+    // Whole black and white cells: no grey edges.
+    context.imageSmoothingEnabled = false;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, PNG_SIZE, PNG_SIZE);
+    context.drawImage(image, 0, 0, PNG_SIZE, PNG_SIZE);
+    canvas.toBlob((blob) => blob && saveBlob(blob, operation.outputName(options).replace(/\.svg$/, ".png")), "image/png");
+  };
+
   const copy = async () => {
     if (!result.output) return;
     await navigator.clipboard.writeText(result.output);
@@ -52,7 +74,7 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-8">
       <header>
-        <a href={href({ page: "category", category: operation.category })} className="caption hover:text-foreground">{t("Outils développeur")}</a>
+        <a href={href({ page: "category", category: operation.category })} className="caption hover:text-foreground">{category.name}</a>
         <h1 className="mt-1 text-xl font-semibold tracking-tight">{operation.name}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{operation.description}</p>
       </header>
@@ -76,8 +98,13 @@ export function TextToolView({ operation }: { operation: TextOperation }) {
               <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => void copy()}>
                 {copied ? <Check /> : <Copy />} {copied ? t("Copié") : t("Copier")}
               </Button>
-              <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => saveBlob(new Blob([result.output ?? ""], { type: "text/plain" }), operation.outputName(options))}>
-                <Download /> {t("Télécharger")}
+              {isPicture && (
+                <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => void savePng()}>
+                  <Download /> PNG
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" disabled={!result.output} onClick={() => saveBlob(new Blob([result.output ?? ""], { type: isPicture ? "image/svg+xml" : "text/plain" }), operation.outputName(options))}>
+                <Download /> {isPicture ? "SVG" : t("Télécharger")}
               </Button>
             </span>
           </div>
@@ -128,6 +155,13 @@ function Output({ operation, result }: { operation: TextOperation; result: { out
   const base = "min-h-[340px] overflow-auto rounded-md border bg-card p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all";
   if (result.error) return <div className={cn(base, "text-destructive")} role="alert">{t(result.error)}</div>;
   if (!result.output) return <div className={cn(base, "text-muted-foreground")}>{t("Le résultat s'affiche ici pendant la saisie.")}</div>;
+  if (operation.outputSyntax === "svg") {
+    return (
+      <div className="grid min-h-[340px] place-items-center rounded-md border bg-white p-6">
+        <img src={svgUrl(result.output)} alt={operation.name} className="size-64 [image-rendering:pixelated]" />
+      </div>
+    );
+  }
   if (operation.outputSyntax === "diff") {
     return (
       <div className={cn(base, "p-0")}>

@@ -2,10 +2,10 @@ import { baseName, detectFile } from "../../files/detect";
 import { booleanOption, type Field, type FileOperation, numberOption, OperationError, type Options, stringOption } from "../types";
 import { writeIco } from "./ico";
 import { stripJpegMetadata, stripPngMetadata } from "./metadata";
-import { decodeImage, encodeCanvas, transformImage, type ImageTransform } from "./transform";
+import { decodeImage, encodeCanvas, FFMPEG_IMAGES, transformImage, type ImageTransform } from "./transform";
 
-/** Formats the browsers decode, plus HEIC and TIFF (decodeImage). */
-const READABLE = ["png", "jpg", "webp", "avif", "heic", "tiff", "gif", "bmp", "svg", "ico"];
+/** Formats the browsers decode, plus HEIC and those FFmpeg reads (decodeImage). */
+export const READABLE = ["png", "jpg", "webp", "avif", "heic", "gif", "bmp", "svg", "ico", ...FFMPEG_IMAGES];
 
 const formatField = (withSame: boolean, fallback: string): Field => ({
   kind: "select",
@@ -18,8 +18,19 @@ const formatField = (withSame: boolean, fallback: string): Field => ({
     { value: "jpg", label: "JPEG" },
     { value: "png", label: "PNG" },
     { value: "avif", label: "AVIF (Chrome seulement)" },
+    ...(withSame ? [] : OLDER_CHOICES),
   ],
 });
+
+/** Offered by the converter only. */
+const OLDER_CHOICES = [
+  { value: "tiff", label: "TIFF (impression, archives)" },
+  { value: "gif", label: "GIF (256 couleurs)" },
+  { value: "bmp", label: "BMP (Windows)" },
+  { value: "tga", label: "TGA (jeux, 3D)" },
+  { value: "pcx", label: "PCX (DOS)" },
+  { value: "ppm", label: "PPM (Unix)" },
+];
 
 const qualityField = (value: number): Field => ({
   kind: "number", key: "quality", label: "Qualité", default: value, min: 1, max: 100, unit: "%", help: "JPEG, WebP et AVIF seulement. Le PNG est sans perte.",
@@ -27,15 +38,15 @@ const qualityField = (value: number): Field => ({
 
 /** One input file → one image, through transformImage with the options of the operation. */
 function imageOperation(
-  base: Omit<FileOperation, "kind" | "category" | "runtime" | "batch" | "run" | "inputs" | "outputs">,
+  base: Omit<FileOperation, "kind" | "category" | "runtime" | "batch" | "run" | "inputs" | "outputs"> & { outputs?: string[] },
   toTransform: (options: Options) => ImageTransform,
 ): FileOperation {
   return {
+    outputs: ["png", "jpg", "webp", "avif"],
     ...base,
     kind: "file",
     category: "images",
     inputs: READABLE,
-    outputs: ["png", "jpg", "webp", "avif"],
     runtime: "main",
     batch: "each",
     async run([file], options) {
@@ -58,8 +69,9 @@ export const imageConvert = imageOperation(
   {
     id: "image-convert",
     name: "Convertir une image",
-    description: "PNG, JPEG, WebP, AVIF, HEIC, TIFF, GIF, BMP, SVG et ICO vers PNG, JPEG, WebP ou AVIF. Le SVG est dessiné.",
-    aliases: ["png to jpg", "jpg to png", "to webp", "webp to png", "svg to png", "avif", "heic to jpg", "iphone photo", "tiff to jpg", "change image format", "render svg"],
+    description: "PNG, JPEG, WebP, AVIF, HEIC, SVG, TIFF, GIF, BMP, ICO et formats anciens (PSD, TGA, PCX, PPM, JPEG 2000, DDS…) vers le format de votre choix.",
+    aliases: ["png to jpg", "jpg to png", "to webp", "webp to png", "svg to png", "avif", "heic to jpg", "iphone photo", "tiff to jpg", "change image format", "render svg", "psd to png", "photoshop", "tga to png", "jp2 to jpg", "jpeg 2000", "png to bmp", "old image format"],
+    outputs: ["png", "jpg", "webp", "avif", ...OLDER_CHOICES.map((choice) => choice.value)],
     fields: [formatField(false, "webp"), qualityField(90)],
   },
   read,
@@ -191,7 +203,7 @@ export const favicon: FileOperation = {
   description: "Toutes les icônes d'un site à partir d'une image : favicon.ico, icône Apple, icônes PWA, et le HTML à coller.",
   category: "images",
   aliases: ["favicon generator", "ico", "app icon", "pwa icons", "apple touch icon"],
-  inputs: ["png", "jpg", "webp", "svg", "avif", "heic", "tiff"],
+  inputs: ["png", "jpg", "webp", "svg", "avif", "heic", ...FFMPEG_IMAGES],
   outputs: ["ico", "png"],
   runtime: "main",
   batch: "each",

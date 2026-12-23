@@ -3,7 +3,7 @@
  * The UI reads its description (fields, formats) to build the page, and the job queue runs it.
  */
 
-export type Category = "documents" | "video" | "images" | "audio" | "data" | "archives";
+export type Category = "documents" | "video" | "images" | "audio" | "data" | "system" | "archives";
 
 /**
  * Where an operation runs:
@@ -73,6 +73,8 @@ export interface FileOperation extends BaseOperation {
   batch: "each" | "all";
   minFiles?: number;
   maxFiles?: number;
+  /** Set when the settings are made on the file itself (zones, answers…): it cannot be a step of a workflow. */
+  needsEditor?: boolean;
   /** Checks the options before the job is queued. Returns the problem, or undefined when ready. */
   validate?(files: File[], options: Options): string | undefined;
   run(files: File[], options: Options, context: RunContext): Promise<OutputFile[]>;
@@ -84,14 +86,19 @@ export interface TextOperation extends BaseOperation {
   inputLabel: string;
   /** Set for tools that compare two texts (diff). */
   secondInputLabel?: string;
-  /** How the UI shows the result: "diff" colours the added and removed lines. */
-  outputSyntax?: "diff";
+  /** How the UI shows the result: "diff" colours the added and removed lines, "svg" draws the picture. */
+  outputSyntax?: "diff" | "svg";
   /** File name used when the result is downloaded. */
   outputName(options: Options): string;
   run(input: string, options: Options, second?: string): Promise<string>;
 }
 
 export type Operation = FileOperation | TextOperation;
+
+/** Whether a field applies, given the other options (see visibleWhen). */
+export function isVisible(field: Field, options: Options): boolean {
+  return Object.entries(field.visibleWhen ?? {}).every(([key, value]) => [value].flat().includes(String(options[key])));
+}
 
 /** Default value of every field: the starting options of an operation. */
 export function defaultOptions(operation: Operation): Options {

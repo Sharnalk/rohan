@@ -1,4 +1,4 @@
-import { detectBytes } from "../../files/detect";
+import { detectBytes, MIME_TYPES } from "../../files/detect";
 import { OperationError } from "../types";
 
 /**
@@ -8,6 +8,33 @@ import { OperationError } from "../types";
  */
 
 export const IMAGE_TYPES: Record<string, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", avif: "image/avif" };
+
+/** Formats the browser cannot decode but FFmpeg can (already shipped for video: no extra library). */
+export const FFMPEG_IMAGES = ["tiff", "psd", "tga", "pcx", "ppm", "jp2", "dds", "qoi", "sgi"];
+
+/** Older formats only FFmpeg writes, with the arguments each needs. Those without transparency get plain RGB. */
+const FFMPEG_ENCODERS: Record<string, string[]> = {
+  tiff: ["-compression_algo", "lzw"],
+  bmp: ["-pix_fmt", "bgr24"],
+  // A palette made for this image: the default one is coarse.
+  gif: ["-filter_complex", "split[a][b];[a]palettegen[p];[b][p]paletteuse"],
+  tga: ["-pix_fmt", "bgra"],
+  pcx: ["-pix_fmt", "rgb24"],
+  ppm: ["-pix_fmt", "rgb24"],
+};
+/** Of the above, the ones where transparent areas need a background, like JPEG. */
+const OPAQUE = ["jpg", "bmp", "pcx", "ppm"];
+
+/** shortcut: cancelling the job does not stop this conversion, fine for still images. */
+async function convertWithFfmpeg(blob: Blob, from: string, to: string, args: string[] = []): Promise<Blob> {
+  const { runFfmpeg } = await import("../media/ffmpeg");
+  const run = {
+    files: [new File([blob], `image.${from}`)],
+    args: (inputs: string[]) => ["-i", inputs[0]!, ...args, "-frames:v", "1", `/out/image.${to}`],
+  };
+  const { outputs } = await runFfmpeg(run, { signal: new AbortController().signal, progress: () => {} });
+  return new Blob([outputs[0]!.blob], { type: MIME_TYPES[to] });
+}
 
 export interface ImageTransform {
   /** Target format, or "same" to keep the input format when the browser can write it. */
@@ -22,7 +49,7 @@ export interface ImageTransform {
   rotate?: number;
   flipHorizontal?: boolean;
   flipVertical?: boolean;
-  /** Fill for formats without transparency (JPEG). */
+  /** Fill for formats without transparency (JPEG, BMP…). */
   background?: string;
 }
 
@@ -35,15 +62,9 @@ export async function decodeImage(blob: Blob): Promise<ImageBitmap | HTMLImageEl
       // Fall through: HEIC (only Safari reads it natively), then <img>, which knows a few more formats in some browsers.
     }
     // The "csp" build runs without eval, which the extension forbids. Loaded only for HEIC files: libheif is large.
-    const { format } = detectBytes(new Uint8Array(await blob.slice(0, 64).arrayBuffer()), "");
-    if (format === "tiff") {
-      // FFmpeg, already shipped for video, reads TIFF: no extra library.
-      // shortcut: cancelling the job does not stop this decode, fine for still images.
-      const { runFfmpeg } = await import("../media/ffmpeg");
-      const run = { files: [new File([blob], "image.tiff")], args: (inputs: string[]) => ["-i", inputs[0]!, "-frames:v", "1", "/out/image.png"] };
-      const { outputs } = await runFfmpeg(run, { signal: new AbortController().signal, progress: () => {} });
-      return createImageBitmap(outputs[0]!.blob);
-    }
+    // The name matters for the formats without a signature (TGA).
+    const { format } = detectBytes(new Uint8Array(await blob.slice(0, 64).arrayBuffer()), blob instanceof File ? blob.name : "");
+    if (FFMPEG_IMAGES.includes(format)) return createImageBitmap(await convertWithFfmpeg(blob, format, "png"));
     if (format === "heic") {
       const { heicTo } = await import("heic-to/csp");
       try {
@@ -77,6 +98,21 @@ function sizeOf(image: ImageBitmap | HTMLImageElement): { width: number; height:
     : { width: image.width, height: image.height };
 }
 
+/** An image drawn in a canvas, no larger than `maxSide` pixels. Set its width to 0 after use, to free the memory. */
+export async function toCanvas(blob: Blob, maxSide = 0): Promise<HTMLCanvasElement> {
+  const image = await decodeImage(blob);
+  const source = sizeOf(image);
+  const { width, height } = targetSize(source.width, source.height, { maxWidth: maxSide, maxHeight: maxSide });
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(image, 0, 0, width, height);
+  if (image instanceof ImageBitmap) image.close();
+  return canvas;
+}
+
 export function targetSize(width: number, height: number, options: Pick<ImageTransform, "maxWidth" | "maxHeight" | "fit">) {
   const { maxWidth, maxHeight } = options;
   if (options.fit === "exact" && maxWidth > 0 && maxHeight > 0) return { width: maxWidth, height: maxHeight };
@@ -95,7 +131,9 @@ export async function encodeCanvas(canvas: HTMLCanvasElement, type: string, qual
 
 export async function transformImage(blob: Blob, sourceFormat: string, options: ImageTransform): Promise<{ blob: Blob; format: string }> {
   const format = options.format === "same" ? (IMAGE_TYPES[sourceFormat] ? sourceFormat : "png") : options.format;
-  const type = IMAGE_TYPES[format];
+  const ffmpegArgs = FFMPEG_ENCODERS[format];
+  // FFmpeg starts from a PNG of the result.
+  const type = ffmpegArgs ? "image/png" : IMAGE_TYPES[format];
   if (!type) throw new OperationError(`Format d'image inconnu « ${format} ».`);
 
   const image = await decodeImage(blob);
@@ -108,7 +146,7 @@ export async function transformImage(blob: Blob, sourceFormat: string, options: 
   canvas.width = swap ? height : width;
   canvas.height = swap ? width : height;
   const context = canvas.getContext("2d")!;
-  if (format === "jpg") {
+  if (OPAQUE.includes(format)) {
     context.fillStyle = options.background ?? "#ffffff";
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
@@ -120,7 +158,8 @@ export async function transformImage(blob: Blob, sourceFormat: string, options: 
   if (image instanceof ImageBitmap) image.close();
 
   try {
-    return { blob: await encodeCanvas(canvas, type, options.quality), format };
+    const encoded = await encodeCanvas(canvas, type, options.quality);
+    return { blob: ffmpegArgs ? await convertWithFfmpeg(encoded, "png", format, ffmpegArgs) : encoded, format };
   } finally {
     canvas.width = 0;
   }

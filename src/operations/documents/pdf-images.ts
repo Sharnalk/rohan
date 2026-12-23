@@ -1,3 +1,4 @@
+import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { baseName } from "../../files/detect";
 import { encodeCanvas, IMAGE_TYPES } from "../images/transform";
 import { type FileOperation, numberOption, OperationError, type OutputFile, stringOption, throwIfAborted } from "../types";
@@ -5,6 +6,38 @@ import { parsePageRanges } from "./page-ranges";
 
 /** Above this many pixels per page, browsers fail to allocate the canvas (about 16k × 16k in Chrome, less on phones). */
 const MAX_PIXELS = 64_000_000;
+
+/** Opens a PDF to draw its pages, with a clear error for protected or damaged files. Destroy its loadingTask after use. */
+export async function openForDrawing(file: File): Promise<PDFDocumentProxy> {
+  const { openPdf, UnreadablePdfError } = await import("../../pdf/pdfjs-extract-items");
+  try {
+    return await openPdf(await file.arrayBuffer(), new URL("pdfjs-wasm/", document.baseURI).href);
+  } catch (error) {
+    if (error instanceof UnreadablePdfError && error.label === "PASSWORD") {
+      throw new OperationError("Ce PDF est protégé par un mot de passe : déverrouillez-le d'abord (Déverrouiller un PDF).");
+    }
+    if (error instanceof UnreadablePdfError) throw new OperationError("Ce fichier est endommagé ou n'est pas un vrai PDF.");
+    throw error;
+  }
+}
+
+/** Draws a page (index from 0) in a canvas, on white. Set its width to 0 after use, to free the memory. */
+export async function drawPage(pdf: PDFDocumentProxy, index: number, scale: number): Promise<HTMLCanvasElement> {
+  const page = await pdf.getPage(index + 1);
+  let viewport = page.getViewport({ scale });
+  // Too big for a canvas: lower the resolution of this page instead of failing.
+  if (viewport.width * viewport.height > MAX_PIXELS) viewport = page.getViewport({ scale: scale * Math.sqrt(MAX_PIXELS / (viewport.width * viewport.height)) });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  // JPEG has no transparency: paint the page white first, as a viewer shows it.
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvas, viewport }).promise;
+  page.cleanup();
+  return canvas;
+}
 
 /** Each page of a PDF drawn as an image, with pdf.js. */
 export const pdfToImages: FileOperation = {
@@ -39,17 +72,7 @@ export const pdfToImages: FileOperation = {
     const type = IMAGE_TYPES[format];
     if (!type) throw new OperationError(`Format d'image inconnu « ${format} ».`);
     const scale = numberOption(options, "dpi") / 72;
-    const { openPdf, UnreadablePdfError } = await import("../../pdf/pdfjs-extract-items");
-    let pdf;
-    try {
-      pdf = await openPdf(await file!.arrayBuffer(), new URL("pdfjs-wasm/", document.baseURI).href);
-    } catch (error) {
-      if (error instanceof UnreadablePdfError && error.label === "PASSWORD") {
-        throw new OperationError("Ce PDF est protégé par un mot de passe : déverrouillez-le d'abord (Déverrouiller un PDF).");
-      }
-      if (error instanceof UnreadablePdfError) throw new OperationError("Ce fichier est endommagé ou n'est pas un vrai PDF.");
-      throw error;
-    }
+    const pdf = await openForDrawing(file!);
     try {
       const pages = parsePageRanges(stringOption(options, "pages"), pdf.numPages).flat();
       const digits = String(pdf.numPages).length;
@@ -58,21 +81,9 @@ export const pdfToImages: FileOperation = {
       for (const [done, index] of pages.entries()) {
         throwIfAborted(signal);
         progress(done / pages.length, `Page ${index + 1} / ${pdf.numPages}`);
-        const page = await pdf.getPage(index + 1);
-        let viewport = page.getViewport({ scale });
-        // Too big for a canvas: lower the resolution of this page instead of failing.
-        if (viewport.width * viewport.height > MAX_PIXELS) viewport = page.getViewport({ scale: scale * Math.sqrt(MAX_PIXELS / (viewport.width * viewport.height)) });
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        // JPEG has no transparency: paint the page white first, as a viewer shows it.
-        const context = canvas.getContext("2d")!;
-        context.fillStyle = "#fff";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvas, viewport }).promise;
+        const canvas = await drawPage(pdf, index, scale);
         const blob = await encodeCanvas(canvas, type, numberOption(options, "quality"));
         canvas.width = 0;
-        page.cleanup();
         const suffix = pdf.numPages > 1 ? `-${String(index + 1).padStart(digits, "0")}` : "";
         outputs.push({ name: `${name}${suffix}.${format}`, blob });
       }

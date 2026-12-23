@@ -15,6 +15,13 @@ export async function loadPdf(file: Blob, name = "ce fichier"): Promise<PDFDocum
   }
 }
 
+/** Rewriting a signed file breaks its signature: better to say so than to deliver a PDF that readers report as altered. */
+export function assertNotSigned(bytes: Uint8Array): void {
+  if (new TextDecoder("latin1").decode(bytes).includes("/ByteRange")) {
+    throw new OperationError("Ce PDF est signé : le modifier casserait sa signature. Partez de la version non signée.");
+  }
+}
+
 export async function savePdf(doc: PDFDocument): Promise<Blob> {
   const bytes = await doc.save();
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });

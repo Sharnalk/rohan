@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import type { Field, Options, OptionValue } from "../../operations/types";
+import { type Field, isVisible, type Options, type OptionValue } from "../../operations/types";
 import { t } from "../../i18n";
 
 /** The settings of a tool, built from its field descriptions. */
@@ -17,7 +17,7 @@ export function OptionsForm({
   options: Options;
   onChange: (key: string, value: OptionValue) => void;
 }) {
-  const visible = fields.filter((field) => Object.entries(field.visibleWhen ?? {}).every(([key, value]) => [value].flat().includes(String(options[key]))));
+  const visible = fields.filter((field) => isVisible(field, options));
   if (visible.length === 0) return null;
   return (
     <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">

@@ -1,4 +1,4 @@
-import { baseName } from "../../files/detect";
+import { baseName, detectFile } from "../../files/detect";
 import { runOnServer } from "../../server/client";
 import { type FileOperation, stringOption } from "../types";
 
@@ -76,14 +76,44 @@ export const pdfUnlock: FileOperation = {
   },
 };
 
+/** Office formats of before 2007 (and their relatives) → the current format of the same family. */
+const MODERN_FORMATS: Record<string, "docx" | "xlsx" | "pptx"> = {
+  doc: "docx", docm: "docx", rtf: "docx", odt: "docx", wpd: "docx", wps: "docx", lwp: "docx", abw: "docx", sxw: "docx",
+  xls: "xlsx", xlsm: "xlsx", xlsb: "xlsx", ods: "xlsx", sxc: "xlsx", dbf: "xlsx", slk: "xlsx",
+  ppt: "pptx", pps: "pptx", pptm: "pptx", ppsx: "pptx", odp: "pptx", sxi: "pptx",
+};
+
+export const officeModernize: FileOperation = {
+  kind: "file",
+  id: "office-modernize",
+  name: "Moderniser un document Office",
+  description: "Convertir d'anciens documents en DOCX, XLSX ou PPTX modifiables : DOC, XLS, PPT, Works, WordPerfect, Lotus, StarOffice, dBase…",
+  category: "documents",
+  aliases: ["doc to docx", "xls to xlsx", "ppt to pptx", "wps to docx", "wordperfect", "works", "lotus", "dbf to excel", "old office file"],
+  inputs: Object.keys(MODERN_FORMATS),
+  outputs: ["docx", "xlsx", "pptx"],
+  runtime: "server",
+  batch: "each",
+  fields: [],
+  async run([file], _options, context) {
+    const { format: source } = await detectFile(file!);
+    const format = MODERN_FORMATS[source]!; // checkJob accepts these formats only
+    return [await runOnServer("office-modernize", file!, { format }, context, `${baseName(file!.name)}.${format}`)];
+  },
+};
+
 export const documentConvert: FileOperation = {
   kind: "file",
   id: "document-convert",
   name: "Convertir un document",
-  description: "Word, OpenDocument, PowerPoint et Excel en PDF ; documents texte en DOCX, ODT ou EPUB (LibreOffice).",
+  description: "Word, OpenDocument, PowerPoint, Excel et formats anciens (Works, WordPerfect, Publisher, Visio…) en PDF ; documents texte en DOCX, ODT ou EPUB (LibreOffice).",
   category: "documents",
-  aliases: ["docx to pdf", "word to pdf", "odt to pdf", "doc to docx", "pptx to pdf", "xlsx to pdf", "excel to pdf", "to epub", "office"],
-  inputs: ["docx", "doc", "odt", "rtf", "pptx", "ppt", "odp", "xlsx", "xls", "ods"],
+  aliases: ["docx to pdf", "word to pdf", "odt to pdf", "doc to docx", "pptx to pdf", "xlsx to pdf", "excel to pdf", "to epub", "office", "publisher to pdf", "visio to pdf"],
+  inputs: [
+    "docx", "doc", "odt", "rtf", "pptx", "ppt", "odp", "xlsx", "xls", "ods",
+    "docm", "xlsm", "xlsb", "pptm", "pps", "ppsx", "wpd", "wps", "lwp", "abw", "sxw", "sxc", "sxi",
+    "pub", "vsd", "vsdx", "dbf", "slk",
+  ],
   outputs: ["pdf", "docx", "odt", "epub"],
   runtime: "server",
   batch: "each",

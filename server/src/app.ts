@@ -123,7 +123,8 @@ function runCommand(binary: string, args: string[], cwd: string, timeoutMs: numb
       stdio: "ignore",
       // Own process group, so that LibreOffice's child processes are killed with it.
       detached: process.platform !== "win32",
-      env: { PATH: process.env.PATH ?? "", HOME: cwd, TMPDIR: cwd },
+      // UTF-8: bsdtar refuses file names with accents otherwise.
+      env: { PATH: process.env.PATH ?? "", HOME: cwd, TMPDIR: cwd, LANG: "C.UTF-8" },
     });
     const kill = () => {
       try {

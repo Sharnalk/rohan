@@ -1,5 +1,6 @@
 import { baseName, detectFile, extensionOf } from "../../files/detect";
 import { transformBlob } from "../../files/stream";
+import { runOnServer } from "../../server/client";
 import { type FileOperation, numberOption, OperationError, type OutputFile, stringOption, throwIfAborted } from "../types";
 import { safeEntryPath } from "./safe-path";
 import { readTar, writeTar } from "./tar";
@@ -95,6 +96,23 @@ async function tarFiles(tar: Blob, skipped: string[], signal: AbortSignal): Prom
   }
   return files;
 }
+
+export const archiveToZip: FileOperation = {
+  kind: "file",
+  id: "archive-to-zip",
+  name: "Archive en ZIP",
+  description: "Convertir une archive 7Z, RAR, ISO, CAB, LZH, TAR.XZ, TAR.BZ2, ZST ou CPIO en ZIP, que tous les systèmes ouvrent.",
+  category: "archives",
+  aliases: ["7z to zip", "rar to zip", "open rar", "open 7z", "extract rar", "unrar", "iso to zip", "cab", "lzh"],
+  inputs: ["7z", "rar", "iso", "cab", "lzh", "xz", "bz2", "zst", "cpio"],
+  outputs: ["zip"],
+  runtime: "server",
+  batch: "each",
+  fields: [],
+  async run([file], _options, context) {
+    return [await runOnServer("archive-to-zip", file!, {}, context, `${baseName(file!.name)}.zip`)];
+  },
+};
 
 export const gzip: FileOperation = {
   kind: "file",

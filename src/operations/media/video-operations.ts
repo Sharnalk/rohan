@@ -1,9 +1,9 @@
 import { baseName, extensionOf } from "../../files/detect";
 import { booleanOption, type FileOperation, numberOption, OperationError, type Options, stringOption } from "../types";
-import { audioEncoderArgs, describeInputs, encoderArgs, parseTime, runFfmpeg } from "./ffmpeg";
+import { readZones, type Zone } from "../zones";
+import { AUDIO_FORMATS, audioEncoderArgs, describeInputs, encoderArgs, parseTime, runFfmpeg, VIDEO_FORMATS } from "./ffmpeg";
 
-const VIDEO = ["mp4", "mov", "webm", "mkv", "avi"];
-const AUDIO = ["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac"];
+const WRITABLE = ["mp4", "mov", "webm", "mkv", "avi", "wmv", "flv", "3gp", "mpg", "ts", "ogv"];
 
 type VideoOperation = Omit<FileOperation, "kind" | "runtime">;
 
@@ -24,11 +24,11 @@ function rangeArgs(options: Options): string[] {
 export const videoConvert = video({
   id: "video-convert",
   name: "Convertir une vidéo",
-  description: "MP4, MOV, WebM, MKV et AVI vers MP4 (H.264), WebM (VP8), MKV ou MOV.",
+  description: "MP4, MOV, WebM, MKV, AVI et formats anciens (WMV, FLV, 3GP, MPEG, VOB, MTS, RealMedia…) vers le format de votre choix.",
   category: "video",
-  aliases: ["mp4 to webm", "mov to mp4", "webm to mp4", "mkv to mp4", "avi to mp4", "change video format"],
-  inputs: VIDEO,
-  outputs: ["mp4", "webm", "mkv", "mov"],
+  aliases: ["mp4 to webm", "mov to mp4", "webm to mp4", "mkv to mp4", "avi to mp4", "change video format", "wmv to mp4", "flv to mp4", "3gp to mp4", "vob to mp4", "mts to mp4", "mpeg to mp4", "old video format", "camescope", "dvd"],
+  inputs: VIDEO_FORMATS,
+  outputs: WRITABLE,
   batch: "each",
   fields: [
     {
@@ -41,13 +41,22 @@ export const videoConvert = video({
         { value: "webm", label: "WebM (VP8 + Vorbis)" },
         { value: "mkv", label: "MKV — mêmes flux, sans réencodage (rapide)" },
         { value: "mov", label: "MOV (H.264 + AAC)" },
+        { value: "avi", label: "AVI (MPEG-4 + MP3) — anciens lecteurs" },
+        { value: "wmv", label: "WMV (Windows Media)" },
+        { value: "mpg", label: "MPEG-2 (.mpg) — DVD, anciens lecteurs" },
+        { value: "3gp", label: "3GP — anciens téléphones" },
+        { value: "flv", label: "FLV (Flash)" },
+        { value: "ts", label: "MPEG-TS (.ts) — télévision" },
+        { value: "ogv", label: "OGV (Theora)" },
       ],
     },
   ],
   async run([file], options, context) {
     const format = stringOption(options, "format");
     const name = `${baseName(file!.name)}.${format}`;
-    const codec = format === "mkv" ? ["-map", "0", "-c", "copy"] : encoderArgs(format);
+    // The encoders need even dimensions, which old formats and screen captures do not always have.
+    const evenSize = ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"];
+    const codec = format === "mkv" ? ["-map", "0", "-c", "copy"] : [...evenSize, ...encoderArgs(format)];
     const { outputs } = await runFfmpeg({ files: [file!], args: ([input]) => ["-i", input!, ...codec, `/out/${name}`] }, context);
     return outputs;
   },
@@ -59,7 +68,7 @@ export const videoCompress = video({
   description: "Alléger une vidéo : qualité ou résolution réduite, en MP4 H.264.",
   category: "video",
   aliases: ["reduce video size", "shrink video", "smaller mp4", "video for email"],
-  inputs: VIDEO,
+  inputs: VIDEO_FORMATS,
   outputs: ["mp4"],
   batch: "each",
   fields: [
@@ -98,14 +107,75 @@ export const videoCompress = video({
   },
 });
 
+export const videoBlur = video({
+  id: "video-blur",
+  name: "Flouter une zone de vidéo",
+  description: "Cacher un visage, une plaque ou un écran qui reste au même endroit : flou ou rectangle noir, sur toute la vidéo ou un passage.",
+  category: "video",
+  aliases: ["blur video", "blur face video", "censor video", "flouter visage vidéo", "masquer zone vidéo", "hide logo"],
+  inputs: VIDEO_FORMATS,
+  outputs: ["mp4"],
+  batch: "each",
+  maxFiles: 1,
+  needsEditor: true,
+  fields: [
+    {
+      kind: "select",
+      key: "mode",
+      label: "Effet",
+      default: "blur",
+      choices: [
+        { value: "blur", label: "Flou" },
+        { value: "black", label: "Rectangle noir" },
+      ],
+      help: "La zone ne suit pas le mouvement : prenez-la assez grande, ou limitez-la à un passage.",
+    },
+    { kind: "text", key: "start", label: "Début", default: "", placeholder: "0:00", help: "Vide : depuis le début." },
+    { kind: "text", key: "end", label: "Fin", default: "", placeholder: "1:30", help: "Vide : jusqu'à la fin." },
+  ],
+  validate(_files, options) {
+    if (readZones(options).length === 0) return "Dessinez au moins une zone à cacher.";
+  },
+  async run([file], options, context) {
+    const start = stringOption(options, "start").trim();
+    const end = stringOption(options, "end").trim();
+    const from = start ? parseTime(start) : 0;
+    const to = end ? parseTime(end) : Infinity;
+    if (to <= from) throw new OperationError("La fin doit venir après le début.");
+    const when = start || end ? `:enable='${to === Infinity ? `gte(t,${from})` : `between(t,${from},${to})`}'` : "";
+    const name = `${baseName(file!.name)}-floute.mp4`;
+    const filter = hideFilter(readZones(options), stringOption(options, "mode") === "black", when);
+    const { outputs } = await runFfmpeg({
+      files: [file!],
+      args: ([input]) => ["-i", input!, "-filter_complex", filter, "-map", "[out]", "-map", "0:a?", ...encoderArgs("mp4"), `/out/${name}`],
+    }, context);
+    return outputs;
+  },
+});
+
+/** One FFmpeg filter per zone, each on the result of the previous one. Sizes are even: H.264 needs it. */
+export function hideFilter(zones: Zone[], isBlack: boolean, when: string): string {
+  const even = (size: string, fraction: number) => `trunc(${size}*${fraction.toFixed(5)}/2)*2`;
+  const steps = zones.map((zone, index) => {
+    const [input, output] = [`[v${index}]`, `[v${index + 1}]`];
+    if (isBlack) {
+      return `${input}drawbox=x=iw*${zone.x.toFixed(5)}:y=ih*${zone.y.toFixed(5)}:w=iw*${zone.width.toFixed(5)}:h=ih*${zone.height.toFixed(5)}:color=black:t=fill${when}${output}`;
+    }
+    const crop = `crop=w='max(8,${even("iw", zone.width)})':h='max(8,${even("ih", zone.height)})':x='${even("iw", zone.x)}':y='${even("ih", zone.y)}'`;
+    const blur = "boxblur=luma_radius='min(w,h)/4':luma_power=3:chroma_radius='min(cw,ch)/4':chroma_power=3";
+    return `${input}split[a${index}][b${index}];[b${index}]${crop},${blur}[c${index}];[a${index}][c${index}]overlay=x='${even("W", zone.x)}':y='${even("H", zone.y)}'${when}${output}`;
+  });
+  return `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p[v0];${steps.join(";")};[v${zones.length}]null[out]`;
+}
+
 export const videoTrim = video({
   id: "video-trim",
   name: "Couper une vidéo",
   description: "Garder une partie d'une vidéo, entre un début et une fin.",
   category: "video",
   aliases: ["cut video", "clip video", "shorten video", "video cutter"],
-  inputs: VIDEO,
-  outputs: VIDEO,
+  inputs: VIDEO_FORMATS,
+  outputs: WRITABLE,
   batch: "each",
   maxFiles: 1,
   fields: [
@@ -123,7 +193,9 @@ export const videoTrim = video({
     },
   ],
   async run([file], options, context) {
-    const ext = extensionOf(file!.name);
+    // MKV holds the streams of the formats FFmpeg reads but cannot write (RealMedia…).
+    const source = extensionOf(file!.name);
+    const ext = WRITABLE.includes(source) ? source : "mkv";
     const name = `${baseName(file!.name)}-trimmed.${ext}`;
     const codec = stringOption(options, "mode") === "precise" ? encoderArgs(ext) : ["-c", "copy", "-avoid_negative_ts", "make_zero"];
     const { outputs } = await runFfmpeg({ files: [file!], args: ([input]) => [...rangeArgs(options), "-i", input!, ...codec, `/out/${name}`] }, context);
@@ -141,7 +213,7 @@ export const videoMerge = video({
   description: "Assembler plusieurs vidéos en une seule, dans l'ordre de la liste.",
   category: "video",
   aliases: ["join videos", "combine videos", "concatenate videos"],
-  inputs: VIDEO,
+  inputs: VIDEO_FORMATS,
   outputs: ["mp4"],
   batch: "all",
   minFiles: 2,
@@ -204,7 +276,7 @@ export const videoResize = video({
   description: "Changer la résolution ou le format d'image d'une vidéo, avec des bandes noires ou en recadrant.",
   category: "video",
   aliases: ["changer la résolution", "vidéo verticale", "change resolution", "aspect ratio", "video to vertical", "1080p", "720p", "square video", "crop video"],
-  inputs: VIDEO,
+  inputs: VIDEO_FORMATS,
   outputs: ["mp4", "webm"],
   batch: "each",
   fields: [
@@ -262,8 +334,8 @@ export const videoExtractAudio = video({
   description: "Enregistrer la bande son d'une vidéo en MP3, M4A, WAV, FLAC, OGG ou Opus.",
   category: "video",
   aliases: ["video to mp3", "mp4 to mp3", "extract sound", "rip audio", "audio from video"],
-  inputs: VIDEO,
-  outputs: AUDIO,
+  inputs: VIDEO_FORMATS,
+  outputs: ["mp3", "m4a", "wav", "flac", "ogg", "opus"],
   batch: "each",
   fields: [
     {
@@ -299,7 +371,7 @@ export const videoFrames = video({
   description: `Enregistrer des images d'une vidéo : un nombre par seconde au choix (${MAX_FRAMES} au maximum).`,
   category: "video",
   aliases: ["video to images", "video to png", "screenshots from video", "thumbnails", "frame grabber"],
-  inputs: VIDEO,
+  inputs: VIDEO_FORMATS,
   outputs: ["png", "jpg"],
   batch: "each",
   fields: [
@@ -335,7 +407,7 @@ export const videoGif = video({
   description: "Créer un GIF animé à partir d'un extrait de vidéo, avec une palette optimisée.",
   category: "video",
   aliases: ["make gif", "gif maker", "mp4 to gif", "animated gif"],
-  inputs: VIDEO,
+  inputs: VIDEO_FORMATS,
   outputs: ["gif"],
   batch: "each",
   fields: [
@@ -363,7 +435,7 @@ export const videoSubtitles = video({
   description: "Enregistrer une piste de sous-titres d'une vidéo (MKV, MP4…) en SRT, WebVTT ou ASS. Convertit aussi les fichiers de sous-titres.",
   category: "video",
   aliases: ["subtitles", "srt", "vtt", "extract srt", "srt to vtt", "vtt to srt", "captions"],
-  inputs: [...VIDEO, "srt", "vtt", "ass"],
+  inputs: [...VIDEO_FORMATS, "srt", "vtt", "ass"],
   outputs: ["srt", "vtt", "ass"],
   batch: "each",
   fields: [
@@ -395,7 +467,7 @@ export const mediaInfo = video({
   description: "Durée, codecs, résolution, débit, pistes et tags d'un fichier vidéo ou audio.",
   category: "video",
   aliases: ["video metadata", "codec info", "mediainfo", "ffprobe", "audio info", "bitrate"],
-  inputs: [...VIDEO, ...AUDIO],
+  inputs: [...VIDEO_FORMATS, ...AUDIO_FORMATS],
   outputs: ["txt"],
   batch: "each",
   fields: [],

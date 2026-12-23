@@ -31,18 +31,22 @@ const LANGUAGES = ["fra", "eng"];
 const TESSERACT_FILES = new URL("tesseract/", document.baseURI).href;
 const PDFJS_WASM_FILES = new URL("pdfjs-wasm/", document.baseURI).href;
 
+/** Starts Tesseract with its models. Loaded only when needed: most PDFs never need it, and it is big. Terminate it after use. */
+export async function createOcrWorker(): Promise<import("tesseract.js").Worker> {
+  const { default: Tesseract } = await import("tesseract.js");
+  return Tesseract.createWorker(LANGUAGES, Tesseract.OEM.LSTM_ONLY, {
+    workerPath: `${TESSERACT_FILES}worker.min.js`,
+    corePath: TESSERACT_FILES,
+    langPath: TESSERACT_FILES,
+  });
+}
+
 /** Reads the text of every page with OCR. `onPage` is called before each page, to show the progress. */
 export async function recognizeItems(
   data: ArrayBuffer,
   onPage: (page: number, pageCount: number) => void,
 ): Promise<TextItem[][]> {
-  // Loaded only now: most PDFs never need it, and it is big.
-  const { default: Tesseract } = await import("tesseract.js");
-  const worker = await Tesseract.createWorker(LANGUAGES, Tesseract.OEM.LSTM_ONLY, {
-    workerPath: `${TESSERACT_FILES}worker.min.js`,
-    corePath: TESSERACT_FILES,
-    langPath: TESSERACT_FILES,
-  });
+  const worker = await createOcrWorker();
 
   try {
     const pdf = await openPdf(data, PDFJS_WASM_FILES);

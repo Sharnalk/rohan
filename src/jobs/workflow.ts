@@ -18,9 +18,9 @@ export interface Workflow {
   steps: WorkflowStep[];
 }
 
-/** Tools a workflow can use: file tools without a required file setting (a certificate, subtitles…), which cannot be saved. */
+/** Tools a workflow can use: file tools whose settings can be saved, without a required file (a certificate, subtitles…). */
 export function chainable(operation: FileOperation): boolean {
-  return !operation.fields.some((field) => field.kind === "file" && field.required);
+  return !operation.needsEditor && !operation.fields.some((field) => field.kind === "file" && field.required);
 }
 
 /** Whether `operation` can take some of the formats the previous step produces. */

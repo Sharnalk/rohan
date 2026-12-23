@@ -1,5 +1,6 @@
 /**
- * PAdES digital signature (ETSI EN 319 142, baseline B-B) with a certificate from a PKCS#12 file (.p12 / .pfx).
+ * PAdES digital signature (ETSI EN 319 142, baseline B-B) with a certificate from a PKCS#12 file (.p12 / .pfx),
+ * or with a self-signed one made on the spot (createIdentity).
  *
  * How a signed PDF works: the signature dictionary holds a /Contents hole and a /ByteRange that lists every
  * byte of the file except that hole. The CMS signature (CAdES) covers the SHA-256 of those bytes, so any
@@ -148,6 +149,39 @@ export async function openPkcs12(bytes: Uint8Array, password: string): Promise<S
     commonName,
     notAfter: signer.cert.notAfter.value,
   };
+}
+
+/**
+ * A new key with a self-signed certificate in the user's name, for people without a .p12 file.
+ * It proves that the PDF did not change, not who signed: no authority vouches for the name.
+ * shortcut: a new key for each signature, never stored; keep it in IndexedDB if readers must recognise the same signer twice.
+ */
+export async function createIdentity(commonName: string): Promise<SignerIdentity> {
+  const pkijs = await import("pkijs");
+  const asn1js = await import("asn1js");
+  const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+
+  const certificate = new pkijs.Certificate({ version: 2 }); // 2 = X.509 v3
+  const serial = crypto.getRandomValues(new Uint8Array(16));
+  serial[0] = (serial[0]! & 0x7f) | 0x40; // positive, without a leading zero byte
+  certificate.serialNumber = new asn1js.Integer({ valueHex: serial });
+  for (const name of [certificate.subject, certificate.issuer]) {
+    name.typesAndValues.push(new pkijs.AttributeTypeAndValue({ type: "2.5.4.3", value: new asn1js.Utf8String({ value: commonName }) }));
+  }
+  const notAfter = new Date();
+  notAfter.setFullYear(notAfter.getFullYear() + 10);
+  // One hour in the past: the reader's clock may be late.
+  certificate.notBefore.value = new Date(Date.now() - 3_600_000);
+  certificate.notAfter.value = notAfter;
+  // Key usage: digitalSignature + nonRepudiation (the two highest bits).
+  const keyUsage = new asn1js.BitString({ valueHex: new Uint8Array([0xc0]), unusedBits: 6 });
+  certificate.extensions = [
+    new pkijs.Extension({ extnID: "2.5.29.15", critical: true, extnValue: keyUsage.toBER(false) }),
+  ];
+  await certificate.subjectPublicKeyInfo.importKey(keys.publicKey);
+  await certificate.sign(keys.privateKey, "SHA-256");
+
+  return { privateKey: keys.privateKey, certificates: [new Uint8Array(certificate.toSchema().toBER(false))], commonName, notAfter };
 }
 
 /** Adds the invisible signature field, with placeholders for /ByteRange and /Contents. */

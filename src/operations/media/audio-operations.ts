@@ -1,9 +1,8 @@
 import { baseName, extensionOf } from "../../files/detect";
 import { type Field, type FileOperation, OperationError, stringOption } from "../types";
-import { audioEncoderArgs, parseTime, runFfmpeg } from "./ffmpeg";
+import { AUDIO_FORMATS, audioEncoderArgs, parseTime, runFfmpeg } from "./ffmpeg";
 
-const AUDIO = ["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac"];
-const WRITABLE = ["mp3", "m4a", "wav", "flac", "ogg", "opus"];
+const WRITABLE = ["mp3", "m4a", "wav", "flac", "ogg", "opus", "aiff", "wma", "ac3", "mp2", "au"];
 
 const formatField = (fallback: string): Field => ({
   kind: "select",
@@ -18,6 +17,11 @@ const formatField = (fallback: string): Field => ({
     { value: "opus", label: "Opus" },
     { value: "flac", label: "FLAC (sans perte)" },
     { value: "wav", label: "WAV (sans perte, volumineux)" },
+    { value: "aiff", label: "AIFF (Mac, sans perte)" },
+    { value: "wma", label: "WMA (Windows Media)" },
+    { value: "ac3", label: "AC-3 (Dolby Digital, DVD)" },
+    { value: "mp2", label: "MP2 (radio, télévision)" },
+    { value: "au", label: "AU (Unix, Sun)" },
   ],
 });
 
@@ -27,7 +31,7 @@ const bitrateField: Field = {
   label: "Débit",
   default: "192k",
   choices: ["64k", "96k", "128k", "192k", "256k", "320k"].map((value) => ({ value, label: `${value.replace("k", "")} kbit/s` })),
-  help: "Plus bas = fichier plus léger. Ignoré pour WAV et FLAC.",
+  help: "Plus bas = fichier plus léger. Ignoré pour les formats sans perte.",
 };
 
 /** "same" → the input extension when FFmpeg can write it, MP3 otherwise. */
@@ -46,9 +50,9 @@ function audio(operation: AudioOperation): FileOperation {
 export const audioConvert = audio({
   id: "audio-convert",
   name: "Convertir un fichier audio",
-  description: "MP3, WAV, FLAC, OGG, Opus, M4A et AAC vers l'un de ces formats, avec le débit de votre choix.",
-  aliases: ["wav to mp3", "flac to mp3", "m4a to mp3", "mp3 to wav", "compress audio", "change bitrate", "audio bitrate", "ogg"],
-  inputs: AUDIO,
+  description: "MP3, WAV, FLAC, OGG, Opus, M4A, AAC et formats anciens (WMA, AIFF, AMR, AC-3, AU, VOC, APE…), avec le débit de votre choix.",
+  aliases: ["wav to mp3", "flac to mp3", "m4a to mp3", "mp3 to wav", "compress audio", "change bitrate", "audio bitrate", "ogg", "wma to mp3", "amr to mp3", "aiff to mp3", "old audio format"],
+  inputs: AUDIO_FORMATS,
   outputs: WRITABLE,
   batch: "each",
   fields: [formatField("mp3"), bitrateField],
@@ -66,7 +70,7 @@ export const audioTrim = audio({
   name: "Couper un fichier audio",
   description: "Garder une partie d'un fichier audio, entre deux moments. Affiche la forme d'onde.",
   aliases: ["cut audio", "cut mp3", "ringtone", "shorten audio", "audio cutter"],
-  inputs: AUDIO,
+  inputs: AUDIO_FORMATS,
   outputs: WRITABLE,
   batch: "each",
   maxFiles: 1,
@@ -97,7 +101,7 @@ export const audioMerge = audio({
   name: "Fusionner des fichiers audio",
   description: "Assembler plusieurs fichiers audio en un seul, dans l'ordre de la liste.",
   aliases: ["join mp3", "combine audio", "concatenate audio"],
-  inputs: AUDIO,
+  inputs: AUDIO_FORMATS,
   outputs: WRITABLE,
   batch: "all",
   minFiles: 2,
@@ -119,7 +123,7 @@ export const audioNormalize = audio({
   name: "Normaliser le volume",
   description: "Égaliser le volume sonore d'un fichier (EBU R128), pour les podcasts et la musique.",
   aliases: ["loudness", "volume", "louder", "normalise", "loudnorm", "lufs"],
-  inputs: AUDIO,
+  inputs: AUDIO_FORMATS,
   outputs: WRITABLE,
   batch: "each",
   fields: [

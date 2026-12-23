@@ -1,5 +1,5 @@
 # Website + processing server. Without the server, the website alone still works (`docker build .`):
-# only the few server tools (compress, protect, unlock PDF, office conversion) are unavailable.
+# only the few server tools (compress, protect, unlock PDF, office and archive conversion) are unavailable.
 services:
   web:
     build:

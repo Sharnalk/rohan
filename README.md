@@ -7,12 +7,13 @@ No account, no upload, no watermark. https://rohan.anas-dev.com
 
 | Category | Tools |
 | --- | --- |
-| Documents | PDF to text / Markdown / HTML (with OCR for scans), images to PDF, merge, split, organize pages (reorder, delete, extract, rotate), add text, image or drawn signature, **digital signature with a certificate (PAdES)**, metadata, compress\*, protect\*, unlock\*, office conversion\* (DOCX, ODT, PPTX, XLSX → PDF, DOCX, ODT, EPUB) |
-| Video | convert (MP4, WebM, MKV, MOV), compress, trim, merge, resize / aspect ratio, extract audio, extract frames, GIF, subtitles, media information |
-| Images | convert (PNG, JPEG, WebP, AVIF, SVG rendering), compress, resize, rotate / flip, remove EXIF (lossless), inspect EXIF, favicons |
-| Audio | convert / bitrate, trim (with waveform), merge, normalize loudness |
-| Developer tools | JSON, YAML, TOML, XML, SQL formatters, CSV to JSON / Excel, Base64, URL encoding, JWT decoder, hashes, diff, Markdown ↔ HTML |
-| Archives & files | ZIP / TAR / TAR.GZ create and extract, GZIP, checksums, real file type, file comparison, batch rename |
+| Documents | PDF to text / Markdown / HTML (with OCR for scans), images to PDF, merge, split, organize pages (reorder, delete, extract, rotate), add text, image or drawn signature, **digital signature (PAdES), with or without a certificate**, signature check, **text editing with the PDF's own font**, form filling, redaction, searchable scans (OCR), photo to clean scan, metadata, compress\*, protect\*, unlock\*, office conversion\* (DOCX, ODT, PPTX, XLSX, Works, WordPerfect, Publisher, Visio → PDF, DOCX, ODT, EPUB), old Office files to DOCX / XLSX / PPTX\* |
+| Video | convert (MP4, WebM, MKV, MOV, AVI, WMV, MPEG-2, 3GP, FLV, TS, OGV; also reads VOB, MTS, RealMedia, MXF, DV), compress, trim, merge, resize / aspect ratio, extract audio, extract frames, GIF, subtitles, blur an area, media information |
+| Images | convert (PNG, JPEG, WebP, AVIF, TIFF, GIF, BMP, TGA, PCX, PPM; also reads HEIC, SVG, PSD, JPEG 2000, DDS, QOI, SGI), compress, resize, rotate / flip, remove EXIF (lossless), inspect EXIF, blur an area, QR codes (create, read), favicons |
+| Audio | convert / bitrate (MP3, M4A, OGG, Opus, FLAC, WAV, AIFF, WMA, AC-3, MP2, AU; also reads AMR, CAF, VOC, APE, WavPack, DTS), trim (with waveform), merge, normalize loudness |
+| Developer tools | JSON, YAML, TOML, XML, SQL formatters, CSV to JSON / Excel, Base64, URL encoding, JWT decoder, hashes, diff, Markdown ↔ HTML, contacts and calendars (VCF, ICS) to CSV |
+| Network & system | IP subnet calculator, network captures (PCAP, PCAPNG) and HAR to CSV, TLS certificate reader, URL parser, timestamps (Unix, FILETIME, .NET), number bases, chmod, INI / .env ↔ JSON, text encodings (DOS, Windows, Mac → UTF-8), hex viewer |
+| Archives & files | ZIP / TAR / TAR.GZ create and extract, 7Z / RAR / ISO / CAB / LZH / TAR.XZ to ZIP\*, GZIP, password encryption ([age](https://age-encryption.org) format), checksums, real file type, file comparison, batch rename |
 
 \* runs on the optional rohan server (see below): the only tools that upload a file, after the user agrees.
 Signature levels B-T and B-LT also need the server, as a relay to timestamp and revocation services (no file is sent).
@@ -43,10 +44,11 @@ The browser extension keeps its own job: on a PDF tab, copy or download its text
   (with Docker Compose: `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID`), the website counts page views and tool runs (tool id,
   number of files) with its owner's Umami server. No cookie, never a file name or content, nothing under Do Not Track, and
   an opt-out in Settings.
-- The four server tools say so on their page and run only once the user allows it (Settings, off by default).
+- The server tools say so on their page and run only once the user allows it (Settings, off by default).
   The server keeps the file in a temporary folder deleted right after the job, and logs nothing about it.
-- Signatures: “Add text, image or signature” draws a picture, with no legal value on its own. “Sign with a certificate” makes a
-  PAdES signature with the user's own `.p12` / `.pfx`, at level B-B, B-T (timestamp from Sectigo or DigiCert) or B-LT
+- Signatures: “Add text, image or signature” draws a picture, with no legal value on its own. “Sign a PDF” makes a
+  PAdES signature, either with the user's own `.p12` / `.pfx` or with a self-signed certificate made in the browser (it shows
+  any later change, but no authority vouches for the name: Acrobat reports an unknown identity), at level B-B, B-T (timestamp from Sectigo or DigiCert) or B-LT
   (+ certificates and OCSP / CRL answers, to check it offline for years). The private key never leaves the page; for B-T and
   B-LT, the rohan server relays hashes and public certificate data to those services, never the document. The legal level
   depends on the certificate (eIDAS qualified = qualified certificate on a qualified device), not on rohan.
@@ -77,13 +79,13 @@ To try the extension: `chrome://extensions` → Developer mode → *Load unpacke
 
 ## Self-hosting
 
-Website only (every tool but the four server ones):
+Website only (every tool but the server ones):
 
 ```bash
 docker build -t rohan . && docker run -p 8080:80 rohan
 ```
 
-Website and processing server (Ghostscript, qpdf, LibreOffice):
+Website and processing server (Ghostscript, qpdf, LibreOffice, bsdtar):
 
 ```bash
 docker compose up --build    # http://localhost:8080 (ROHAN_PORT to change it)

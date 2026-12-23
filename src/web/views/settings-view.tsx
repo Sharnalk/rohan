@@ -47,7 +47,7 @@ export function SettingsView() {
       <section className="grid gap-3 rounded-lg border bg-card p-4">
         <h2 className="flex items-center gap-2 text-sm font-medium"><ShieldCheck className="size-4" /> {t("Signatures")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t("« Ajouter du texte, une image ou une signature » place une image de signature : elle n'a pas de valeur juridique à elle seule. « Signer avec un certificat » crée une signature électronique PAdES avec votre propre certificat : les lecteurs peuvent vérifier qui a signé et que le PDF n'a pas changé. Sa valeur juridique dépend de votre certificat (pour une signature qualifiée eIDAS, le certificat doit être qualifié et sa clé conservée sur un dispositif qualifié, comme une carte à puce), pas de rohan.")}
+          {t("Une signature dessinée est une image, sans preuve à elle seule. « Signer un PDF » crée une signature électronique PAdES, avec ou sans certificat : toute modification du PDF se voit ensuite. Seul le certificat d'une autorité agréée garantit votre nom, et sa valeur juridique dépend de lui, pas de rohan.")}
         </p>
       </section>
 

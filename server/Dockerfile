@@ -1,7 +1,8 @@
-# rohan processing server: Node + Ghostscript + qpdf + LibreOffice (writer, calc, impress).
+# rohan processing server: Node + Ghostscript + qpdf + LibreOffice (writer, calc, impress, draw) + bsdtar (libarchive-tools).
 FROM node:24-slim
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ghostscript qpdf libreoffice-writer libreoffice-calc libreoffice-impress \
+  && apt-get install -y --no-install-recommends ghostscript qpdf libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw \
+     libarchive-tools \
      fonts-dejavu fonts-liberation fonts-noto-core \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app

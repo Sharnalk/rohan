@@ -1,18 +1,29 @@
-import { archiveCreate, archiveExtract, gzip } from "./archives/archive-operations";
+import { archiveCreate, archiveExtract, archiveToZip, gzip } from "./archives/archive-operations";
+import { fileDecrypt, fileEncrypt } from "./archives/encrypt";
 import { batchRename, checksum, fileCompare, fileInfo } from "./archives/file-tools";
+import { contactsCsv } from "./data/contacts";
 import { csvToXlsx, xlsxToCsv } from "./data/csv-xlsx";
 import * as text from "./data/text-operations";
 import { imagesToPdf } from "./documents/images-to-pdf";
+import { pdfEdit } from "./documents/pdf-edit";
+import { pdfForm } from "./documents/pdf-form";
 import { pdfToImages } from "./documents/pdf-images";
 import { pdfMetadata } from "./documents/pdf-metadata";
+import { pdfOcr } from "./documents/pdf-ocr";
 import { pdfMerge, pdfOrganize, pdfSplit } from "./documents/pdf-pages";
+import { pdfRedact } from "./documents/pdf-redact";
 import { pdfSign } from "./documents/pdf-sign";
 import { pdfStamp } from "./documents/pdf-stamp";
 import { pdfToText } from "./documents/pdf-text";
-import { documentConvert, pdfCompress, pdfProtect, pdfUnlock } from "./documents/server-documents";
+import { pdfVerify } from "./documents/pdf-verify";
+import { photoScan } from "./documents/photo-scan";
+import { documentConvert, officeModernize, pdfCompress, pdfProtect, pdfUnlock } from "./documents/server-documents";
+import { imageBlur } from "./images/blur";
+import { qrCreate, qrRead } from "./images/qr";
 import { favicon, imageCompress, imageConvert, imageInspect, imageResize, imageRotate, imageStripMetadata } from "./images/image-operations";
 import { audioConvert, audioMerge, audioNormalize, audioTrim } from "./media/audio-operations";
 import * as video from "./media/video-operations";
+import * as system from "./system/system-operations";
 import type { Category, FileOperation, Operation, Options } from "./types";
 
 /**
@@ -20,14 +31,16 @@ import type { Category, FileOperation, Operation, Options } from "./types";
  * Modules load their heavy libraries on first use, so this list stays cheap to import (the worker imports it too).
  */
 export const OPERATIONS: Operation[] = [
-  pdfToText, pdfToImages, pdfMerge, imagesToPdf, pdfSplit, pdfOrganize, pdfStamp, pdfSign, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert,
+  pdfToText, pdfToImages, pdfMerge, imagesToPdf, photoScan, pdfSplit, pdfOrganize, pdfEdit, pdfForm, pdfStamp, pdfSign, pdfVerify, pdfRedact, pdfOcr, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert, officeModernize,
   video.videoConvert, video.videoCompress, video.videoTrim, video.videoMerge, video.videoResize, video.videoExtractAudio,
-  video.videoFrames, video.videoGif, video.videoSubtitles, video.mediaInfo,
-  imageConvert, imageCompress, imageResize, imageRotate, imageStripMetadata, imageInspect, favicon,
+  video.videoBlur, video.videoFrames, video.videoGif, video.videoSubtitles, video.mediaInfo,
+  imageConvert, imageCompress, imageResize, imageRotate, imageBlur, imageStripMetadata, imageInspect, qrCreate, qrRead, favicon,
   audioConvert, audioTrim, audioMerge, audioNormalize,
-  text.jsonFormat, text.yamlJson, text.tomlJson, text.xmlFormat, text.csvJson, text.jsonCsv, csvToXlsx, xlsxToCsv, text.base64, text.urlEncode,
+  text.jsonFormat, text.yamlJson, text.tomlJson, text.xmlFormat, text.csvJson, text.jsonCsv, csvToXlsx, xlsxToCsv, contactsCsv, text.base64, text.urlEncode,
   text.jwtDecode, text.hashText, text.sqlFormat, text.diffCheck, text.markdownHtml,
-  archiveExtract, archiveCreate, gzip, checksum, fileInfo, fileCompare, batchRename,
+  system.subnetCalculator, system.pcapCsv, system.harCsv, system.certificateDecode, system.urlParse,
+  system.timestampConvert, system.numberBase, system.chmodCalculator, system.iniJson, system.textEncoding, system.hexDump,
+  archiveExtract, archiveToZip, archiveCreate, gzip, fileEncrypt, fileDecrypt, checksum, fileInfo, fileCompare, batchRename,
 ];
 
 export const CATEGORIES: { id: Category; name: string; description: string }[] = [
@@ -36,6 +49,7 @@ export const CATEGORIES: { id: Category; name: string; description: string }[] =
   { id: "images", name: "Images", description: "Convertir, compresser, redimensionner, pivoter, nettoyer les métadonnées et créer des favicons." },
   { id: "audio", name: "Audio", description: "Convertir, couper, fusionner et normaliser des fichiers audio." },
   { id: "data", name: "Outils développeur", description: "Formateurs, convertisseurs, encodeurs et décodeurs de données texte." },
+  { id: "system", name: "Réseau et système", description: "Sous-réseaux, captures réseau, certificats, horodatages, droits Unix, encodages et fichiers de configuration." },
   { id: "archives", name: "Archives et fichiers", description: "ZIP et TAR, sommes de contrôle, types de fichiers, comparaison et renommage." },
 ];
 

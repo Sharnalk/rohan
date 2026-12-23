@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { ALIASES } from "../../files/detect";
 import { checkJob, jobQueue } from "../../jobs/queue";
 import { acceptsFormat, CATEGORIES } from "../../operations/registry";
 import { rememberTool } from "../../operations/search";
@@ -14,6 +15,7 @@ import { FileList } from "../components/file-list";
 import { JobList } from "../components/job-list";
 import { lastResult, ResultPanel } from "../components/result-panel";
 import { OptionsForm } from "../components/options-form";
+import { SignatureGuide } from "../components/signature-guide";
 import { EDITORS } from "../editors";
 import { href } from "../router";
 import { takeHandoffFiles, takeHandoffOptions, useJobs, useServerStatus, useSettings } from "../state";
@@ -21,11 +23,10 @@ import { t } from "../../i18n";
 
 type Readiness = { state: "idle" } | { state: "validating" } | { state: "ready" } | { state: "invalid"; problem: string };
 
-const EXTRA_EXTENSIONS: Record<string, string[]> = { jpg: [".jpeg"], "tar.gz": [".tgz"], p12: [".pfx"], yaml: [".yml"] };
-
 function acceptAttribute(operation: FileOperation): string | undefined {
   if (operation.inputs.includes("*")) return undefined;
-  return operation.inputs.flatMap((format) => [`.${format}`, ...(EXTRA_EXTENSIONS[format] ?? [])]).join(",");
+  const otherSpellings = Object.keys(ALIASES).filter((extension) => operation.inputs.includes(ALIASES[extension]!));
+  return [...operation.inputs, ...otherSpellings].map((extension) => `.${extension}`).join(",");
 }
 
 /**
@@ -118,6 +119,8 @@ export function OperationView({ operation }: { operation: FileOperation }) {
           }) : undefined}
         />
       </section>
+
+      <SignatureGuide operationId={operation.id} files={files} options={options} setOption={setOption} />
 
       {editor && files.length > 0 && (
         <section aria-label={t("Éditeur")}>
