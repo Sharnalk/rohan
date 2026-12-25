@@ -24,7 +24,7 @@ interface BaseField {
 
 export type Field =
   | (BaseField & { kind: "select"; default: string; choices: { value: string; label: string }[] })
-  | (BaseField & { kind: "number"; default: number; min?: number; max?: number; step?: number; unit?: string })
+  | (BaseField & { kind: "number"; default: number; min?: number; max?: number; step?: number; unit?: string; /** Needs min and max. */ slider?: boolean })
   | (BaseField & { kind: "text"; default: string; placeholder?: string; secret?: boolean; multiline?: boolean })
   | (BaseField & { kind: "boolean"; default: boolean })
   | (BaseField & { kind: "file"; accept: string; required?: boolean });

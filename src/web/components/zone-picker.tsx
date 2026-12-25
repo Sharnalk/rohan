@@ -10,13 +10,20 @@ import { zoneStyle } from "./pdf-page-view";
 const MIN_SIZE = 0.004;
 const KEY_STEP = 0.01;
 
+/** The zones look like the result: hidden in black, blurred, or kept while the rest goes dark. */
+const LOOKS = {
+  black: "bg-black/80",
+  blur: "bg-violet-500/25 backdrop-blur-sm",
+  crop: "shadow-[0_0_0_9999px_rgb(0_0_0/55%)]",
+};
+
 const clamp = (value: number, max = 1) => Math.min(max, Math.max(0, value));
 
 /**
  * Lies over a picture: drag to draw a rectangle, the cross removes it. With the keyboard, a zone moves with the
  * arrows, resizes with Shift + arrows, and Delete removes it.
  */
-export function ZonePicker({ zones, onChange, solid }: { zones: Zone[]; onChange: (zones: Zone[]) => void; /** Black boxes, as in the result. */ solid?: boolean }) {
+export function ZonePicker({ zones, onChange, look }: { zones: Zone[]; onChange: (zones: Zone[]) => void; look: keyof typeof LOOKS }) {
   const [drawn, setDrawn] = useState<Zone>();
   const start = useRef<[number, number]>(undefined);
 
@@ -42,7 +49,7 @@ export function ZonePicker({ zones, onChange, solid }: { zones: Zone[]; onChange
 
   return (
     <div
-      className="absolute inset-0 cursor-crosshair touch-none"
+      className={cn("absolute inset-0 cursor-crosshair touch-none", look === "crop" && "overflow-hidden rounded-md")}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -71,7 +78,7 @@ export function ZonePicker({ zones, onChange, solid }: { zones: Zone[]; onChange
           role="group"
           aria-label={t("Zone {number} : flèches pour déplacer, Maj + flèches pour agrandir, Suppr pour retirer", { number: index + 1 })}
           onKeyDown={(event) => onKeyDown(event, index)}
-          className={cn("absolute outline-2 outline-violet-500 focus-visible:outline-4", solid ? "bg-black/80" : "bg-violet-500/25 backdrop-blur-sm")}
+          className={cn("absolute outline-2 outline-violet-500 focus-visible:outline-4", LOOKS[look])}
           style={zoneStyle(zone)}
         >
           <button
@@ -79,7 +86,7 @@ export function ZonePicker({ zones, onChange, solid }: { zones: Zone[]; onChange
             aria-label={t("Retirer la zone {number}", { number: index + 1 })}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => onChange(zones.filter((_, other) => other !== index))}
-            className="absolute -top-2.5 -right-2.5 grid size-5 cursor-pointer place-items-center rounded-full bg-violet-600 text-white"
+            className={cn("absolute grid size-5 cursor-pointer place-items-center rounded-full bg-violet-600 text-white", look === "crop" ? "top-1 right-1" : "-top-2.5 -right-2.5")}
           >
             <X className="size-3" />
           </button>

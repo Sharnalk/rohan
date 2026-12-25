@@ -1,5 +1,6 @@
 import type { PDFPage } from "pdf-lib";
 import { baseName } from "../../files/detect";
+import { ocrLanguageField, ocrLanguages } from "../ocr-language";
 import { type FileOperation, OperationError, throwIfAborted } from "../types";
 import { drawPage, openForDrawing } from "./pdf-images";
 import { loadPdf, savePdf } from "./pdf-lib";
@@ -12,22 +13,22 @@ export const pdfOcr: FileOperation = {
   kind: "file",
   id: "pdf-ocr",
   name: "Rendre un scan cherchable (OCR)",
-  description: "Reconnaître le texte d'un PDF scanné, en français et en anglais, pour pouvoir y chercher et copier. L'aspect des pages ne change pas.",
+  description: "Reconnaître le texte d'un PDF scanné, pour pouvoir y chercher et copier. L'aspect des pages ne change pas.",
   category: "documents",
   aliases: ["ocr pdf", "searchable pdf", "scan to searchable", "pdf cherchable", "reconnaissance de texte", "text recognition", "océriser"],
   inputs: ["pdf"],
   outputs: ["pdf"],
   runtime: "main",
   batch: "each",
-  fields: [],
-  async run([file], _options, { signal, progress }) {
+  fields: [ocrLanguageField],
+  async run([file], options, { signal, progress }) {
     const { StandardFonts } = await import("pdf-lib");
     const { createOcrWorker } = await import("../../pdf/ocr");
     const doc = await loadPdf(file!, file!.name);
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const pdf = await openForDrawing(file!);
     progress(undefined, "Chargement de l'OCR");
-    const worker = await createOcrWorker();
+    const worker = await createOcrWorker(ocrLanguages(options));
     try {
       let words = 0;
       let pagesWithText = 0;

@@ -1,10 +1,9 @@
-import { LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { VIDEO_FORMATS } from "../../operations/media/ffmpeg";
 import { extensionOf } from "../../files/detect";
-import { decodeImage } from "../../operations/images/transform";
 import { readZones, writeZones, type Zone } from "../../operations/zones";
+import { ImageStage } from "../components/image-stage";
 import { AddZoneButton, ZonePicker } from "../components/zone-picker";
 import { t } from "../../i18n";
 import type { EditorProps } from ".";
@@ -24,37 +23,8 @@ export function BlurEditor({ files, options, setOption }: EditorProps) {
         <AddZoneButton onAdd={(zone) => setZones([...zones, zone])} />
       </div>
       {isVideo
-        ? <VideoStage file={file} setOption={setOption}><ZonePicker zones={zones} onChange={setZones} solid={options.mode === "black"} /></VideoStage>
-        : <ImageStage file={file}><ZonePicker zones={zones} onChange={setZones} solid={options.mode === "black"} /></ImageStage>}
-    </div>
-  );
-}
-
-function ImageStage({ file, children }: { file: File; children: React.ReactNode }) {
-  const [url, setUrl] = useState<string>();
-  const [error, setError] = useState<string>();
-  useEffect(() => {
-    let alive = true;
-    // Drawn by rohan's own decoder: HEIC, TIFF or PSD do not show in an <img>.
-    void decodeImage(file)
-      .then((image) => {
-        const canvas = document.createElement("canvas");
-        canvas.width = image.width;
-        canvas.height = image.height;
-        canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-        if (alive) setUrl(canvas.toDataURL("image/webp", 0.85));
-      })
-      .catch((caught: unknown) => alive && setError(caught instanceof Error ? caught.message : String(caught)));
-    return () => {
-      alive = false;
-    };
-  }, [file]);
-  if (error) return <p className="text-sm text-destructive">{t(error)}</p>;
-  if (!url) return <LoaderCircle className="mx-auto my-16 animate-spin" />;
-  return (
-    <div dir="ltr" className="relative mx-auto w-fit">
-      <img src={url} alt={file.name} className="max-h-[70vh] max-w-full rounded-md" draggable={false} />
-      {children}
+        ? <VideoStage file={file} setOption={setOption}><ZonePicker zones={zones} onChange={setZones} look={options.mode === "black" ? "black" : "blur"} /></VideoStage>
+        : <ImageStage file={file}><ZonePicker zones={zones} onChange={setZones} look={options.mode === "black" ? "black" : "blur"} /></ImageStage>}
     </div>
   );
 }

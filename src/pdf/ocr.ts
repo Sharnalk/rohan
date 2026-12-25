@@ -13,7 +13,7 @@ import { openPdf, UnreadablePdfError } from "./pdfjs-extract-items";
  * 2. Tesseract (an open source OCR engine, compiled to WebAssembly by Tesseract.js) finds the lines of text
  *    in that picture, with their position and height. It runs in a worker, inside the browser:
  *    the PDF is never sent anywhere. Its files are served by the website itself (copied by vite.config.ts):
- *    the engine (about 4 MB) and the French and English models, downloaded once then kept by the browser.
+ *    the engine (about 4 MB) and one model per language, downloaded once then kept by the browser.
  * 3. Each line becomes a TextItem, like the text that pdf.js reads directly from a PDF, so the rest of the
  *    pipeline (lines, then blocks, then text or Markdown) does not change. The height of the line stands
  *    for the font size, which is enough to find the headings.
@@ -24,17 +24,14 @@ import { openPdf, UnreadablePdfError } from "./pdfjs-extract-items";
 /** 72 points per inch × 3 ≈ 216 dots per inch. */
 const OCR_SCALE = 3;
 
-/** Both models are loaded: Tesseract uses, for each word, the language that fits best. */
-const LANGUAGES = ["fra", "eng"];
-
 /** Where the website serves the files of Tesseract.js and the image decoders of pdf.js (see vite.config.ts). */
 const TESSERACT_FILES = new URL("tesseract/", document.baseURI).href;
 const PDFJS_WASM_FILES = new URL("pdfjs-wasm/", document.baseURI).href;
 
-/** Starts Tesseract with its models. Loaded only when needed: most PDFs never need it, and it is big. Terminate it after use. */
-export async function createOcrWorker(): Promise<import("tesseract.js").Worker> {
+/** Starts Tesseract with its models. Loaded only when needed: most PDFs never need it, and it is big. Terminate it after use. For each word, it uses the language that fits best. */
+export async function createOcrWorker(languages: string[]): Promise<import("tesseract.js").Worker> {
   const { default: Tesseract } = await import("tesseract.js");
-  return Tesseract.createWorker(LANGUAGES, Tesseract.OEM.LSTM_ONLY, {
+  return Tesseract.createWorker(languages, Tesseract.OEM.LSTM_ONLY, {
     workerPath: `${TESSERACT_FILES}worker.min.js`,
     corePath: TESSERACT_FILES,
     langPath: TESSERACT_FILES,
@@ -44,9 +41,10 @@ export async function createOcrWorker(): Promise<import("tesseract.js").Worker> 
 /** Reads the text of every page with OCR. `onPage` is called before each page, to show the progress. */
 export async function recognizeItems(
   data: ArrayBuffer,
+  languages: string[],
   onPage: (page: number, pageCount: number) => void,
 ): Promise<TextItem[][]> {
-  const worker = await createOcrWorker();
+  const worker = await createOcrWorker(languages);
 
   try {
     const pdf = await openPdf(data, PDFJS_WASM_FILES);

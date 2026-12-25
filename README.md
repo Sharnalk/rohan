@@ -9,7 +9,7 @@ No account, no upload, no watermark. https://rohan.anas-dev.com
 | --- | --- |
 | Documents | PDF to text / Markdown / HTML (with OCR for scans), images to PDF, merge, split, organize pages (reorder, delete, extract, rotate), add text, image or drawn signature, **digital signature (PAdES), with or without a certificate**, signature check, **text editing with the PDF's own font**, form filling, redaction, searchable scans (OCR), photo to clean scan, metadata, compress\*, protect\*, unlock\*, office conversion\* (DOCX, ODT, PPTX, XLSX, Works, WordPerfect, Publisher, Visio → PDF, DOCX, ODT, EPUB), old Office files to DOCX / XLSX / PPTX\* |
 | Video | convert (MP4, WebM, MKV, MOV, AVI, WMV, MPEG-2, 3GP, FLV, TS, OGV; also reads VOB, MTS, RealMedia, MXF, DV), compress, trim, merge, resize / aspect ratio, extract audio, extract frames, GIF, subtitles, blur an area, media information |
-| Images | convert (PNG, JPEG, WebP, AVIF, TIFF, GIF, BMP, TGA, PCX, PPM; also reads HEIC, SVG, PSD, JPEG 2000, DDS, QOI, SGI), compress, resize, rotate / flip, remove EXIF (lossless), inspect EXIF, blur an area, QR codes (create, read), favicons |
+| Images | convert (PNG, JPEG, WebP, AVIF, TIFF, GIF, BMP, TGA, PCX, PPM; also reads HEIC, SVG, PSD, JPEG 2000, DDS, QOI, SGI), compress, resize, rotate / flip, remove EXIF (lossless), inspect EXIF, crop, brightness / contrast / black and white, watermark, **background removal**, image to text (OCR in French, English, Spanish and German), blur an area, QR codes (create, read), favicons |
 | Audio | convert / bitrate (MP3, M4A, OGG, Opus, FLAC, WAV, AIFF, WMA, AC-3, MP2, AU; also reads AMR, CAF, VOC, APE, WavPack, DTS), trim (with waveform), merge, normalize loudness |
 | Developer tools | JSON, YAML, TOML, XML, SQL formatters, CSV to JSON / Excel, Base64, URL encoding, JWT decoder, hashes, diff, Markdown ↔ HTML, contacts and calendars (VCF, ICS) to CSV |
 | Network & system | IP subnet calculator, network captures (PCAP, PCAPNG) and HAR to CSV, TLS certificate reader, URL parser, timestamps (Unix, FILETIME, .NET), number bases, chmod, INI / .env ↔ JSON, text encodings (DOS, Windows, Mac → UTF-8), hex viewer |
@@ -38,7 +38,7 @@ The browser extension keeps its own job: on a PDF tab, copy or download its text
 
 ## Privacy
 
-- Tools run in the browser (pdf.js, pdf-lib, FFmpeg compiled to WebAssembly, Tesseract, canvas, Web Crypto). The engines are
+- Tools run in the browser (pdf.js, pdf-lib, FFmpeg compiled to WebAssembly, Tesseract, IS-Net, canvas, Web Crypto). The engines are
   served by the website itself: no third-party request.
 - Audience (optional, off in a build from this repository): when the build sets `VITE_UMAMI_SRC` and `VITE_UMAMI_ID`
   (with Docker Compose: `UMAMI_SCRIPT_URL` and `UMAMI_WEBSITE_ID`), the website counts page views and tool runs (tool id,
@@ -72,6 +72,8 @@ pnpm typecheck
 - `pnpm build:extension` → `dist/extension/`: the popup, background script, manifest, icons.
 - `pnpm build:web` → `dist/web/`: the website, with the OCR and FFmpeg engines. `pnpm preview:web` serves it on :4173
   (and forwards `/api` to a server on :3000).
+  The first build downloads the background removal model (44 MB, checked against its SHA-256) from Hugging Face; without it,
+  the build goes on and only that tool is unavailable.
 - `pnpm dev` rebuilds the extension on every change.
 
 To try the extension: `chrome://extensions` → Developer mode → *Load unpacked* → `dist/extension/`, or in Firefox

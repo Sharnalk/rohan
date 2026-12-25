@@ -10,8 +10,11 @@ import { createIdentity, signPdf } from "../src/operations/documents/pades";
 import { pdfForm } from "../src/operations/documents/pdf-form";
 import { isConvex } from "../src/operations/documents/photo-scan";
 import { verifySignatures } from "../src/operations/documents/verify-signature";
+import { cleanMask } from "../src/operations/images/clean-mask";
+import { readingScale } from "../src/operations/images/image-text";
 import { qrContent } from "../src/operations/images/qr";
 import { clean, flatten } from "../src/operations/images/scan";
+import { adjustPixels, cropBox } from "../src/operations/images/retouch";
 import { getOperation } from "../src/operations/registry";
 import { defaultOptions, type FileOperation, type Options } from "../src/operations/types";
 import { toPixels } from "../src/operations/zones";
@@ -87,6 +90,43 @@ describe("search for redaction", () => {
 
   it("covers the whole zone, even across pixels", () => {
     expect(toPixels({ x: 0.105, y: 0, width: 0.1, height: 1 }, 100, 50)).toEqual({ x: 9, y: 0, width: 13, height: 50 });
+  });
+});
+
+describe("image to text", () => {
+  it("enlarges screenshots, and keeps the width of a long one", () => {
+    expect(readingScale(700, 160)).toBe(3);
+    expect(readingScale(1000, 9000)).toBe(1);
+    expect(readingScale(6000, 6000)).toBe(0.5);
+  });
+});
+
+describe("image retouching", () => {
+  it("keeps the crop inside the picture, whatever is drawn", () => {
+    expect(cropBox({ x: 0.25, y: 0.5, width: 0.5, height: 0.25 }, 200, 100)).toEqual({ x: 50, y: 50, width: 100, height: 25 });
+    expect(cropBox({ x: 1, y: 1, width: 0.1, height: 0.1 }, 200, 100)).toEqual({ x: 199, y: 99, width: 1, height: 1 });
+  });
+
+  it("changes nothing at 100 %, and leaves transparency alone", () => {
+    const adjusted = (settings: Partial<Parameters<typeof adjustPixels>[1]>) => {
+      const data = Uint8ClampedArray.from([200, 100, 50, 7]);
+      adjustPixels(data, { brightness: 1, contrast: 1, saturation: 1, ...settings });
+      return [...data];
+    };
+    expect(adjusted({})).toEqual([200, 100, 50, 7]);
+    expect(adjusted({ brightness: 2 })).toEqual([255, 200, 100, 7]);
+    expect(adjusted({ brightness: 0 })).toEqual([0, 0, 0, 7]);
+    expect(adjusted({ saturation: 0 })).toEqual([118, 118, 118, 7]);
+  });
+
+  it("removes a lone dot from a mask, and keeps a solid shape", () => {
+    const mask = new Float32Array(100);
+    mask[11] = 1;
+    for (let y = 4; y < 10; y++) for (let x = 4; x < 10; x++) mask[y * 10 + x] = 1;
+    const clean = cleanMask(mask, 10);
+    expect(clean[11]).toBe(0);
+    expect(clean[6 * 10 + 6]).toBe(1);
+    expect(clean[4 * 10 + 6]).toBe(1);
   });
 });
 

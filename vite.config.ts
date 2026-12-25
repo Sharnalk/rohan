@@ -1,4 +1,5 @@
-import { cpSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
@@ -107,11 +108,47 @@ function pages(): Plugin {
   };
 }
 
+/**
+ * IS-Net, which finds the subject of a photo (src/operations/images/background.ts). Apache-2.0, from
+ * https://github.com/xuebinqin/DIS, compressed to 44 MB. No npm package has it, and it is too big for the repository.
+ */
+const BACKGROUND_MODEL = {
+  url: "https://huggingface.co/SacredNoir/isnet-general-use-onnx/resolve/main/isnet-general-use-q8.onnx",
+  sha256: "feed6f32a5e707ca7e939576b2d891b23fb9eb4114749657a5efc64e8651e43a",
+  file: "isnet-general-use-q8.onnx",
+};
+
+/** Downloads the model once, kept for the next builds. Never fails the build: only this tool needs it. */
+async function copyBackgroundModel(dir: string): Promise<void> {
+  const { url, sha256, file } = BACKGROUND_MODEL;
+  const cached = join("node_modules/.cache/rohan", file);
+  try {
+    if (!existsSync(cached)) {
+      const download = async () => {
+        const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return new Uint8Array(await response.arrayBuffer());
+      };
+      // Three tries, 5 seconds apart: a cut connection must not cost the tool until the next deployment.
+      const retry = () => new Promise((resolve) => setTimeout(resolve, 5000)).then(download);
+      const bytes = await download().catch(retry).catch(retry);
+      // Exactly the file that was tested, whatever happens on the other side.
+      const found = createHash("sha256").update(bytes).digest("hex");
+      if (found !== sha256) throw new Error(`unexpected content (sha256 ${found})`);
+      mkdirSync(dirname(cached), { recursive: true });
+      writeFileSync(cached, bytes);
+    }
+    cpSync(cached, join(dir, "models", file));
+  } catch (error) {
+    console.warn(`\nWARNING: background removal will not work on this build, its model could not be downloaded:`, error, "\n");
+  }
+}
+
 /** Copies the files that no page imports, but that are loaded by URL at runtime. */
 function copyFiles(mode: string): Plugin {
   return {
     name: "copy-files",
-    writeBundle({ dir = "" }) {
+    async writeBundle({ dir = "" }) {
       if (mode === "extension") {
         // Manifest, background script and icons.
         cpSync("extension", dir, { recursive: true });
@@ -125,7 +162,7 @@ function copyFiles(mode: string): Plugin {
       // so the site needs no cross-origin isolation headers. About 32 MB, downloaded on the first media job.
       cpSync("node_modules/@ffmpeg/core/dist/esm", join(dir, "ffmpeg"), { recursive: true });
 
-      // Tesseract.js (see src/pdf/ocr.ts): its worker script, its engine and the French and English models.
+      // Tesseract.js (see src/pdf/ocr.ts): its worker script, its engine and its models, one per language (src/operations/ocr-language.ts).
       const tesseract = join(dir, "tesseract");
       cpSync("node_modules/tesseract.js/dist/worker.min.js", join(tesseract, "worker.min.js"));
       // The engine comes in several builds; Tesseract.js picks the fastest one the browser supports.
@@ -137,12 +174,14 @@ function copyFiles(mode: string): Plugin {
       for (const file of readdirSync(core).filter((name) => name.endsWith("lstm.wasm.js"))) {
         cpSync(join(core, file), join(tesseract, file));
       }
-      for (const language of ["fra", "eng"]) {
+      for (const language of ["fra", "eng", "spa", "deu"]) {
         cpSync(
           `node_modules/@tesseract.js-data/${language}/4.0.0_best_int/${language}.traineddata.gz`,
           join(tesseract, `${language}.traineddata.gz`),
         );
       }
+
+      await copyBackgroundModel(dir);
     },
   };
 }

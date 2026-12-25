@@ -1,5 +1,6 @@
 import { convertPages } from "../../core/convert-pages";
 import { baseName } from "../../files/detect";
+import { ocrLanguageField, ocrLanguages } from "../ocr-language";
 import { type FileOperation, OperationError, stringOption, throwIfAborted } from "../types";
 
 const EXTENSIONS = { text: "txt", markdown: "md", html: "html" } as const;
@@ -48,8 +49,9 @@ export const pdfToText: FileOperation = {
         { value: "always", label: "Toujours" },
         { value: "never", label: "Jamais" },
       ],
-      help: "L'OCR lit les scans à partir de l'image de leurs pages, dans votre navigateur (français et anglais). Quelques secondes par page.",
+      help: "L'OCR lit les scans à partir de l'image de leurs pages, dans votre navigateur. Quelques secondes par page.",
     },
+    { ...ocrLanguageField, visibleWhen: { ocr: ["auto", "always"] } },
   ],
   async run([file], options, { signal, progress }) {
     const format = stringOption(options, "format") as Format;
@@ -74,7 +76,7 @@ export const pdfToText: FileOperation = {
       progress(0, "Chargement de l'OCR");
       const { recognizeItems } = await import("../../pdf/ocr");
       // pdf.js takes ownership of the buffer it reads: the OCR gets a fresh copy.
-      pages = await recognizeItems(await file!.arrayBuffer(), (page, count) => {
+      pages = await recognizeItems(await file!.arrayBuffer(), ocrLanguages(options), (page, count) => {
         throwIfAborted(signal);
         progress((page - 1) / count, `OCR · page ${page}/${count}`);
       });

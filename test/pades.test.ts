@@ -43,7 +43,7 @@ describe("PAdES signature", () => {
     const content = new Uint8Array(range[1]! + range[3]!);
     content.set(signed.subarray(0, range[1]!), 0);
     content.set(signed.subarray(range[2]!), range[1]!);
-    const hex = text.slice(range[1]! + 1, range[2]! - 1).replace(/(00)+$/, "");
+    const hex = text.slice(range[1]! + 1, range[2]! - 1);
     const der = Uint8Array.from(hex.match(/../g)!, (pair) => parseInt(pair, 16));
 
     const contentInfo = pkijs.ContentInfo.fromBER(der);
@@ -82,7 +82,7 @@ describe("PAdES with an elliptic curve key", () => {
     const content = new Uint8Array(range[1]! + range[3]!);
     content.set(signed.subarray(0, range[1]!), 0);
     content.set(signed.subarray(range[2]!), range[1]!);
-    const hex = text.slice(range[1]! + 1, range[2]! - 1).replace(/(00)+$/, "");
+    const hex = text.slice(range[1]! + 1, range[2]! - 1);
     const der = Uint8Array.from(hex.match(/../g)!, (pair) => parseInt(pair, 16));
     const signedData = new pkijs.SignedData({ schema: pkijs.ContentInfo.fromBER(der).content });
     expect(await signedData.verify({ signer: 0, data: content.buffer, checkChain: false })).toBe(true);

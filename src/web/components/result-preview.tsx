@@ -1,4 +1,6 @@
+import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { extensionOf } from "../../files/detect";
 import { t } from "../../i18n";
 
@@ -24,6 +26,7 @@ export function ResultPreview({ name, blob }: { name: string; blob: Blob }) {
   const kind = previewKind(name);
   const [url, setUrl] = useState<string>();
   const [text, setText] = useState<string>();
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (kind === "text") {
@@ -40,12 +43,24 @@ export function ResultPreview({ name, blob }: { name: string; blob: Blob }) {
     return () => URL.revokeObjectURL(objectUrl);
   }, [blob, kind]);
 
+  // The whole file, even when the preview is cut.
+  const copy = async () => {
+    await navigator.clipboard.writeText(await blob.text());
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   if (kind === "text") {
     return (
-      <pre className="max-h-[420px] overflow-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-        {text}
-        {blob.size > MAX_TEXT && <span className="text-muted-foreground">{"\n"}… {t("(aperçu coupé, téléchargez le fichier pour tout voir)")}</span>}
-      </pre>
+      <div className="grid gap-2">
+        <Button size="sm" variant="outline" className="justify-self-end" onClick={() => void copy()}>
+          {copied ? <Check /> : <Copy />} {copied ? t("Copié") : t("Copier")}
+        </Button>
+        <pre className="max-h-[420px] overflow-auto rounded-md border bg-background p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+          {text}
+          {blob.size > MAX_TEXT && <span className="text-muted-foreground">{"\n"}… {t("(aperçu coupé, téléchargez le fichier pour tout voir)")}</span>}
+        </pre>
+      </div>
     );
   }
   if (!url) return null;

@@ -19,6 +19,9 @@ import { pdfVerify } from "./documents/pdf-verify";
 import { photoScan } from "./documents/photo-scan";
 import { documentConvert, officeModernize, pdfCompress, pdfProtect, pdfUnlock } from "./documents/server-documents";
 import { imageBlur } from "./images/blur";
+import { imageRemoveBackground } from "./images/background";
+import { imageToText } from "./images/image-text";
+import { imageAdjust, imageCrop, imageWatermark } from "./images/retouch";
 import { qrCreate, qrRead } from "./images/qr";
 import { favicon, imageCompress, imageConvert, imageInspect, imageResize, imageRotate, imageStripMetadata } from "./images/image-operations";
 import { audioConvert, audioMerge, audioNormalize, audioTrim } from "./media/audio-operations";
@@ -34,7 +37,7 @@ export const OPERATIONS: Operation[] = [
   pdfToText, pdfToImages, pdfMerge, imagesToPdf, photoScan, pdfSplit, pdfOrganize, pdfEdit, pdfForm, pdfStamp, pdfSign, pdfVerify, pdfRedact, pdfOcr, pdfMetadata, pdfCompress, pdfProtect, pdfUnlock, documentConvert, officeModernize,
   video.videoConvert, video.videoCompress, video.videoTrim, video.videoMerge, video.videoResize, video.videoExtractAudio,
   video.videoBlur, video.videoFrames, video.videoGif, video.videoSubtitles, video.mediaInfo,
-  imageConvert, imageCompress, imageResize, imageRotate, imageBlur, imageStripMetadata, imageInspect, qrCreate, qrRead, favicon,
+  imageConvert, imageCompress, imageResize, imageRotate, imageCrop, imageAdjust, imageRemoveBackground, imageToText, imageWatermark, imageBlur, imageStripMetadata, imageInspect, qrCreate, qrRead, favicon,
   audioConvert, audioTrim, audioMerge, audioNormalize,
   text.jsonFormat, text.yamlJson, text.tomlJson, text.xmlFormat, text.csvJson, text.jsonCsv, csvToXlsx, xlsxToCsv, contactsCsv, text.base64, text.urlEncode,
   text.jwtDecode, text.hashText, text.sqlFormat, text.diffCheck, text.markdownHtml,

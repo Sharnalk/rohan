@@ -131,6 +131,13 @@ rest of the page is copied as is. The new text is written with the font already 
 Not supported: text inside Form XObjects, Type 3 and vertical fonts, `.ttc` collections, moving the text to the next line.
 Editing is not redaction, and a signed PDF is refused.
 
+## Removing the background of an image
+
+`background.ts` runs IS-Net (Apache-2.0, compressed to 44 MB) with onnxruntime-web, in a worker of its own. Compared on the same
+photos: u2netp (5 MB) loses arms, ormbg (44 MB) only knows people, the well-known IMG.LY package is AGPL. The model is in no npm
+package: the web build downloads it once, checks its SHA-256 and copies it to `models/`, so visitors still get it from the
+website. Limit: a photo without a clear subject comes out speckled.
+
 ## Redaction
 
 `pdf-redact.ts` draws every page as an image (200 dpi) with the black areas painted in, and builds a new PDF from these

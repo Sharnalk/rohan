@@ -1,12 +1,15 @@
 import type { ComponentType } from "react";
 import type { Options, OptionValue } from "../../operations/types";
+import { adjust, watermark } from "../../operations/images/retouch";
 import { BlurEditor } from "./blur-editor";
+import { CropEditor } from "./crop-editor";
 import { PdfFormEditor } from "./pdf-form-editor";
 import { PdfMetadataEditor } from "./pdf-metadata-editor";
 import { PdfPagesEditor } from "./pdf-pages-editor";
 import { PdfRedactEditor } from "./pdf-redact-editor";
 import { PdfStampEditor } from "./pdf-stamp-editor";
 import { PdfTextEditorView } from "./pdf-text-editor";
+import { retouchPreview } from "./retouch-preview";
 import { ScanEditor } from "./scan-editor";
 import { TrimEditor } from "./trim-editor";
 
@@ -28,6 +31,9 @@ export const EDITORS: Record<string, { component: ComponentType<EditorProps>; ha
   "pdf-form": { component: PdfFormEditor, handles: [] },
   "pdf-redact": { component: PdfRedactEditor, handles: [] },
   "photo-scan": { component: ScanEditor, handles: [] },
+  "image-crop": { component: CropEditor, handles: [] },
+  "image-adjust": { component: retouchPreview(adjust), handles: [] },
+  "image-watermark": { component: retouchPreview(watermark), handles: [] },
   "image-blur": { component: BlurEditor, handles: [] },
   "video-blur": { component: BlurEditor, handles: [] },
   "video-trim": { component: TrimEditor, handles: [] },

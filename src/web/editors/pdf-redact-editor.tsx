@@ -88,7 +88,7 @@ export function PdfRedactEditor({ files, options, setOption }: EditorProps) {
       </div>
       {pdf && (
         <PdfPageView pdf={pdf} page={page} onPage={setPage}>
-          <ZonePicker zones={zones.filter((zone) => zone.page === page)} onChange={setPageZones} solid />
+          <ZonePicker zones={zones.filter((zone) => zone.page === page)} onChange={setPageZones} look="black" />
         </PdfPageView>
       )}
     </div>

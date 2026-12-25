@@ -141,7 +141,8 @@ function readSignature(signed: Uint8Array) {
   const content = new Uint8Array(range[1]! + range[3]!);
   content.set(signed.subarray(0, range[1]!), 0);
   content.set(signed.subarray(range[2]!, range[2]! + range[3]!), range[1]!);
-  const hex = text.slice(range[1]! + 1, range[2]! - 1).replace(/(00)+$/, "");
+  // With its padding zeros: a signature may itself end with a zero, so they cannot be told apart. The parser stops at the end.
+  const hex = text.slice(range[1]! + 1, range[2]! - 1);
   const der = Uint8Array.from(hex.match(/../g)!, (pair) => parseInt(pair, 16));
   return { range, content, signedData: new pkijs.SignedData({ schema: pkijs.ContentInfo.fromBER(der).content }) };
 }

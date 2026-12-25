@@ -49,7 +49,7 @@ function FieldControl({ field, value, onChange }: { field: Field; value: OptionV
     <div className={wide ? "grid gap-1.5 sm:col-span-2" : "grid content-start gap-1.5"}>
       <Label htmlFor={id}>
         {field.label}
-        {field.kind === "number" && field.unit && <span className="font-normal text-muted-foreground"> · {field.unit}</span>}
+        {field.kind === "number" && field.unit && <span className="font-normal text-muted-foreground"> · {t(field.unit)}</span>}
       </Label>
       {field.kind === "select" && (
         <Select value={String(value ?? field.default)} onValueChange={onChange}>
@@ -65,7 +65,13 @@ function FieldControl({ field, value, onChange }: { field: Field; value: OptionV
           </SelectContent>
         </Select>
       )}
-      {field.kind === "number" && (
+      {field.kind === "number" && field.slider && (
+        <div className="flex items-center gap-3">
+          <input type="range" id={id} min={field.min} max={field.max} step={field.step ?? 1} value={Number(value ?? field.default)} onChange={(event) => onChange(Number(event.target.value))} className="h-9 min-w-0 flex-1 accent-primary" />
+          <span className="caption w-10 text-end tabular-nums">{Number(value ?? field.default)}</span>
+        </div>
+      )}
+      {field.kind === "number" && !field.slider && (
         <Input
           id={id}
           type="number"
